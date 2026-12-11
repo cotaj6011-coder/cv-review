@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>電腦視覺 (CV) 期末考互動複習系統｜157題題庫＋極簡重點</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'Inter', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom scrollbar & smooth transitions */
+    html {
+      scroll-behavior: smooth;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      font-feature-settings: "kern" 1;
+    }
+    /* Hide scrollbar for horizontal filter pills */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Cloze mode blur styling in Study Guide */
+    .cloze-active strong {
+      background-color: #cbd5e1;
+      color: transparent !important;
+      border-radius: 4px;
+      padding: 0 4px;
+      user-select: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: inset 0 0 0 1px rgba(100, 116, 139, 0.3);
+    }
+    .dark .cloze-active strong {
+      background-color: #334155;
+      box-shadow: inset 0 0 0 1px rgba(148, 163, 184, 0.25);
+    }
+    .cloze-active strong.cloze-revealed {
+      background-color: #e0e7ff;
+      color: #3730a3 !important;
+    }
+    .dark .cloze-active strong.cloze-revealed {
+      background-color: rgba(99, 102, 241, 0.25);
+      color: #a5b4fc !important;
+    }
+    /* Answer blur reveal effect */
+    .answer-masked {
+      filter: blur(6px);
+      opacity: 0.45;
+      user-select: none;
+      pointer-events: none;
+    }
+    .answer-unmasked {
+      filter: blur(0);
+      opacity: 1;
+      transition: filter 0.22s ease, opacity 0.22s ease;
+    }
+    /* Safe area bottom padding for mobile nav */
+    .pb-safe-nav {
+      padding-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+    }
+    @media (min-width: 768px) {
+      .pb-safe-nav {
+        padding-bottom: 3rem;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+
+  <!-- Top Sticky Header -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 h-14 md:h-16 flex items-center justify-between gap-3">
+      <!-- App Title & Progress -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 md:w-9 md:h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center font-bold text-sm md:text-base shrink-0 shadow-sm">
+          CV
+        </div>
+        <div class="min-w-0">
+          <h1 class="font-bold text-sm md:text-lg tracking-tight truncate text-slate-900 dark:text-white">
+            電腦視覺期末考衝刺
+          </h1>
+          <p class="text-[11px] md:text-xs text-slate-500 dark:text-slate-400 truncate" id="headerProgressText">
+            已掌握 0 / 157 題 (0%)
+          </p>
+        </div>
+      </div>
+
+      <!-- Desktop Navigation Tabs -->
+      <nav class="hidden md:flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200/70 dark:border-slate-700/70">
+        <button onclick="switchTab('quiz')" id="deskTabQuiz"
+          class="px-4 py-1.5 rounded-lg text-sm font-semibold transition-all bg-white dark:bg-slate-700 text-brand-600 dark:text-indigo-300 shadow-sm">
+          1. 題庫自測 (157題)
+        </button>
+        <button onclick="switchTab('guide')" id="deskTabGuide"
+          class="px-4 py-1.5 rounded-lg text-sm font-semibold transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
+          2. 極簡重點總整理
+        </button>
+      </nav>
+
+      <!-- Right Utility Actions -->
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Flashcard Drill Launcher -->
+        <button onclick="openFlashcardModal()"
+          class="px-3 py-1.5 md:px-3.5 md:py-2 rounded-xl bg-brand-600 hover:bg-brand-700 active:scale-95 text-white text-xs md:text-sm font-semibold shadow-sm transition-all flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+          </svg>
+          <span>隨機抽題</span>
+        </button>
+
+        <!-- Dark Mode Toggle -->
+        <button onclick="toggleDarkMode()" aria-label="切換深色模式"
+          class="w-9 h-9 md:w-10 md:h-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 transition-colors">
+          <svg id="iconSun" class="w-5 h-5 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <svg id="iconMoon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Thin Mastery Progress Bar -->
+    <div class="w-full h-1 bg-slate-200 dark:bg-slate-800">
+      <div id="masteryBar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 pt-4 md:pt-6 pb-safe-nav">
+
+    <!-- ========================================================= -->
+    <!-- PILLAR 1: 題目 + 隱藏答案 (Question Bank & Active Recall)  -->
+    <!-- ========================================================= -->
+    <section id="sectionQuiz" class="space-y-4">
+      <!-- Filter & Control Panel -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 md:p-4 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+        <!-- Week Filter Pills (Horizontally scrollable on mobile) -->
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="weekFilterContainer">
+          <button onclick="setWeekFilter('all')" data-week="all"
+            class="week-pill shrink-0 px-3.5 py-2 rounded-xl text-xs md:text-sm font-semibold bg-brand-600 text-white shadow-sm transition-all">
+            全部 (157)
+          </button>
+          <button onclick="setWeekFilter('w9')" data-week="w9"
+            class="week-pill shrink-0 px-3.5 py-2 rounded-xl text-xs md:text-sm font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all">
+            W9 物件偵測 (50)
+          </button>
+          <button onclick="setWeekFilter('w10')" data-week="w10"
+            class="week-pill shrink-0 px-3.5 py-2 rounded-xl text-xs md:text-sm font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all">
+            W10 影像分割 (29)
+          </button>
+          <button onclick="setWeekFilter('w11')" data-week="w11"
+            class="week-pill shrink-0 px-3.5 py-2 rounded-xl text-xs md:text-sm font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all">
+            W11 生成模型 (50)
+          </button>
+          <button onclick="setWeekFilter('w12')" data-week="w12"
+            class="week-pill shrink-0 px-3.5 py-2 rounded-xl text-xs md:text-sm font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all">
+            W12 模型壓縮 (28)
+          </button>
+          <button onclick="setWeekFilter('starred')" data-week="starred" id="starredFilterBtn"
+            class="week-pill shrink-0 px-3.5 py-2 rounded-xl text-xs md:text-sm font-medium bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60 transition-all">
+            ⭐ 不熟標記 (<span id="starredCountBadge">0</span>)
+          </button>
+        </div>
+
+        <!-- Search + Global Reveal Controls -->
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <!-- Search Box -->
+          <div class="relative flex-1">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <input type="text" id="searchInput" oninput="handleSearch()"
+              placeholder="搜尋關鍵字（如 RoIAlign、KL、NMS、APoZ、Dice...）"
+              class="w-full pl-10 pr-9 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-brand-500 focus:bg-white dark:focus:bg-slate-900 text-sm outline-none transition-all" />
+            <button id="clearSearchBtn" onclick="clearSearch()"
+              class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1">
+              ✕
+            </button>
+          </div>
+
+          <!-- Global Answer Visibility Buttons -->
+          <div class="flex items-center gap-2 shrink-0">
+            <button onclick="setAllAnswers(false)"
+              class="flex-1 sm:flex-none px-3.5 py-2.5 rounded-xl text-xs md:text-sm font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">
+              全部隱藏答案
+            </button>
+            <button onclick="setAllAnswers(true)"
+              class="flex-1 sm:flex-none px-3.5 py-2.5 rounded-xl text-xs md:text-sm font-semibold bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 text-brand-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/60 transition-colors">
+              全部顯示答案
+            </button>
+          </div>
+        </div>
+
+        <!-- Status Summary Line -->
+        <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 pt-0.5">
+          <span id="filterResultCount">顯示 157 / 157 題（點擊卡片下方區塊可單獨顯示答案）</span>
+          <button onclick="resetProgressConfirm()" class="text-slate-400 hover:text-rose-500 underline">
+            重設標記紀錄
+          </button>
+        </div>
+      </div>
+
+      <!-- Question Cards Grid -->
+      <div id="questionListContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3.5 md:gap-4">
+        <!-- Rendered dynamically via JS -->
+      </div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="hidden bg-white dark:bg-slate-900 rounded-2xl p-10 text-center border border-slate-200 dark:border-slate-800">
+        <p class="text-base font-semibold text-slate-700 dark:text-slate-200 mb-1">找不到符合條件的題目</p>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mb-4">試試看清除搜尋關鍵字或切換其他週次分類</p>
+        <button onclick="resetFilters()" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-sm font-semibold">
+          顯示全部 157 題
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PILLAR 2: 排版好讀好看的重點整理 (Ultra-Concise Study Guide)  -->
+    <!-- ========================================================= -->
+    <section id="sectionGuide" class="hidden space-y-5">
+      <!-- Guide Top Action Bar -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base md:text-lg font-bold text-slate-900 dark:text-white">
+            考前 15 分鐘極簡總整理（去重濃縮版）
+          </h2>
+          <p class="text-xs md:text-sm text-slate-500 dark:text-slate-400">
+            粗體字為閱卷必看得分關鍵字，可開啟「挖空模式」自我默背測試
+          </p>
+        </div>
+        <button id="clozeToggleBtn" onclick="toggleClozeMode()"
+          class="px-4 py-2.5 rounded-xl text-xs md:text-sm font-semibold bg-amber-500 hover:bg-amber-600 text-white shadow-sm transition-all flex items-center justify-center gap-2 shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+          </svg>
+          <span id="clozeBtnLabel">開啟關鍵字挖空背誦</span>
+        </button>
+      </div>
+
+      <!-- Quick Jump Anchor Pills -->
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
+        <a href="#guide-formulas" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/60">
+          📐 必考公式與指標
+        </a>
+        <a href="#guide-w9" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800/60">
+          W9 物件偵測
+        </a>
+        <a href="#guide-w10" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60">
+          W10 影像分割
+        </a>
+        <a href="#guide-w11" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-purple-50 dark:bg-purple-950/50 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800/60">
+          W11 生成模型
+        </a>
+        <a href="#guide-w12" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60">
+          W12 模型壓縮
+        </a>
+      </div>
+
+      <!-- Study Guide Content Wrapper -->
+      <div id="studyGuideContent" class="space-y-6 text-sm md:text-[15px] leading-relaxed">
+
+        <!-- Section 0: Formula & Metrics Cheat Sheet -->
+        <article id="guide-formulas" class="scroll-mt-20 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+          <div class="px-4 py-3 bg-rose-50/80 dark:bg-rose-950/40 border-b border-rose-100 dark:border-rose-900/50 flex items-center justify-between">
+            <h3 class="font-bold text-rose-900 dark:text-rose-200 flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-md bg-rose-600 text-white text-xs">必考計算</span>
+              公式、評估指標與演算法步驟速查
+            </h3>
+          </div>
+          <div class="p-4 md:p-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Card 1 -->
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 space-y-1.5">
+              <div class="font-bold text-slate-900 dark:text-white text-sm">1. Precision / Recall / PR / AP / mAP</div>
+              <p class="font-mono text-xs bg-white dark:bg-slate-900 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700">
+                Precision = <strong>TP / (TP + FP)</strong> ｜ Recall = <strong>TP / (TP + FN)</strong>
+              </p>
+              <ul class="text-xs text-slate-600 dark:text-slate-300 space-y-1 list-disc pl-4">
+                <li><strong>降低信心門檻</strong>：更多框輸出 $\rightarrow$ <strong>Recall 提高</strong>，但誤判增加使 <strong>FP 增加、Precision 下降</strong>。</li>
+                <li><strong>PR 曲線</strong>：逐步調整信心門檻描繪；<strong>AP</strong> 為單一類別曲線下面積；<strong>mAP</strong> 為各類別 AP 平均。</li>
+              </ul>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 space-y-1.5">
+              <div class="font-bold text-slate-900 dark:text-white text-sm">2. NMS（非極大值抑制）流程與門檻</div>
+              <ul class="text-xs text-slate-600 dark:text-slate-300 space-y-1 list-disc pl-4">
+                <li><strong>步驟</strong>：① 選<strong>信心分數最高框</strong>保留 $\rightarrow$ ② 算其餘框與它的 <strong>IoU</strong> $\rightarrow$ ③ <strong>移除 IoU 超過門檻</strong>的框 $\rightarrow$ ④ 對<strong>剩餘框重複流程</strong>（因剩餘框可能對應其他物件）直到清空。</li>
+                <li><strong>IoU 門檻調高</strong>：須高度重疊才移除 $\rightarrow$ <strong>較多框留下</strong>（較寬鬆）；門檻調低則留下較少。</li>
+              </ul>
+            </div>
+
+            <!-- Card 3 -->
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 space-y-1.5">
+              <div class="font-bold text-slate-900 dark:text-white text-sm">3. 分割評估指標：Pixel Acc / IoU / mIoU / Dice</div>
+              <p class="font-mono text-xs bg-white dark:bg-slate-900 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700">
+                IoU = <strong>交集 / 聯集</strong> ｜ Dice = <strong>2·IoU / (1 + IoU)</strong>
+              </p>
+              <ul class="text-xs text-slate-600 dark:text-slate-300 space-y-1 list-disc pl-4">
+                <li><strong>Pixel Accuracy</strong>：預測正確像素 / 總像素，背景大時<strong>無法反映小物體表現</strong>。</li>
+                <li><strong>mIoU</strong>：各類別 IoU <strong>等權重平均</strong>（不會因某類像素多而占較高權重）。</li>
+                <li><strong>Dice</strong>：衡量前景重疊度（適合病灶等極小前景）；同一預測下 <strong>Dice 數值恆高於 IoU</strong>。</li>
+              </ul>
+            </div>
+
+            <!-- Card 4 -->
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 space-y-1.5">
+              <div class="font-bold text-slate-900 dark:text-white text-sm">4. 模型壓縮核心計算公式</div>
+              <ul class="text-xs text-slate-600 dark:text-slate-300 space-y-1 list-disc pl-4">
+                <li><strong>FP32 $\rightarrow$ INT8</strong>：32 bits 變 8 bits，儲存空間變原本 <strong>1/4（減少 75%）</strong>。</li>
+                <li><strong>Weight Clustering</strong>：$N$ 權重分 $K$ 群 ＝ <strong>$N \times \lceil \log_2 K \rceil + K \times 32$ bits</strong>；微調更新中心時<strong>同群梯度加總</strong>。</li>
+                <li><strong>對稱量化</strong>：Zero Point <strong>Z = 0</strong>，$S = \max|x|/127$，$Q = \text{round}(x/S)$，反量化 $\hat{x} = Q \times S$。</li>
+                <li><strong>APoZ</strong>：ReLU 輸出為 0 的比例（如 $425/500 = 85\%$），<strong>APoZ 越高越優先剪除</strong>。</li>
+                <li><strong>蒸餾損失</strong>：$L = \alpha L_{\text{hard}} + (1-\alpha) <strong>T²</strong> L_{\text{soft}}$（乘 <strong>$T^2$</strong> 補償溫度升高導致梯度縮小）。</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- Section 1: Week 9 -->
+        <article id="guide-w9" class="scroll-mt-20 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+          <div class="px-4 py-3 bg-blue-50/80 dark:bg-blue-950/40 border-b border-blue-100 dark:border-blue-900/50">
+            <h3 class="font-bold text-blue-900 dark:text-blue-200 flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-md bg-blue-600 text-white text-xs">第 9 週</span>
+              物件偵測 (Object Detection) 與視覺 Transformer
+            </h3>
+          </div>
+          <div class="p-4 md:p-5 space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+                <h4 class="font-bold text-slate-900 dark:text-white mb-1.5">三大視覺任務輸出差異</h4>
+                <ul class="text-xs md:text-sm text-slate-600 dark:text-slate-300 space-y-1 list-disc pl-4">
+                  <li><strong>Classification</strong>：判斷<strong>整張影像</strong>類別，不提供個別物件位置。</li>
+                  <li><strong>Detection</strong>：完成<strong>定位</strong>（在哪裡）與<strong>分類</strong>（是什麼），輸出類別、<strong>邊界框 (Bounding Box)</strong> 與信心分數。</li>
+                  <li><strong>Segmentation</strong>：<strong>像素層級分類</strong>；<strong>Semantic</strong> 只分像素類別不區分個體；<strong>Instance</strong> 區分同類不同個體並各自產生 <strong>Mask</strong>。</li>
+                </ul>
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+                <h4 class="font-bold text-slate-900 dark:text-white mb-1.5">Two-Stage：R-CNN $\rightarrow$ Fast R-CNN</h4>
+                <ul class="text-xs md:text-sm text-slate-600 dark:text-slate-300 space-y-1 list-disc pl-4">
+                  <li><strong>R-CNN 四步驟</strong>：① <strong>Selective Search</strong>（依顏色、紋理、大小、形狀合併小區塊）產候選區域 $\rightarrow$ ② <strong>縮放成固定尺寸</strong>送 CNN 擷取特徵 $\rightarrow$ ③ <strong>SVM</strong> 分類 $\rightarrow$ ④ <strong>邊界框回歸器</strong>預測 4 調整量（<strong>中心平移 $\Delta x, \Delta y$</strong> 與<strong>寬高縮放 $\Delta w, \Delta h$</strong>，因 CNN 不知框在原圖座標）。</li>
+                  <li><strong>Fast R-CNN</strong>：整張影像<strong>只通過 CNN 一次</strong>共享特徵圖；用 <strong>RoI Pooling</strong> 切固定格子做 Max Pooling 進 FC，分類與回歸一起訓練；<strong>瓶頸仍是 Selective Search 太慢</strong>。</li>
+                </ul>
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+                <h4 class="font-bold text-slate-900 dark:text-white mb-1.5">One-Stage：YOLO v1 $\rightarrow$ YOLOv3</h4>
+                <ul class="text-xs md:text-sm text-slate-600 dark:text-slate-300 space-y-1 list-disc pl-4">
+                  <li><strong>YOLO v1</strong>：一次前向傳遞直接預測；切 $S \times S$ 網格，<strong>真實框中心落哪格就由該格負責</strong>；輸出維度 <strong>$S \times S \times (B \times 5 + C)$</strong>（5 為 $x, y, w, h, \text{Confidence}$）；Loss 含 <strong>Localization、Confidence、Classification</strong>；<strong>缺點</strong>：每格僅一組類別機率且框有限，<strong>易漏偵測密集小物件</strong>。</li>
+                  <li><strong>YOLOv3 三大改進</strong>：① <strong>多尺度預測</strong>（深層低解析豐富語意抓大物、淺層高解析保留空間抓小物，類 <strong>FPN</strong> 融合）；② <strong>Darknet-53</strong> 骨幹；③ 對真實框做 <strong>k-means 聚類</strong>得 9 個 <strong>Anchor Box</strong>（3 尺度各 3 個）＋ <strong>Multi-Label Classification</strong>（改由每個 Anchor 各自預測類別）。</li>
+                </ul>
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+                <h4 class="font-bold text-slate-900 dark:text-white mb-1.5">SSD / EfficientDet / ViT / DETR</h4>
+                <ul class="text-xs md:text-sm text-slate-600 dark:text-slate-300 space-y-1 list-disc pl-4">
+                  <li><strong>SSD</strong>：特徵擷取＋多尺度偵測頭；預設固定 <strong>Default Box</strong> 預測偏移量，<strong>背景當一類（不設 Confidence）</strong>；<strong>小物仍差</strong>因淺層特徵圖<strong>語意資訊不足</strong>。</li>
+                  <li><strong>EfficientDet</strong>：<strong>EfficientNet</strong> 骨幹 ＋ <strong>BiFPN</strong>（雙向傳遞＋<strong>可學習權重加權相加</strong>）＋ 分離 <strong>Class / Box Prediction Head</strong>；<strong>FLOPs 低但 GPU 不一定等比例快</strong>，因 Depthwise 搬運資料耗時且 BiFPN 小融合步驟多、啟動開銷大。</li>
+                  <li><strong>ViT</strong>：切 Patch 攤平線性投影成 <strong>Patch Embedding</strong>；<strong>Self-Attention</strong> 具全域非局部互動；缺 CNN 的<strong>局部性與平移不變性</strong>，需更多訓練資料。</li>
+                  <li><strong>DETR</strong>：視為<strong>集合預測 (Set Prediction)</strong>，架構為 <strong>CNN ＋ Transformer Encoder–Decoder</strong>；<strong>三優點</strong>：<strong>端到端免 NMS</strong>、<strong>無 Anchor</strong>、<strong>全域注意力</strong>；<strong>收斂慢兩原因</strong>：一對一配對正樣本稀疏且初期不穩、Attention 初期分散全圖。</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Section 2: Week 10 -->
+        <article id="guide-w10" class="scroll-mt-20 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+          <div class="px-4 py-3 bg-emerald-50/80 dark:bg-emerald-950/40 border-b border-emerald-100 dark:border-emerald-900/50">
+            <h3 class="font-bold text-emerald-900 dark:text-emerald-200 flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-md bg-emerald-600 text-white text-xs">第 10 週</span>
+              語意分割與實例分割 (Image Segmentation)
+            </h3>
+          </div>
+          <div class="p-4 md:p-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+              <h4 class="font-bold text-slate-900 dark:text-white mb-1.5">Encoder–Decoder 與 FCN 升採樣</h4>
+              <ul class="text-xs md:text-sm text-slate-600 dark:text-slate-300 space-y-1 list-disc pl-4">
+                <li><strong>先降採樣再升採樣</strong>：全維持高解析計算量過大；Encoder 降解析取整體脈絡語意，Decoder 升解析產像素預測（真值用 <strong>One-hot 向量</strong>如 <code>[0,1,0]</code> 對應 Cross-Entropy）。</li>
+                <li><strong>FCN 改動</strong>：全連接層改<strong>卷積層</strong>保留空間資訊；用 <strong>Transposed Convolution</strong> 升採樣；Skip Connection 引入淺層特徵補充位置邊界細節，融合方式為<strong>逐元素相加</strong>。</li>
+                <li><strong>棋盤格紋路</strong>：Kernel 無法被 Stride 整除（如 k=3, s=2）導致重疊不均；解法：改 <strong>k=4, s=2</strong> 或<strong>先固定插值放大再接一般卷積</strong>。</li>
+              </ul>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+              <h4 class="font-bold text-slate-900 dark:text-white mb-1.5">SegNet / U-Net / Mask R-CNN (RoIAlign)</h4>
+              <ul class="text-xs md:text-sm text-slate-600 dark:text-slate-300 space-y-1 list-disc pl-4">
+                <li><strong>SegNet</strong>：Max Pooling 記錄 <strong>Pooling Index（位置索引）</strong>供 Decoder 做 Unpooling，不存整張特徵圖（<strong>省記憶體但邊界較不精細</strong>）；Unpooling 後需接<strong>卷積層</strong>填補稀疏零值。</li>
+                <li><strong>U-Net</strong>：Skip Connection 將對應解析度的 Encoder 與 Decoder 特徵圖<strong>串接 (Concatenate)</strong>（<strong>邊界精細，但需保留特徵圖且通道增加較耗記憶體</strong>）。</li>
+                <li><strong>RoIAlign</strong>：改善 RoIPool 四捨五入造成的位置偏移；<strong>保留座標小數</strong>，劃分固定格子後用 <strong>Bilinear Interpolation（雙線性插值）</strong>計算非整數位置特徵值再彙整。</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- Section 3: Week 11 -->
+        <article id="guide-w11" class="scroll-mt-20 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+          <div class="px-4 py-3 bg-purple-50/80 dark:bg-purple-950/40 border-b border-purple-100 dark:border-purple-900/50">
+            <h3 class="font-bold text-purple-900 dark:text-purple-200 flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-md bg-purple-600 text-white text-xs">第 11 週</span>
+              生成模型：AE / VAE / GAN / Diffusion
+            </h3>
+          </div>
+          <div class="p-4 md:p-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+              <h4 class="font-bold text-slate-900 dark:text-white mb-1.5">Autoencoder (AE) 核心觀念</h4>
+              <ul class="text-xs md:text-sm text-slate-600 dark:text-slate-300 space-y-1 list-disc pl-4">
+                <li><strong>非監督式學習</strong>：以輸入本身當重建目標（維度相同），用 MSE 或 <strong>BCE（須先將像素正規化到 [0, 1]）</strong>懲罰重建誤差。</li>
+                <li><strong>Bottleneck（瓶頸層）</strong>：限制資訊量逼出壓縮特徵（特徵彼此相關才好壓；過大易直接複製、過小細節流失）；卷積 AE 由 Encoder 縮小、Decoder 上採樣放大。</li>
+                <li><strong>兩大限制</strong>：<strong>有損壓縮</strong>、<strong>資料特定性</strong>（僅用良品訓練可抓高誤差異常品，但<strong>低誤差不保證無瑕疵</strong>）；潛在空間不連續<strong>難憑空生成新圖</strong>。</li>
+                <li><strong>應用</strong>：去雜訊/修補（輸入弄壞、目標乾淨原圖）、相似影像檢索（比對低維向量更快）、<strong>NVIDIA DLSS（超解析度，先低解析渲染再放大）</strong>。</li>
+              </ul>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+              <h4 class="font-bold text-slate-900 dark:text-white mb-1.5">Variational Autoencoder (VAE)</h4>
+              <ul class="text-xs md:text-sm text-slate-600 dark:text-slate-300 space-y-1 list-disc pl-4">
+                <li><strong>編碼為機率分布</strong>：Encoder 輸出<strong>平均值 $\mu$</strong> 與<strong>標準差 $\sigma$</strong>（$\sigma$ 越大抽樣越分散），使潛在空間<strong>連續平滑</strong>；生成新圖時直接從<strong>標準常態分布</strong>抽 $z$ 進 Decoder。</li>
+                <li><strong>重參數化技巧</strong>：<strong>$z = \mu + \sigma \odot \varepsilon$</strong>（$\varepsilon \sim \mathcal{N}(0, I)$）。直接抽樣無算式導致梯度斷裂，把隨機性移到 $\varepsilon$ 使 $z$ 對 $\mu, \sigma$ 可微分。</li>
+                <li><strong>兩項 Loss 拔河</strong>：<strong>重建損失</strong>（把 $\sigma$ 拉小趨近 0）vs <strong>KL 散度</strong>（拉向標準常態分布消除斷層）。</li>
+                <li><strong>缺點</strong>：不同影像分布重疊，MSE 取平均導致<strong>生成影像較模糊</strong>。</li>
+              </ul>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+              <h4 class="font-bold text-slate-900 dark:text-white mb-1.5">GAN（生成對抗網路）</h4>
+              <ul class="text-xs md:text-sm text-slate-600 dark:text-slate-300 space-y-1 list-disc pl-4">
+                <li><strong>對抗機制</strong>：偽鈔製造者 $G(z)$ vs 鑑定專家 $D$（二元分類 BCE，真標 1、假標 0）；$D$ 想讓 $D(G(z)) \rightarrow 0$，$G$ 想讓 $D(G(z)) \rightarrow 1$，理論平衡點 <strong>$D \approx 0.5$</strong>。</li>
+                <li><strong>訓練 $G$ 關鍵</strong>：必須<strong>凍結判別器 $D$ 權重</strong>（防 $D$ 學成把假當真），並把生成圖標為「真 (1)」計算損失傳回梯度。</li>
+                <li><strong>優缺點與評估</strong>：細節<strong>銳利</strong>（模糊會被識破），但訓練不穩、易 <strong>Mode Collapse（模式崩潰，只產少數好騙樣本）</strong>；不能只看 Loss 停訓，改看生成圖或 <strong>FID（越低越好）</strong>；<strong>NVIDIA Maxine</strong> 僅傳臉部關鍵點本地重建省頻寬。</li>
+              </ul>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+              <h4 class="font-bold text-slate-900 dark:text-white mb-1.5">Diffusion Model（擴散模型）</h4>
+              <ul class="text-xs md:text-sm text-slate-600 dark:text-slate-300 space-y-1 list-disc pl-4">
+                <li><strong>兩階段</strong>：<strong>Forward</strong> 逐步加高斯雜訊（固定免訓練）；<strong>Reverse</strong> 用 <strong>U-Net</strong>（接收 $x_t$ 與 <strong>Time Embedding $t$</strong>［類 Transformer Positional Encoding］）預測雜訊並逐步減去還原（需訓練）。</li>
+                <li><strong>特性比較</strong>：<strong>多樣性高、訓練穩定，但多步去噪生成速度慢</strong>。</li>
+                <li><strong>LDM 與文字條件</strong>：<strong>Latent Diffusion Model</strong> 先用 <strong>VAE</strong> 壓縮到潛在空間再擴散大幅降運算量；文字條件靠 <strong>CLIP</strong> 轉向量＋ <strong>Cross-Attention</strong> 注入 U-Net。</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- Section 4: Week 12 -->
+        <article id="guide-w12" class="scroll-mt-20 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+          <div class="px-4 py-3 bg-amber-50/80 dark:bg-amber-950/40 border-b border-amber-100 dark:border-amber-900/50">
+            <h3 class="font-bold text-amber-900 dark:text-amber-200 flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-md bg-amber-600 text-white text-xs">第 12 週</span>
+              模型壓縮與加速 (Network Compression)
+            </h3>
+          </div>
+          <div class="p-4 md:p-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+              <h4 class="font-bold text-slate-900 dark:text-white mb-1.5">Pruning（剪枝）與過參數化理論</h4>
+              <ul class="text-xs md:text-sm text-slate-600 dark:text-slate-300 space-y-1 list-disc pl-4">
+                <li><strong>兩種剪枝</strong>：<strong>Weight Pruning</strong>（非結構化，依絕對值低於閾值設 0）；<strong>Neuron Pruning</strong>（結構化，移除整顆神經元與連接）。</li>
+                <li><strong>剪 75% 檔案與速度未改善</strong>：① 仍存密集矩陣（需改 <strong>CSR / CSC</strong> 稀疏格式）；② 硬體/函式庫不支援稀疏運算（仍算零值或開銷大）。</li>
+                <li><strong>多輪少量剪枝</strong>：避免一次剪太多難恢復；每輪依 <strong>APoZ</strong> 剪除後微調恢復再重算。</li>
+                <li><strong>理論</strong>：先訓大模型再壓縮較有效因最佳化路徑多；<strong>Double Descent</strong>（測試誤差降 $\rightarrow$ 升 $\rightarrow$ 高度過參數化再降）；<strong>Lottery Ticket Hypothesis</strong>（子網路須<strong>還原至訓練前原始初始值</strong> Winning Ticket 才有效）。</li>
+              </ul>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+              <h4 class="font-bold text-slate-900 dark:text-white mb-1.5">Quantization（量化）：PTQ vs QAT</h4>
+              <ul class="text-xs md:text-sm text-slate-600 dark:text-slate-300 space-y-1 list-disc pl-4">
+                <li><strong>PTQ（訓練後量化）</strong>：訓練完成後執行，<strong>不需重新訓練</strong>；激活值隨輸入變動，需用 <strong>Calibration Set</strong> 統計範圍以估計 <strong>Scale Factor (S)</strong> 與 <strong>Zero Point (Z)</strong>。</li>
+                <li><strong>QAT（量化感知訓練）</strong>：訓練/微調中用 <strong>Fake Quantization</strong>（先量化再反量化維持浮點格式）模擬誤差，<strong>需要訓練</strong>。</li>
+                <li><strong>STE（Straight-Through Estimator）</strong>：因 $\text{round}()$ 梯度幾乎處處為 0，反向傳播時用 STE <strong>近似恆等函數</strong>讓梯度通過更新權重。</li>
+                <li><strong>對稱 vs 非對稱</strong>：對稱以 0 為中心 <strong>Z = 0</strong>；非對稱依實際 min/max 設定，<strong>Z 不一定為 0</strong>。</li>
+              </ul>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+              <h4 class="font-bold text-slate-900 dark:text-white mb-1.5">Knowledge Distillation（知識蒸餾）</h4>
+              <ul class="text-xs md:text-sm text-slate-600 dark:text-slate-300 space-y-1 list-disc pl-4">
+                <li><strong>Soft Label 與溫度 $T$</strong>：Soft Label 保留各類相對機率（Hard Label 僅 one-hot）；提高 <strong>Temperature $T$</strong> 使分布更平滑，讓學生學到類別間關係。</li>
+                <li><strong>Feature-Based KD</strong>：學教師中間層特徵；若通道數不同（如學生 128、教師 512），學生後接 <strong>$1 \times 1$ Convolution</strong> 投影升維再算 MSE。</li>
+                <li><strong>Relation-Based KD</strong>：學樣本間距離/相似度（適合<strong>人臉辨識</strong>且不限特徵維度一致），但計算 Batch 內成對關係成本隨 Batch Size $N$ 呈 <strong>$O(N^2)$</strong> 增長。</li>
+              </ul>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+              <h4 class="font-bold text-slate-900 dark:text-white mb-1.5">Dynamic Inference（動態推論）</h4>
+              <ul class="text-xs md:text-sm text-slate-600 dark:text-slate-300 space-y-1 list-disc pl-4">
+                <li><strong>Dynamic Depth / Early Exiting</strong>：依樣本難度調整層數；信心度 $\ge$ 門檻提前輸出。<strong>降低門檻</strong>省延遲但<strong>增誤判風險</strong>；<strong>增加早退點</strong>會增加額外分類器開銷與訓練難度，<strong>不一定加速</strong>。</li>
+                <li><strong>Layer Skipping</strong>：動態決定是否執行特定網路層或 <strong>Residual Block</strong>。</li>
+                <li><strong>Dynamic Width</strong>：動態調整各層啟用的<strong>通道 (Channel) 數量</strong>。</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Mobile Bottom Sticky Navigation Bar -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 flex items-stretch h-16 shadow-lg">
+    <button onclick="switchTab('quiz')" id="mobTabQuiz"
+      class="flex-1 flex flex-col items-center justify-center gap-1 text-brand-600 dark:text-indigo-400 font-bold text-xs transition-colors">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+      </svg>
+      <span>1. 題庫自測 (157)</span>
+    </button>
+    <div class="w-px bg-slate-200 dark:bg-slate-800 my-2.5"></div>
+    <button onclick="switchTab('guide')" id="mobTabGuide"
+      class="flex-1 flex flex-col items-center justify-center gap-1 text-slate-500 dark:text-slate-400 font-medium text-xs transition-colors">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+      </svg>
+      <span>2. 極簡重點整理</span>
+    </button>
+  </nav>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: 隨機抽題閃卡自測模式 (Flashcard Active Recall Modal) -->
+  <!-- ========================================================= -->
+  <div id="flashcardModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-xl rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <!-- Modal Header -->
+      <div class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span id="fcBadge" class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-indigo-100 dark:bg-indigo-950 text-brand-700 dark:text-indigo-300">
+            W9 #01
+          </span>
+          <span id="fcCounter" class="text-xs font-medium text-slate-500 dark:text-slate-400">
+            第 1 / 157 題
+          </span>
+        </div>
+        <button onclick="closeFlashcardModal()" class="w-8 h-8 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-500">
+          ✕
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-5 md:p-7 overflow-y-auto flex-1 space-y-5">
+        <div>
+          <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">題目（先在腦中默背關鍵字）</div>
+          <h3 id="fcQuestion" class="text-base md:text-lg font-bold text-slate-900 dark:text-white leading-relaxed">
+            載入中...
+          </h3>
+        </div>
+
+        <!-- Answer Box -->
+        <div onclick="revealFlashcardAnswer()" id="fcAnswerBox"
+          class="rounded-2xl p-4 md:p-5 bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 cursor-pointer relative min-h-[120px] flex flex-col justify-center transition-all">
+          <div id="fcMaskPrompt" class="text-center py-3">
+            <span class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white dark:bg-slate-700 text-brand-600 dark:text-indigo-300 font-semibold text-sm shadow-sm">
+              👁️ 點擊揭曉標準答案
+            </span>
+          </div>
+          <p id="fcAnswerText" class="hidden text-sm md:text-base text-slate-800 dark:text-slate-100 leading-relaxed font-medium">
+          </p>
+        </div>
+      </div>
+
+      <!-- Modal Footer Actions -->
+      <div class="px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="fcMarkAndNext('starred')"
+            class="py-2.5 px-3 rounded-xl bg-amber-100 hover:bg-amber-200 dark:bg-amber-950/70 dark:hover:bg-amber-900/70 text-amber-800 dark:text-amber-200 font-semibold text-xs md:text-sm transition-colors">
+            ⭐ 不熟，標記並下一題
+          </button>
+          <button onclick="fcMarkAndNext('mastered')"
+            class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs md:text-sm transition-colors">
+            ✓ 記住了，下一題
+          </button>
+        </div>
+        <div class="flex items-center justify-between text-xs text-slate-500 pt-1">
+          <button onclick="fcPrev()" class="px-3 py-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700">← 上一題</button>
+          <button onclick="fcShuffle()" class="px-3 py-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700">🔀 重新洗牌</button>
+          <button onclick="fcNext()" class="px-3 py-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700">跳過下一題 →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Non-Blocking Toast / Confirm Banner -->
+  <div id="toastBanner" class="hidden fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900 dark:bg-slate-800 text-white px-4 py-2.5 rounded-xl shadow-lg text-xs md:text-sm font-medium flex items-center gap-3 border border-slate-700">
+    <span id="toastMessage">已更新</span>
+    <button id="toastConfirmBtn" class="hidden px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">確定清除</button>
+  </div>
+
+  <script>
+    // =========================================================================
+    // COMPLETE 157-QUESTION DATASET (Weeks 9, 10, 11, 12)
+    // Format: id|week|num|question|answer
+    // =========================================================================
+    const RAW_DATA = `
+w9_1|w9|1|R-CNN 偵測物件的四個主要步驟是什麼？|產生候選區域、使用 CNN 擷取特徵、使用 SVM 判斷類別，以及使用回歸器修正邊界框。
+w9_2|w9|2|比較 Classification、Detection、Segmentation三種任務的輸出，說明它們能提供的物件位置資訊有何不同。|影像分類不提供個別物件的位置；物件偵測以邊界框指出各物件的大致範圍；分割以像素層級的分類表示物件區域。
+w9_3|w9|3|R-CNN 的邊界框回歸器預測哪四種調整量？它們分別控制邊界框的什麼部分？|預測四個轉換參數：其中兩個控制中心點的平移，另外兩個控制寬與高的縮放。
+w9_4|w9|4|Fast R-CNN 與 R-CNN 在使用 CNN 擷取影像特徵的方式上，有何主要差異？|R-CNN 將每個候選區域分別送入 CNN；Fast R-CNN 讓整張影像只通過 CNN 一次，產生可供各候選區域共用的特徵圖。
+w9_5|w9|5|YOLOv3 為什麼要在不同大小的特徵圖上進行預測？|深層、解析度較低的特徵圖有較豐富的語意資訊，適合較大的物件；解析度較高的特徵圖保留較多空間資訊，有助於偵測小物件。
+w9_6|w9|6|為什麼 NMS 在移除與最高分框重複的框後，還需要對剩餘候選框重複相同流程，而不能直接結束？|因為剩餘候選框可能對應其他物件，也可能彼此形成另一組重複偵測。第一輪只處理了與當輪最高分框高度重疊的框，必須繼續篩選，直到候選清單清空。
+w9_7|w9|7|DETR 有哪三項主要優點？|端到端訓練：不需要 NMS 等人工設計的後處理。不依賴 Anchor：不必預先設計 Anchor 的大小與長寬比。全域注意力：Self-Attention 能利用整張影像的資訊，理解物件之間的關係。
+w9_8|w9|8|YOLOv3 相較於 YOLO v1 有哪三項主要改進？|多尺度預測、使用 Darknet-53 作為骨幹網路，以及採用 Anchor Box 與 Multi-Label Classification。
+w9_9|w9|9|YOLOv3 如何決定 Anchor Box 的大小與形狀，又如何分配給不同的預測尺度？|對資料集中真實框的寬與高進行 k-means 聚類，取得 9 種常見的大小與形狀，再依大小分配至三個尺度，每個尺度使用 3 個 Anchor。
+w9_10|w9|10|候選區域送入 CNN 前需要做什麼處理？|將不同大小的候選區域縮放成固定尺寸。
+w9_11|w9|11|為什麼 EfficientDet 的 FLOPs 較低，不代表它在 GPU 上一定具有相同比例的速度優勢？|Depthwise 卷積可能花較多時間搬運資料，而 BiFPN 包含許多需依序執行的小型融合步驟及啟動開銷；因此運算量降低，不一定會等比例轉換成實際速度提升。
+w9_12|w9|12|相較於使用局部卷積的 CNN，ViT 使用 Self-Attention 有什麼優點？|Self-Attention 讓模型可以關注非局部的特徵，使不同位置的 Patch 能直接互動。
+w9_13|w9|13|物件偵測需要同時完成哪兩項任務？這兩項任務分別解決什麼問題？|需要完成定位與物件分類。定位回答物件「在哪裡」，分類回答該物件「是什麼」。
+w9_14|w9|14|若 TP 與 FN 都不變，只有 FP 增加，Precision 和 Recall 會如何變化？請根據公式說明。|Precision 會下降，因為 (TP/(TP+FP)) 的分母增加；Recall 不變，因為 (TP/(TP+FN)) 中的數值都沒有改變。
+w9_15|w9|15|NMS 的 IoU 門檻調高或調低，對「移除重疊框」的嚴格程度各有什麼影響？|門檻調高時，框必須高度重疊才會被移除，因此較多框可能留下；門檻調低時，較容易將框視為重複並移除，因此留下的框可能較少。
+w9_16|w9|16|若每個 Cell 預測(B) 個框、共有 (C) 個類別，YOLO v1 的輸出維度為何？每個框的 5 個數值是什麼？|輸出維度為 (S * S * (B * 5 + C))。每個框包含中心座標 (x,y)、寬高 (w,h) 與 Confidence。
+w9_17|w9|17|為什麼影像分類結果正確，仍不能據此判定模型具備物件偵測能力？|正確的影像分類只表示模型判斷出整張影像的內容；它沒有指出個別物件的位置，也沒有對每個物件分別輸出類別，因此無法證明模型能完成定位與個別分類。
+w9_18|w9|18|R-CNN 的邊界框回歸器為什麼預測「如何調整候選框」，而不是直接預測物件在整張影像中的新座標？|CNN 處理的是候選框內的影像內容，不知道該框在整張影像中的原始位置；因此回歸器預測中心點平移及寬高縮放，再將這些調整套用到候選框的原始座標。
+w9_19|w9|19|ViT 如何將影像轉換成 Transformer 可以處理的輸入？|將影像切成多個 Patch，攤平每個 Patch，再經線性投影形成 Patch Embedding，作為輸入序列。
+w9_20|w9|20|DETR 將物件偵測視為什麼問題？主要由哪兩部分組成？|DETR 將物件偵測視為集合預測問題；架構主要由 CNN 骨幹網路與 Transformer Encoder–Decoder 組成。
+w9_21|w9|21|物件偵測與分割都能表示物件位置，兩者如何表示？|物件偵測使用邊界框標示位置；分割則對像素進行分類，以表示物件區域。
+w9_22|w9|22|BiFPN 在特徵傳遞方向與特徵合併方式上，各有什麼設計？|它使用雙向的特徵傳遞，並為不同來源的特徵設定可學習權重，再加權相加。
+w9_23|w9|23|SSD 的 Default Box 是模型直接產生的預測框嗎？它與最終邊界框有什麼關係？|不是。Default Box 是事先設定的固定框；模型預測相對於它的位置修正值，再依修正值調整 Default Box，得到預測邊界框。
+w9_24|w9|24|YOLOv3 借用類似 FPN 的設計，主要想改善什麼問題？|融合不同尺度的特徵，讓模型在保有語意資訊的同時，也利用較高解析度的特徵改善小物件偵測。
+w9_25|w9|25|EfficientDet 的 Prediction Net 分成哪兩個預測頭？各自輸出什麼？|Class Prediction Head 輸出每個 Anchor 的類別預測；Box Regression Head 輸出每個 Anchor 的四個座標偏移量。
+w9_26|w9|26|SSD 為什麼在不同大小的特徵圖上進行預測？|不同大小的特徵圖搭配不同尺度的 Default Box：較大的特徵圖用於偵測較小的物件，較小的特徵圖用於偵測較大的物件。
+w9_27|w9|27|降低信心分數門檻時，Recall 為什麼可能提高，而 Precision 可能下降？|降低門檻會讓更多預測框被輸出，原本漏掉的物件可能因此被找到，使 Recall 提高；但也可能增加錯誤框，使 FP 增加、Precision 下降。
+w9_28|w9|28|SSD 已使用較大的特徵圖偵測小物體，為什麼對小物體偵測不理想？|負責小物體的特徵圖雖然解析度較高，但位於網路較淺層，語意資訊不足，因此仍可能難以辨識小物體。
+w9_29|w9|29|ROI Pooling 為什麼能讓大小不同的 ROI 特徵送入相同的全連接層？|它將 ROI 在特徵圖上的範圍切成固定數量的格子，對每格進行 Max Pooling，使不同大小的 ROI 都輸出固定尺寸的特徵。
+w9_30|w9|30|比較 SSD 與 YOLO v1 在類別預測、背景判斷及邊界框定位方式上的差異。|類別預測：SSD 每個 Default Box 各有一組類別機率；YOLO v1 每個 Cell 只有一組類別機率。背景判斷：SSD 將背景列為一個類別，不另設 Confidence；YOLO v1 則預測框的 Confidence。邊界框定位：SSD 預測相對於 Default Box 的偏移量；YOLO v1 直接預測框的座標與大小。
+w9_31|w9|31|NMS 的 IoU 門檻設為 0.5。若某候選框與已保留框的 IoU 為 0.7，該候選框會如何處理？|會被移除，因為 0.7 超過門檻 0.5。
+w9_32|w9|32|YOLO v1 如何決定由哪個 Cell 負責學習一個物件？|將影像切成 (S * S) 網格，真實框的中心點落在哪個 Cell，就由該 Cell 負責該物件。
+w9_33|w9|33|YOLOv3 為什麼能改善 YOLO v1 在同一個 Cell 中難以預測不同類別物件的限制？請從類別預測的配置說明。|YOLO v1 每個 Cell 只有一組類別機率；YOLOv3 則讓每個 Anchor 各自預測類別。因此，同一個 Cell 的不同 Anchor 可以預測不同類別的物件。
+w9_34|w9|34|影像分類與物件偵測都會判斷類別，兩者的判斷對象與輸出結果有何不同？|影像分類針對整張影像判斷其內容；物件偵測則針對影像中的個別物件，輸出各物件的類別、邊界框與信心分數。
+w9_35|w9|35|PR 曲線如何產生？曲線上的每一點代表什麼？|逐步調整信心分數門檻，計算各門檻下的 Precision 與 Recall。曲線上的每一點代表一組門檻所得到的 Precision、Recall 結果。
+w9_36|w9|36|EfficientDet 使用什麼網路作為骨幹網路？使用什麼結構融合多尺度特徵？|使用 EfficientNet 作為骨幹網路，並使用 BiFPN 融合多尺度特徵。
+w9_37|w9|37|NMS 在物件偵測中的主要目的是什麼？|去除對同一物件的重複偵測，讓重疊的預測框中只保留適當的框。
+w9_38|w9|38|為什麼 DETR 收斂較慢？請說明兩項原因。|一對一配對使每張影像的正樣本較少、訓練訊號稀疏，而且訓練初期的配對不穩定；此外，Attention 起初分散在整張特徵圖上，需要較長時間才能學會聚焦物件。
+w9_39|w9|39|請依序說明 NMS 完成一輪篩選的主要步驟。|從候選清單選出信心分數最高的框並保留；計算其餘候選框與該框的 IoU；移除 IoU 超過門檻的框。之後對剩餘候選框重複此流程。
+w9_40|w9|40|為什麼 ViT 通常比 CNN 更需要大量訓練資料？|CNN 的局部性與平移不變性提供了有助於處理影像的先天假設；ViT 沒有這些假設，必須從資料中學習，因此通常需要更多訓練資料。
+w9_41|w9|41|YOLO v1 為什麼較容易漏偵測密集的小物件？請從每個 Cell 的輸出設計說明。|每個 Cell 只有一組類別機率，且只能預測有限數量的框。若多個物件的中心落在同一格，這些輸出便難以分別表示所有物件，因此容易漏偵測。
+w9_42|w9|42|Selective Search 如何從影像產生候選區域？|先將影像分成小區塊，再依顏色、紋理、大小與形狀等相似度逐步合併相鄰區塊；合併過程中出現的區域都可形成候選框。
+w9_43|w9|43|相較於 R-CNN，Fast R-CNN 的主要優點與仍未解決的缺點各是什麼？|優點：整張影像只需通過 CNN 一次，減少重複運算；分類與邊界框回歸也能一起訓練。缺點：仍依賴速度較慢的 Selective Search 產生候選區域。
+w9_44|w9|44|YOLO v1 為什麼被稱為 One-Stage Detector？|它在一次前向傳遞中直接預測物件的位置與類別，不需要先產生候選區域再逐一分類。
+w9_45|w9|45|AP 與 mAP 的關係是什麼？|AP 是單一類別的 Precision–Recall 曲線下面積；mAP 是各類別 AP 的平均值。
+w9_46|w9|46|為什麼 Fast R-CNN 即使大幅減少 CNN 的重複運算，完整的偵測流程仍有速度瓶頸？|它仍使用 Selective Search 產生候選區域，而這個步驟速度較慢；共享 CNN 特徵圖並沒有消除候選區域生成的時間成本。
+w9_47|w9|47|YOLO v1 的 Loss 由哪三個部分組成？各自學習什麼？|Localization Loss 學習負責框的位置與大小；Confidence Loss 學習框的信心分數；Classification Loss 學習負責物件的 Cell 的類別機率。
+w9_48|w9|48|FPN 直接相加不同尺度的特徵，BiFPN 改為加權相加。這項改動想解決什麼問題？|不同解析度的特徵對輸出的貢獻可能不同；直接相加沒有區分其重要性。BiFPN 讓網路學習各來源的權重，再進行融合。
+w9_49|w9|49|Precision 與 Recall 的計算公式分別是什麼？|Precision＝TP／(TP＋FP)；Recall＝TP／(TP＋FN)。
+w9_50|w9|50|SSD 的網路主要由哪兩個部分組成？|特徵擷取網路，以及額外的卷積層與偵測頭；後者在不同大小的特徵圖上輸出預測。
+w10_1|w10|1|與 U-Net 相比，SegNet 為什麼較省記憶體，但可能較難保留精細邊界？|SegNet 主要傳遞 pooling 的位置索引，不必像 U-Net 一樣保留整張 encoder 特徵圖供串接，因此較省記憶體；但 decoder 沒有取得同樣完整的淺層特徵內容，細節可能較少。
+w10_2|w10|2|若使用 kernel size = 3、stride = 2 的 transposed convolution 出現棋盤格紋路，你會如何修改升採樣設計？請說明原因。|可改用 kernel size = 4、stride = 2，減少重疊不均；也可改成先以固定規則放大、再接一般卷積，避免直接由 transposed convolution 的不均勻疊加產生紋路。
+w10_3|w10|3|為什麼 Pixel Accuracy 可能無法充分反映小物體的分割表現？|小物體只占少數像素，即使全部預測錯誤，對整體正確像素比例的影響仍可能很小。
+w10_4|w10|4|三個類別的 IoU 分別為 0.9、0.6、0.3，mIoU 是多少？若第一個類別的像素最多，它在這個平均值中會占比較高權重嗎？|mIoU 為 (0.9 + 0.6 + 0.3) / 3 = 0.6。不會；三個類別在此平均值中的權重相同。
+w10_5|w10|5|為什麼病灶等前景面積很小的分割任務，常使用 Dice 評估或設計 Dice loss？|Dice 著重前景預測與真實前景的重疊，不會因為大量背景像素預測正確，就掩蓋前景分割不佳的問題。
+w10_6|w10|6|FCN 的 skip connection 為什麼要引入 encoder 較淺層的特徵圖？|較淺層特徵圖保留較多位置與邊界細節，可補充深層特徵圖在降採樣過程中遺失的資訊。
+w10_7|w10|7|Transposed convolution 在 FCN 中的主要用途是什麼？|對低解析度特徵圖進行升採樣，使輸出逐步恢復到影像大小。
+w10_8|w10|8|Decoder 的主要工作是什麼？|逐步提高特徵圖的空間解析度，產生像素層級的分割預測。
+w10_9|w10|9|U-Net 的 skip connection 如何結合 encoder 與 decoder 的特徵？|將對應解析度的 encoder 特徵圖與 decoder 特徵圖進行串接（concatenate）。
+w10_10|w10|10|在分割模型中，encoder 的主要工作是什麼？|逐步擷取影像特徵，通常降低特徵圖的空間解析度，以取得較豐富的語意資訊。
+w10_11|w10|11|IoU 的分子與分母分別是什麼？|分子是預測區域與真實區域的交集；分母是兩者的聯集。
+w10_12|w10|12|Dice Coefficient 衡量預測區域與真實區域的什麼關係？|衡量兩個區域的重疊程度。
+w10_13|w10|13|FCN 與 U-Net 在 skip connection 融合方式有何不同？|FCN 使用逐元素相加；U-Net 使用特徵圖串接。
+w10_14|w10|14|一張影像中有兩輛車。若模型把兩輛車的像素都標為「車」，卻無法區分哪個像素屬於哪一輛，它完成了哪一種分割？還缺少什麼？|完成了語意分割；若要完成實例分割，還須區分兩輛車並分別產生 mask。
+w10_15|w10|15|為什麼 SegNet 在 unpooling 後還需要卷積層？|Unpooling 後的特徵圖很稀疏，許多位置為 0；後續卷積用來產生並整合這些位置的特徵。
+w10_16|w10|16|某模型的前景 IoU 為 0.5。利用教材中的換算關係，計算其 Dice；同一組預測的 Dice 與 IoU，哪個數值較高？|Dice = 2(0.5)/(1+0.5) = 2/3 ≈ 0.667，因此 Dice 數值較高。
+w10_17|w10|17|RoIAlign 如何改善 RoIPool 的位置偏移問題？|RoIAlign 保留座標的小數部分，不進行造成位置偏移的四捨五入，並利用 bilinear interpolation 計算取樣位置的數值。
+w10_18|w10|18|SegNet 的 encoder 在 max pooling 時，除了最大值還會記錄什麼？|最大值原本所在的位置，也就是 max pooling index。
+w10_19|w10|19|RoIPool 的取樣方式為什麼可能對 mask 預測造成問題？|RoIPool 的四捨五入會造成位置偏移；mask 預測需要較精確的像素位置，因此可能影響分割品質。
+w10_20|w10|20|FCN 對傳統分類 CNN 的全連接層做了什麼改動？|將全連接層改為卷積層，保留輸出的空間位置資訊。
+w10_21|w10|21|使用 transposed convolution 時，為什麼可能產生棋盤格紋路？|不同輸出位置可能受到不同次數的 kernel 疊加；當 kernel size 無法被 stride 整除時，這種重疊不均的情況特別容易發生。
+w10_22|w10|22|在語意分割中，為什麼可以用 one-hot 向量表示每個像素的真實類別？|模型會為每個像素輸出 (C) 個類別分數；one-hot 向量也有 (C) 個位置，能明確指出該像素的正確類別，方便與預測機率比較並理解 cross-entropy loss。
+w10_23|w10|23|Pixel Accuracy 如何計算？|預測類別正確的像素數，除以所有像素數。
+w10_24|w10|24|為什麼分割模型通常先降採樣，再升採樣，而不是所有層都維持原圖大小？|所有層都維持高解析度會使計算量過大；先降採樣有助於有效擷取整體脈絡，再升採樣以產生分割圖。
+w10_25|w10|25|mIoU 如何由各類別的 IoU 得到？|計算各類別的 IoU，再取平均；納入平均的各類別權重相同。
+w10_26|w10|26|若類別順序為「背景、貓、狗」，屬於「貓」的像素，其 one-hot 標籤是什麼？|[0, 1, 0]
+w10_27|w10|27|語意分割與實例分割的輸出有什麼主要差異？|語意分割標示每個像素所屬的類別；實例分割還要區分同類別的不同物體，為各物體產生個別的 mask。
+w10_28|w10|28|U-Net 使用每一層的 skip connection 串接 encoder 與 decoder 特徵。這項設計帶來什麼優點與代價？|優點：保留較多空間與邊界細節，有助於產生精細的分割結果。代價：需要保留 encoder 的特徵圖，串接後 channel 數也會增加，因此較耗記憶體。
+w10_29|w10|29|請依序簡述 RoIAlign 從候選區域取得固定大小特徵圖的主要步驟。|1.保留候選區域座標的小數部分；2.將區域劃分為固定大小的格子；3.在各格取樣，並以 bilinear interpolation 計算非整數位置的特徵值；4.彙整各格的取樣值，形成固定大小的特徵圖。
+w11_1|w11|1|某批資料中，GAN 判別器對真實影像的平均輸出為 0.8，對生成影像的平均輸出為 0.7。這些平均值能說明什麼？能否據此斷定生成器多半騙過了判別器？|判別器對生成影像的平均輸出也偏高，表示它整體上沒有把生成影像明確評為假，對真假兩者的區分不明顯。但平均值不等於判錯比例：例如 11 張生成影像中 5 張輸出 1、6 張輸出 0.45，平均仍為 0.7，若以 0.5 為門檻，被判為真的還不到一半。因此不能斷定生成器多半騙過了判別器，還需檢查個別輸出、生成影像或 FID 等指標。
+w11_2|w11|2|VAE 的兩項損失常被形容為在「拔河」。請說明雙方各把模型往哪個方向拉。|重建損失希望輸出與輸入越像越好，會讓 σ 趨近 0，使模型退化回一般 AE。KL 散度則把潛在分布拉向標準常態分布，使資料點排列得緊密均勻、消除資料之間的斷層。兩者互相牽制。
+w11_3|w11|3|用 AE 做去雜訊與影像修補時，訓練資料的設定有什麼共同點？|兩者都把輸入故意弄壞：去雜訊是加入雜訊，影像修補是挖掉一塊；重建目標則都是乾淨、完整的原圖。
+w11_4|w11|4|瓶頸層的維度設得過大或過小，各可能造成什麼問題？|過大：限制不足，模型可能直接複製輸入，學不到精簡而有用的特徵。過小：能通過的資訊太少，重建誤差變大，細節容易流失。
+w11_5|w11|5|寫出 VAE 重參數化技巧中計算潛在向量 z 的式子，並說明式中各符號的意義。|z = μ + σ ⊙ ε。μ 為平均值向量，σ 為標準差向量，⊙ 為逐元素相乘，ε 為從標準常態分布隨機抽出的雜訊。
+w11_6|w11|6|為什麼 AE 被歸類為非監督式學習？|訓練時以輸入資料本身作為重建目標，不需要人工標註的類別標籤。
+w11_7|w11|7|請說明 Image-to-Image、Text-to-Image 與 Semantic-to-Photo 的輸入與輸出，並各舉一個應用例子。|Image-to-Image：輸入影像、輸出另一種影像，例如將白天街景轉成夜景（pix2pix）。Text-to-Image：輸入文字描述、輸出影像，例如依描述產生鳥類照片（StackGAN）。Semantic-to-Photo：輸入語意圖、輸出照片，例如由語意圖產生城市街景照片；它的輸入也是影像，可視為 Image-to-Image 的一種。
+w11_8|w11|8|擴散模型的 Forward Process 與 Reverse Process 各在做什麼？哪一個需要訓練？|Forward Process：在多個時間步中逐步對影像加入高斯雜訊，直到成為純雜訊，是固定的過程，不需要訓練。Reverse Process：從雜訊開始逐步去除雜訊、還原清晰影像，需要訓練神經網路。
+w11_9|w11|9|以二元交叉熵（BCE）作為 AE 的損失函數時，影像要先做什麼處理？為什麼？|須先將像素值正規化到 [0, 1]，因為 BCE 的目標值必須介於 0 與 1 之間。
+w11_10|w11|10|AE 有哪兩項主要限制？請各舉一個可能造成的影響。|有損壓縮：解碼後的品質比原始資料差，不適合要求完全還原的用途。資料特定性：只能學到訓練資料領域的表徵，例如以手寫數字訓練的 AE 無法良好重建手寫字母。
+w11_11|w11|11|為什麼輸入特徵彼此相關時，AE 的壓縮效果特別好？|相關的特徵含有重複或共同的資訊，編碼器可用較少的數值表示它們；若特徵彼此獨立，就沒有共同資訊可利用，難以有效壓縮。
+w11_12|w11|12|請用偽鈔製造者與鑑定專家的比喻，說明 GAN 的兩個網路及其互動。|偽鈔製造者是生成器，負責產生假樣本；鑑定專家是判別器，負責分辨真假。一開始偽鈔做得很差，雙方在互相較勁中逐漸進步，生成器也越來越能產生逼真的樣本。
+w11_13|w11|13|VAE 為什麼需要重參數化技巧？若直接從分布中抽出 z，會有什麼問題？|直接抽樣時，z 是亂數產生器產生的數字，與 μ、σ 之間沒有算式，算不出「μ 改一點，loss 怎麼變」，梯度無法傳回編碼器。把隨機性移到 ε 並固定這次抽到的值後，z 成為 μ、σ 的可微分算式，便能以反向傳播訓練。
+w11_14|w11|14|某 AE 只用良品訓練，並以重建誤差篩選疑似異常；良品的重建誤差多落在 0.01～0.03。待測品甲、乙、丙的重建誤差分別為 0.02、0.12、0.008，哪些應列為疑似異常？未被列出的樣本能否確定沒有瑕疵？|只有乙應列為疑似異常，它的重建誤差明顯高於良品範圍。甲落在良品範圍內，丙的誤差更低、重建得很好，兩者都不會被標記。但低重建誤差不保證樣本正常，有些瑕疵也可能被良好重建，因此不能據此確定甲、丙沒有瑕疵。
+w11_15|w11|15|與以 MSE 訓練的 VAE 相比，GAN 生成影像的細節有何差異？為什麼？|GAN 的細節較銳利。GAN 不逐像素比對，而是由判別器判斷影像像不像真的；平均出來的模糊影像很容易被識破，所以生成器只能挑一個清楚的版本產生。
+w11_16|w11|16|請比較 GAN 與 Diffusion 在多樣性、生成速度與訓練穩定度上的差異，並說明原因。|多樣性：GAN 容易發生 mode collapse，因為生成器只要騙過判別器即可，不在乎多樣性；Diffusion 的多樣性高。生成速度：GAN 一次產生，速度快；Diffusion 要多步去噪，速度慢。訓練穩定度：GAN 兩個網路互相追趕，訓練不穩定；Diffusion 訓練穩定。
+w11_17|w11|17|文字條件式擴散模型如何讓生成結果符合使用者輸入的提示詞？|先用 CLIP 等模型把文字轉成向量，再透過 Cross-Attention 機制注入 U-Net，在去噪過程中引導去噪方向。
+w11_18|w11|18|為什麼不能只看 GAN 的 loss 決定何時停止訓練？實務上會改用什麼方式判斷？|GAN 的 loss 是兩個網路互相比較的結果。生成器 loss 的高低取決於當下判別器有多強，loss 上升可能只是判別器變強，不會隨品質穩定下降。實務上會定期看生成的影像，或用 FID 判斷；FID 衡量生成影像與真實影像的差距，越低越好。
+w11_19|w11|19|VAE 訓練完成後，要產生一張全新的影像，通常如何進行？|從標準常態分布抽出潛在向量 z，直接送入解碼器產生影像，不需要經過編碼器。
+w11_20|w11|20|GAN 中生成器與判別器的輸入與輸出各是什麼？|生成器：輸入隨機雜訊向量 z，輸出一筆合成樣本。判別器：輸入真實樣本或生成樣本，輸出該樣本為真實資料的機率。
+w11_21|w11|21|判別器的訓練本質上是哪一種任務？訓練時真實影像與生成影像的標籤各是什麼？|二元分類，使用二元交叉熵（BCE）。真實影像的標籤為 1（真），生成影像的標籤為 0（假）。
+w11_22|w11|22|為什麼 AE 的輸入與輸出維度相同？|因為 AE 要重建的就是輸入本身；損失函數須比較輸出與輸入的差異，兩者維度相同才能逐一比對。
+w11_23|w11|23|影像任務的 AE 通常改用卷積層。Encoder 與 Decoder 分別如何改變特徵圖的空間尺寸？|Encoder 以卷積等運算逐步縮小特徵圖的空間尺寸，取得壓縮表徵；Decoder 以上採樣逐步放大，還原到與輸入相同的尺寸。
+w11_24|w11|24|VAE 某一維的 σ 變大或變小時，從該維抽出的 z 值分布會如何變化？|σ 變大時，z 值分布較分散；σ 變小時，z 值較集中在 μ 附近。σ 趨近 0 時，z 幾乎就等於 μ。
+w11_25|w11|25|更新生成器時，為什麼要凍結判別器的權重？凍結後，判別器在這一步扮演什麼角色？|這一步會把生成影像標成「真」來計算損失；若同時更新判別器，會讓它學成把假圖當成真圖，破壞它的判別能力。凍結後，判別器仍提供回饋，梯度經由它傳回生成器，用來更新生成器的權重。
+w11_26|w11|26|用 AE 做相似影像檢索時，比較編碼後的向量，相較於直接比較原圖像素，有哪些優點？|瓶頸層的向量保留了對重建最重要的特徵，內容相似的影像向量通常也較接近，因此比較的是特徵而不是逐一比對像素；而且向量維度小，儲存與比對都較快。
+w11_27|w11|27|與 GAN、Diffusion 相比，VAE 在生成速度、多樣性與訓練穩定度上通常有何特點？請簡述原因。|生成速度快：解碼器一次即可產生影像，不需要多步去噪。多樣性高：從連續的潛在空間抽樣，較不會只產生少數幾種樣本。訓練穩定：損失函數固定，不需要兩個網路互相對抗。
+w11_28|w11|28|Latent Diffusion Model（LDM）如何降低擴散模型的計算量？其中用到前面教過的哪一種模型？|早期擴散模型直接在像素空間操作，要處理大量像素。LDM 先把影像壓縮到潛在空間（Compression），在潛在空間中進行擴散（Diffusion），最後再重建回影像（Reconstruction），每一步處理的數值少得多。壓縮與重建用的是 VAE。
+w11_29|w11|29|VAE 的哪些設計，使兩群資料之間的位置也較可能解碼出合理結果？請說明各自的作用。|一、從潛在分布中抽樣：每張影像佔據一個範圍而非一個點，範圍內各處抽到的點都要能重建影像，解碼器因此也學會解讀鄰近的位置。二、KL 散度：約束各潛在分布接近標準常態分布，使資料點排列得緊密均勻，消除資料之間的斷層。兩者使潛在空間較連續平滑，但不保證每個中間位置都能解碼出合理影像。
+w11_30|w11|30|VAE 的損失函數由哪兩項組成？各自的目的是什麼？|重建損失：希望輸出與輸入越像越好。KL 散度：作為正則化，強迫潛在分布接近標準常態分布（平均值 0、標準差 1）。
+w11_31|w11|31|GAN 訓練判別器的那一步，要如何準備訓練資料？|先隨機產生雜訊向量，送入生成器產生樣本；再從真實資料取一些樣本，與生成的資料混在一起，讓判別器分類這個混合資料集並更新權重。
+w11_32|w11|32|VAE 的編碼器會輸出哪兩個向量？各代表什麼？|平均值向量 μ，代表特徵的中心位置；標準差向量 σ，代表特徵的變異範圍。
+w11_33|w11|33|AE 的損失函數懲罰的是什麼？|重建誤差，也就是輸出（重建結果）與原始輸入之間的差異；常用 MSE 或二元交叉熵（BCE）計算。
+w11_34|w11|34|為什麼一般 AE 難以憑空產生像樣的新影像？|AE 潛在空間中的點彼此不連續，點與點之間的位置在訓練時沒有學過；若隨意選一個位置解碼，常會得到無意義的雜訊。
+w11_35|w11|35|為什麼 VAE 訓練時，同一張影像每次送入解碼器的 z 都略有不同？這帶來什麼效果？|因為每次都會重新隨機抽取雜訊 ε。z 每次不同，但重建目標相同，迫使解碼器學會解讀一個區域的特徵，而不是死記某個座標。
+w11_36|w11|36|GAN 為什麼稱為「對抗」？請用 D(G(z)) 說明。|D(G(z)) 是判別器認為生成影像為真的機率。判別器希望 D(G(z)) 趨近 0，生成器希望它趨近 1，雙方目標相反，所以稱為對抗。
+w11_37|w11|37|什麼是模式崩潰（Mode Collapse）？為什麼會發生？|生成結果缺乏多樣性，例如訓練 MNIST 時只會畫出 1 和 7。原因是生成器找到少數幾種騙得過判別器的輸出後，就一直產生這些。
+w11_38|w11|38|NVIDIA Maxine 如何利用 GAN 減少視訊通話需要傳輸的資料量？|每一格畫面只傳送臉部關鍵點；接收端的 GAN 利用第一張影像與這些關鍵點，在本地 GPU 上重建後續畫面。
+w11_39|w11|39|擴散模型生成影像時，U-Net 在每一步接收什麼、輸出什麼？如何由輸出得到下一步的影像？|接收帶雜訊的影像 x_t 與目前的時間步 t，輸出預測的雜訊；將影像減去這個預測雜訊（簡化說法），得到稍微清晰的 x_(t−1)，重複直到得到 x_0。
+w11_40|w11|40|某工廠只用良品照片訓練 AE，再以重建誤差篩選疑似瑕疵品，不需要蒐集瑕疵樣本。這利用了 AE 的哪項特性？請說明判斷方式與限制。|利用資料特定性：AE 主要學到良品的表徵，通常較能重建與良品相似的影像。若某張照片的重建誤差明顯偏大，就列為疑似瑕疵品。限制是 AE 也可能把部分瑕疵重建得不錯，因此不保證所有瑕疵品都會產生高誤差。
+w11_41|w11|41|VAE 某次訓練得到 μ = [1, −2]、σ = [0.2, 1.5]，並抽到 ε = [0.5, −2]。依重參數化技巧，z 為多少？|z = [1 + 0.2 × 0.5, −2 + 1.5 × (−2)] = [1.1, −5]。
+w11_42|w11|42|訓練生成器時，生成影像要給什麼標籤來計算損失？為什麼這樣設定？|把生成影像的標籤設成「真」（1），再以判別器的輸出計算 BCE。這表示希望判別器把生成影像當成真的，也就是讓 D(G(z)) 趨近 1，損失越小代表越能騙過判別器。
+w11_43|w11|43|擴散模型為什麼需要 Time Embedding？它類似 Transformer 中的哪一種設計？|不同時間步的雜訊量不同，例如第 1 步只有微量雜訊、第 999 步有大量雜訊，去噪的處理方式也不同，模型需要知道目前所在的時間步。它類似 Transformer 的 Positional Encoding。
+w11_44|w11|44|某 AE 的輸入為 28 × 28 的灰階影像，瓶頸層為 32 維向量。瓶頸層的數值個數約為輸入的百分之幾？|輸入有 28 × 28 = 784 個數值，32 ÷ 784 ≈ 4.1%。
+w11_45|w11|45|AE 中瓶頸層（Bottleneck）的作用是什麼？|限制能通過整個網路的資訊量，迫使模型學出輸入資料的壓縮表徵。
+w11_46|w11|46|若判別器對真實影像與生成影像的輸出長期分別約為 0.99 與 0.01，代表什麼問題？理論上的平衡點應約為多少？|代表判別器太強、壓倒了生成器，生成器幾乎學不到東西；GAN 對超參數很敏感，兩邊學習率稍微失衡就可能如此。理論上的平衡點是判別器完全分不出真假，輸出約 0.5。
+w11_47|w11|47|某一維的潛在空間中，影像甲為 μ = 0、σ = 1，影像乙為 μ = 0.5、σ = 1，影像丙為 μ = 6、σ = 0.5。若抽到 z = 0.2，它較可能來自哪些影像的分布？這反映了 VAE 潛在空間的什麼特性？|較可能來自甲或乙：z 與甲相距 0.2 個標準差，與乙相距 0.3 個標準差；與丙則相距 (6 − 0.2) ÷ 0.5 = 11.6 個標準差，幾乎不可能。這反映不同影像的潛在範圍會互相重疊，使潛在空間連續。
+w11_48|w11|48|VAE 生成的影像有什麼常見缺點？請說明原因。|影像通常較模糊。VAE 把每張影像壓成一個範圍，不同影像的範圍會重疊，同一個 z 可能對應好幾種影像；以 MSE 訓練時，最佳解是取這些影像的平均。例如頭髮有的偏左、有的偏右，輸出就像兩張照片半透明疊在一起。
+w11_49|w11|49|VAE 與一般 AE 對一張影像的編碼方式有何根本差異？這使 VAE 的潛在空間具有什麼性質？|一般 AE 將影像編碼成潛在空間中的一個固定點；VAE 則編碼成一個機率分布（一個範圍）。這使 VAE 的潛在空間變得連續且平滑。
+w11_50|w11|50|NVIDIA 的 DLSS 以卷積自編碼器處理遊戲畫面。它屬於哪一類影像任務？為什麼能降低渲染負擔？|屬於超解析度。遊戲先以較低解析度原生渲染，所需運算較少，再由卷積 AE 將影像放大到較高解析度（如 4K）顯示。
+w12_1|w12|1|某模型經過 Weight Pruning 後有 75% 的權重為零，但模型檔案大小與推論時間幾乎沒有改善。請分別解釋這兩種情況可能發生的原因。|若仍以原本的密集矩陣格式儲存，零值仍占空間，因此檔案未必縮小；可採用 CSR 或 CSC 等稀疏格式改善。若硬體或運算函式不支援有效的稀疏運算，仍可能對零值執行運算，或因稀疏運算額外開銷而無法加速。
+w12_2|w12|2|什麼是 Neuron Pruning？它與只移除個別權重的 Weight Pruning 有何不同？|Neuron Pruning 移除整個神經元及其相關連接，屬於結構化剪枝；Weight Pruning 則可只移除個別權重，通常形成不規則的稀疏結構。
+w12_3|w12|3|請說明 Weight Clustering 如何利用權重分群與權重共享來減少模型的儲存需求。|將數值相近的權重分成若干群，同一群共用一個代表值（通常為群中心）。儲存時只需保留中心值映射表（Codebook）與每個權重的群索引，而不必逐一儲存原始浮點值。
+w12_4|w12|4|請說明 Network Compression 的主要目標，並列出兩項在邊緣裝置部署模型時的好處。|在盡量維持模型表現的前提下，降低模型的儲存或計算需求。好處例如減少模型儲存空間、降低推論延遲、降低記憶體存取需求或節省電力，任答兩項即可。
+w12_5|w12|5|在進行激活值的 PTQ 時，為什麼通常需要 Calibration Set？這些資料主要用來估計哪些量化參數？|激活值範圍會隨輸入改變，不能只由模型權重得知。Calibration Set 用來統計具代表性的輸入所產生的激活值範圍，據此估計 Scale Factor（S）及 Zero Point（Z）等量化參數。
+w12_6|w12|6|請說明 Weight Pruning 移除的是什麼，以及依權重絕對值進行剪枝時的基本判斷方式。|Weight Pruning 移除神經元之間的個別權重連接。通常將絕對值低於指定閾值的權重設為零，再對保留的權重進行微調。
+w12_7|w12|7|請說明 Layer Skipping 與 Dynamic Width 在推論過程中分別調整神經網路的哪一個部分。|Layer Skipping 動態決定是否執行特定網路層或 Residual Block；Dynamic Width 則動態調整各層啟用的通道數量，以減少運算需求。
+w12_8|w12|8|什麼是 Quantization？若模型權重由 FP32 改為 INT8，在參數數量不變且忽略額外資訊時，權重儲存空間會變成原本的多少？|Quantization 使用較低位元精度表示權重或激活值。FP32 每個值使用 32 bits，INT8 使用 8 bits，因此權重儲存空間變成原本的 1/4，減少 75%。
+w12_9|w12|9|在模型容量增加的過程中，若測試誤差先下降、接著上升，並在高度過參數化時再次下降，這是什麼現象？它對直接以參數量判斷泛化能力有何啟示？|這是 Double Descent（雙重下降）現象。參數量增加不一定使測試誤差持續上升；高度過參數化的模型仍可能找到泛化表現良好的解，因此不能單憑參數量判定泛化能力。
+w12_10|w12|10|請說明 PTQ 與 QAT 在進行量化的時機，以及是否需要額外訓練上的主要差異。|PTQ（Post-Training Quantization）在模型訓練完成後進行量化，不需要重新訓練。QAT（Quantization Aware Training）在訓練或微調過程中模擬量化誤差，使模型學習適應低精度表示，因此需要訓練。
+w12_11|w12|11|某 Early Exiting 模型以 Softmax 的最高類別機率作為信心度，當信心度大於或等於 0.85 時提前輸出。若樣本 A 的信心度為 0.90，樣本 B 為 0.70，請說明兩者會如何處理。|樣本 A 的信心度 0.90 達到門檻，因此在當前早退點直接輸出預測；樣本 B 的信心度 0.70 未達門檻，應繼續執行後續網路層。
+w12_12|w12|12|假設模型有 1000 個 FP32 權重，經 Weight Clustering 分為 4 群。若群中心仍為 FP32，每個權重索引固定使用最少所需的位元且緊密打包，忽略其他資訊，請計算壓縮後的總位元數。|4 個群需要每個索引 2 bits，索引共 1000 × 2 = 2000 bits。4 個 FP32 群中心需要 4 × 32 = 128 bits，總共 2128 bits。
+w12_13|w12|13|在 Weight Clustering 完成後進行微調，若三個權重共用同一個群中心，其梯度分別為 0.2、-0.1、0.4。群成員固定且使用 SGD（無動量及權重衰減），學習率為 0.1，原群中心為 0.8。請計算更新後的中心值，並說明梯度的處理方式。|共享同一中心的權重梯度應加總，因此中心梯度為 0.2 − 0.1 + 0.4 = 0.5。更新後中心值為 0.8 − 0.1 × 0.5 = 0.75；這三個權重仍共用更新後的中心值。
+w12_14|w12|14|在 Response-Based Knowledge Distillation 中，將 Softmax 的 Temperature T 從 1 提高，通常會如何改變機率分布？為什麼這樣有助於學生模型學習？|提高 T 會使機率分布更平滑，降低最高機率類別的相對優勢，使其他類別的相對機率較容易被學生模型學習，從而提供類別之間的關係資訊。
+w12_15|w12|15|在 QAT 中，Fake Quantization 為什麼要先量化再反量化？其中 round() 對反向傳播造成什麼問題，而 Straight-Through Estimator（STE）如何處理？|先量化再反量化可在維持浮點數格式的同時模擬量化誤差。round() 的梯度幾乎處處為零，使梯度難以傳到前面的權重。STE 在反向傳播時以近似恆等函數的梯度讓梯度通過，以便更新權重。
+w12_16|w12|16|在分類任務的 Knowledge Distillation 中，Teacher Model 提供的 Soft Label 與一般 Hard Label 有何不同？|Soft Label 是教師模型對各類別輸出的機率分布，保留各類別的預測強度；Hard Label 通常只指出單一類別，例如以 one-hot 表示正確類別，不保留其他類別的相對機率資訊。
+w12_17|w12|17|在蒸餾損失 L = α × L_hard + (1 − α) × T² × L_soft 中，請說明 L_hard、L_soft 分別衡量什麼，以及為什麼 L_soft 前需要乘上 T²。|L_hard 衡量學生模型在 T = 1 時的預測與真實標籤之間的差距，通常使用 Cross-Entropy；L_soft 衡量教師與學生在相同溫度 T 下的機率分布差距，通常使用 KL Divergence。T² 用於補償溫度升高造成蒸餾梯度縮小的影響，以免軟標籤損失的梯度相對過小。
+w12_18|w12|18|請說明 Dynamic Depth 與固定深度神經網路在推論時的主要差異。|固定深度神經網路對每個輸入執行相同深度的運算；Dynamic Depth 可依輸入的複雜程度調整執行的層數，例如對容易處理的樣本提前輸出，以降低推論成本。
+w12_19|w12|19|依 Lottery Ticket Hypothesis，從大型網路找出一個稀疏子網路後，為什麼將保留權重還原至原始訓練開始前的初始值，可能比換一組新的隨機初始值重新訓練更有效？|此假說指出，大型網路中可能存在由特定子網路結構及其原始初始化共同形成的 winning ticket。還原原始初始值後，該子網路單獨訓練可能接近原網路的表現；換成新的隨機初始值則不保證保有此優勢。
+w12_20|w12|20|某人臉辨識模型要透過蒸餾保留不同人臉之間的相似關係，但教師與學生的特徵維度不同。請選擇 Feature-Based 或 Relation-Based KD，說明選擇理由，並指出 Batch Size 增加時可能出現的運算成本問題。|適合採用 Relation-Based KD，因為人臉辨識重視樣本間的相似關係，且兩模型可分別計算樣本間距離，不必讓特徵維度相同。若計算 Batch 內所有成對關係，運算成本會隨 Batch Size N 約以 O(N²) 增長。
+w12_21|w12|21|在 Feature-Based Knowledge Distillation 中，教師與學生的特徵圖空間尺寸相同，但通道數分別是 512 和 128。若要計算兩者的 MSE，應如何處理通道數不一致的問題？|可在學生特徵圖後加入輸入通道為 128、輸出通道為 512 的 1×1 Convolution，將學生特徵投影至與教師相同的維度，再計算 MSE。
+w12_22|w12|22|請說明 Feature-Based Knowledge Distillation 與 Relation-Based Knowledge Distillation 各自主要讓學生模型學習什麼資訊。|Feature-Based KD 主要讓學生學習教師模型的中間層特徵；Relation-Based KD 則讓學生學習樣本之間的距離、相似程度等關係，以保留特徵空間的幾何結構。
+w12_23|w12|23|某 Early Exiting 模型為了降低延遲，計畫降低以最高類別機率衡量的早退門檻，並增加早退點數量。請分別說明這兩項調整對模型表現或計算成本可能造成的影響。|降低早退門檻通常使更多樣本提前輸出，可能降低平均運算量與延遲，但也增加錯誤預測的風險。增加早退點可提供更多提前輸出的機會，但會增加額外分類器的運算開銷、模型結構複雜度及訓練難度，不保證一定加速。
+w12_24|w12|24|請說明對稱量化與非對稱量化在數值範圍及 Zero Point 設定上的主要差異。|對稱量化使用以零為中心的對稱範圍，在有號整數的對稱量化設定下 Zero Point 為 0；非對稱量化可依實際最小值和最大值設定不對稱範圍，Zero Point 不一定為 0。
+w12_25|w12|25|為什麼先訓練一個具有大量參數的神經網路，再將它壓縮成小模型，有時比直接從頭訓練小模型更有效？|過參數化的大模型通常具有更多可行的最佳化路徑，較容易找到表現良好的解。先找到好的解再壓縮，有機會得到比直接訓練同等大小模型更好的表現。
+w12_26|w12|26|使用 8-bit 對稱量化，假設浮點數的最大絕對值為 12.7，整數範圍為 -127 至 127。請計算 Scale Factor，並求出 x = 2.34 的量化整數值、反量化值及絕對誤差。|Scale Factor S = 12.7/127 = 0.1。量化值 Q = round(2.34/0.1) = 23；反量化值為 23 × 0.1 = 2.3；絕對誤差為 |2.34 − 2.3| = 0.04。
+w12_27|w12|27|若目標是大幅減少神經元數量，為什麼可以採用多輪少量剪枝，而非一次剪除所有預計移除的神經元？請說明每輪剪枝後應如何處理保留的權重。|一次剪除太多神經元可能造成難以恢復的準確率損失。每輪可依 APoZ 剪除一小部分神經元，繼承剪枝前保留下來的權重，進行重新訓練或微調以恢復表現，再重新評估神經元重要性進行下一輪。
+w12_28|w12|28|某兩個神經元各接受 500 次輸入，每次各產生一個 ReLU 輸出。神經元 A 有 425 次輸出為零，神經元 B 有 100 次輸出為零。請計算兩者的 APoZ，並依此指標判斷應優先剪除哪一個。|A 的 APoZ 為 425/500 = 85%；B 的 APoZ 為 100/500 = 20%。依 APoZ 指標應優先考慮剪除 A，因為它較少產生非零輸出。
+`.trim();
+
+    const QUESTIONS_DATA = RAW_DATA.split('\n').map(line => {
+      const [id, week, num, q, a] = line.split('|');
+      return { id, week, num: Number(num), q, a };
+    });
+
+    const WEEK_META = {
+      w9: { label: '第 9 週', badgeClass: 'bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300' },
+      w10: { label: '第 10 週', badgeClass: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300' },
+      w11: { label: '第 11 週', badgeClass: 'bg-purple-100 text-purple-800 dark:bg-purple-950 dark:text-purple-300' },
+      w12: { label: '第 12 週', badgeClass: 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300' },
+    };
+
+    // =========================================================================
+    // STATE & LOCALSTORAGE PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = 'cv_exam_study_state_v1';
+    let appState = {
+      activeTab: 'quiz',
+      weekFilter: 'all',
+      searchQuery: '',
+      globalReveal: false,
+      revealedIds: new Set(),
+      starredIds: new Set(),
+      masteredIds: new Set(),
+      clozeMode: false,
+      darkMode: false
+    };
+
+    // Flashcard state
+    let fcDeck = [];
+    let fcIndex = 0;
+    let fcRevealed = false;
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (saved) {
+          appState.starredIds = new Set(saved.starredIds || []);
+          appState.masteredIds = new Set(saved.masteredIds || []);
+          appState.darkMode = Boolean(saved.darkMode);
+        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          appState.darkMode = true;
+        }
+      } catch (e) {
+        console.warn('Unable to read localStorage:', e);
+      }
+      applyDarkMode();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          starredIds: Array.from(appState.starredIds),
+          masteredIds: Array.from(appState.masteredIds),
+          darkMode: appState.darkMode
+        }));
+      } catch (e) {
+        console.warn('Unable to save localStorage:', e);
+      }
+    }
+
+    // =========================================================================
+    // THEME & TAB NAVIGATION
+    // =========================================================================
+    function applyDarkMode() {
+      const htmlEl = document.documentElement;
+      if (appState.darkMode) {
+        htmlEl.classList.add('dark');
+      } else {
+        htmlEl.classList.remove('dark');
+      }
+    }
+
+    function toggleDarkMode() {
+      appState.darkMode = !appState.darkMode;
+      applyDarkMode();
+      saveState();
+    }
+
+    function switchTab(tab) {
+      appState.activeTab = tab;
+      const secQuiz = document.getElementById('sectionQuiz');
+      const secGuide = document.getElementById('sectionGuide');
+
+      const deskQuiz = document.getElementById('deskTabQuiz');
+      const deskGuide = document.getElementById('deskTabGuide');
+      const mobQuiz = document.getElementById('mobTabQuiz');
+      const mobGuide = document.getElementById('mobTabGuide');
+
+      if (tab === 'quiz') {
+        secQuiz.classList.remove('hidden');
+        secGuide.classList.add('hidden');
+
+        deskQuiz.className = 'px-4 py-1.5 rounded-lg text-sm font-semibold transition-all bg-white dark:bg-slate-700 text-brand-600 dark:text-indigo-300 shadow-sm';
+        deskGuide.className = 'px-4 py-1.5 rounded-lg text-sm font-semibold transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
+
+        mobQuiz.className = 'flex-1 flex flex-col items-center justify-center gap-1 text-brand-600 dark:text-indigo-400 font-bold text-xs transition-colors';
+        mobGuide.className = 'flex-1 flex flex-col items-center justify-center gap-1 text-slate-500 dark:text-slate-400 font-medium text-xs transition-colors';
+      } else {
+        secQuiz.classList.add('hidden');
+        secGuide.classList.remove('hidden');
+
+        deskGuide.className = 'px-4 py-1.5 rounded-lg text-sm font-semibold transition-all bg-white dark:bg-slate-700 text-brand-600 dark:text-indigo-300 shadow-sm';
+        deskQuiz.className = 'px-4 py-1.5 rounded-lg text-sm font-semibold transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
+
+        mobGuide.className = 'flex-1 flex flex-col items-center justify-center gap-1 text-brand-600 dark:text-indigo-400 font-bold text-xs transition-colors';
+        mobQuiz.className = 'flex-1 flex flex-col items-center justify-center gap-1 text-slate-500 dark:text-slate-400 font-medium text-xs transition-colors';
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // QUESTION FILTERING & RENDERING
+    // =========================================================================
+    function getFilteredQuestions() {
+      const qLower = appState.searchQuery.trim().toLowerCase();
+      return QUESTIONS_DATA.filter(item => {
+        if (appState.weekFilter === 'starred') {
+          if (!appState.starredIds.has(item.id)) return false;
+        } else if (appState.weekFilter !== 'all') {
+          if (item.week !== appState.weekFilter) return false;
+        }
+        if (qLower) {
+          const hay = (item.q + ' ' + item.a).toLowerCase();
+          if (!hay.includes(qLower)) return false;
+        }
+        return true;
+      });
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function highlightKeywords(text) {
+      // Automatically highlight English technical acronyms/terms & formulas for easier scanning
+      let safe = escapeHtml(text);
+      safe = safe.replace(/\b([A-Za-z][A-Za-z0-9\-\/×\+\(\)]{1,24})\b/g, (match) => {
+        // Skip common short English words if any, highlight technical terms
+        if (['and', 'or', 'the', 'to', 'in', 'of', 'for', 'a', 'an', 'is'].includes(match.toLowerCase())) {
+          return match;
+        }
+        return `<span class="font-semibold text-brand-700 dark:text-indigo-300">${match}</span>`;
+      });
+      return safe;
+    }
+
+    function renderQuestions() {
+      const container = document.getElementById('questionListContainer');
+      const emptyState = document.getElementById('emptyState');
+      const filtered = getFilteredQuestions();
+
+      // Update counters
+      const masteredCount = appState.masteredIds.size;
+      const pct = Math.round((masteredCount / QUESTIONS_DATA.length) * 100);
+      document.getElementById('headerProgressText').textContent = `已掌握 ${masteredCount} / ${QUESTIONS_DATA.length} 題 (${pct}%)`;
+      document.getElementById('masteryBar').style.width = `${pct}%`;
+      document.getElementById('starredCountBadge').textContent = appState.starredIds.size;
+      document.getElementById('filterResultCount').textContent = `顯示 ${filtered.length} / ${QUESTIONS_DATA.length} 題（點擊答案區可顯示/隱藏）`;
+
+      if (filtered.length === 0) {
+        container.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+      emptyState.classList.add('hidden');
+
+      const htmlChunks = filtered.map(item => {
+        const isStarred = appState.starredIds.has(item.id);
+        const isMastered = appState.masteredIds.has(item.id);
+        const isRevealed = appState.globalReveal || appState.revealedIds.has(item.id);
+        const meta = WEEK_META[item.week];
+        const formattedNum = String(item.num).padStart(2, '0');
+
+        const cardBorder = isMastered
+          ? 'border-emerald-300 dark:border-emerald-800/80 bg-emerald-50/20 dark:bg-emerald-950/10'
+          : isStarred
+            ? 'border-amber-300 dark:border-amber-800/80'
+            : 'border-slate-200 dark:border-slate-800';
+
+        return `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border ${cardBorder} shadow-sm flex flex-col justify-between gap-3 transition-all">
+            <div>
+              <!-- Card Top Meta Row -->
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${meta.badgeClass}">
+                    ${meta.label} #${formattedNum}
+                  </span>
+                  ${isMastered ? '<span class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">✓ 已掌握</span>' : ''}
+                </div>
+
+                <!-- Action Buttons (44px touch friendly) -->
+                <div class="flex items-center gap-1">
+                  <button onclick="toggleStar('${item.id}')" title="標記為不熟"
+                    class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${isStarred
+                      ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-200'
+                      : 'bg-slate-100 text-slate-500 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-400'}">
+                    ${isStarred ? '⭐ 不熟' : '☆ 標記'}
+                  </button>
+                  <button onclick="toggleMastered('${item.id}')" title="標記已掌握"
+                    class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${isMastered
+                      ? 'bg-emerald-600 text-white'
+                      : 'bg-slate-100 text-slate-500 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-400'}">
+                    ✓ 已熟
+                  </button>
+                </div>
+              </div>
+
+              <!-- Question Text -->
+              <h3 class="text-sm md:text-[15px] font-bold text-slate-900 dark:text-slate-100 leading-relaxed">
+                ${escapeHtml(item.q)}
+              </h3>
+            </div>
+
+            <!-- Interactive Answer Box -->
+            <div onclick="toggleReveal('${item.id}')"
+              class="relative rounded-xl p-3.5 bg-slate-100/90 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 cursor-pointer select-none hover:border-brand-400 dark:hover:border-indigo-500 transition-all">
+              ${!isRevealed ? `
+                <div class="flex items-center justify-center gap-1.5 py-1 text-xs font-semibold text-brand-600 dark:text-indigo-300">
+                  <span>👁️ 點擊顯示標準答案</span>
+                </div>
+              ` : `
+                <div class="text-xs md:text-sm text-slate-700 dark:text-slate-200 leading-relaxed answer-unmasked">
+                  ${highlightKeywords(item.a)}
+                </div>
+              `}
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = htmlChunks.join('');
+    }
+
+    // =========================================================================
+    // INTERACTION HANDLERS
+    // =========================================================================
+    function setWeekFilter(week) {
+      appState.weekFilter = week;
+      document.querySelectorAll('.week-pill').forEach(btn => {
+        const w = btn.getAttribute('data-week');
+        if (w === week) {
+          if (w === 'starred') {
+            btn.className = 'week-pill shrink-0 px-3.5 py-2 rounded-xl text-xs md:text-sm font-bold bg-amber-500 text-white shadow-sm transition-all';
+          } else {
+            btn.className = 'week-pill shrink-0 px-3.5 py-2 rounded-xl text-xs md:text-sm font-bold bg-brand-600 text-white shadow-sm transition-all';
+          }
+        } else {
+          if (w === 'starred') {
+            btn.className = 'week-pill shrink-0 px-3.5 py-2 rounded-xl text-xs md:text-sm font-medium bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60 transition-all';
+          } else {
+            btn.className = 'week-pill shrink-0 px-3.5 py-2 rounded-xl text-xs md:text-sm font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all';
+          }
+        }
+      });
+      renderQuestions();
+    }
+
+    function handleSearch() {
+      const val = document.getElementById('searchInput').value;
+      appState.searchQuery = val;
+      const clearBtn = document.getElementById('clearSearchBtn');
+      if (val.length > 0) {
+        clearBtn.classList.remove('hidden');
+      } else {
+        clearBtn.classList.add('hidden');
+      }
+      renderQuestions();
+    }
+
+    function clearSearch() {
+      document.getElementById('searchInput').value = '';
+      appState.searchQuery = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      renderQuestions();
+    }
+
+    function resetFilters() {
+      clearSearch();
+      setWeekFilter('all');
+    }
+
+    function toggleReveal(id) {
+      if (appState.globalReveal) {
+        // If global reveal is on, switching one off turns off globalReveal and keeps others open
+        appState.globalReveal = false;
+        QUESTIONS_DATA.forEach(item => {
+          if (item.id !== id) appState.revealedIds.add(item.id);
+        });
+      } else {
+        if (appState.revealedIds.has(id)) {
+          appState.revealedIds.delete(id);
+        } else {
+          appState.revealedIds.add(id);
+        }
+      }
+      renderQuestions();
+    }
+
+    function setAllAnswers(show) {
+      appState.globalReveal = show;
+      appState.revealedIds.clear();
+      renderQuestions();
+      showToast(show ? '已顯示全部答案' : '已隱藏全部答案，開始默背自測！');
+    }
+
+    function toggleStar(id) {
+      if (appState.starredIds.has(id)) {
+        appState.starredIds.delete(id);
+      } else {
+        appState.starredIds.add(id);
+        appState.masteredIds.delete(id);
+      }
+      saveState();
+      renderQuestions();
+    }
+
+    function toggleMastered(id) {
+      if (appState.masteredIds.has(id)) {
+        appState.masteredIds.delete(id);
+      } else {
+        appState.masteredIds.add(id);
+        appState.starredIds.delete(id);
+      }
+      saveState();
+      renderQuestions();
+    }
+
+    // =========================================================================
+    // STUDY GUIDE CLOZE MODE
+    // =========================================================================
+    function toggleClozeMode() {
+      appState.clozeMode = !appState.clozeMode;
+      const wrapper = document.getElementById('studyGuideContent');
+      const btn = document.getElementById('clozeToggleBtn');
+      const label = document.getElementById('clozeBtnLabel');
+
+      // Reset any individually clicked terms
+      wrapper.querySelectorAll('strong.cloze-revealed').forEach(el => el.classList.remove('cloze-revealed'));
+
+      if (appState.clozeMode) {
+        wrapper.classList.add('cloze-active');
+        btn.classList.replace('bg-amber-500', 'bg-brand-600');
+        btn.classList.replace('hover:bg-amber-600', 'hover:bg-brand-700');
+        label.textContent = '關閉挖空（點擊單一灰塊可偷看）';
+        showToast('已開啟挖空背誦！點擊灰色關鍵字可單獨揭曉');
+      } else {
+        wrapper.classList.remove('cloze-active');
+        btn.classList.replace('bg-brand-600', 'bg-amber-500');
+        btn.classList.replace('hover:bg-brand-700', 'hover:bg-amber-600');
+        label.textContent = '開啟關鍵字挖空背誦';
+      }
+    }
+
+    // Allow tapping individual blurred <strong> tags in Cloze mode
+    document.getElementById('studyGuideContent').addEventListener('click', (e) => {
+      if (!appState.clozeMode) return;
+      if (e.target.tagName === 'STRONG') {
+        e.target.classList.toggle('cloze-revealed');
+      }
+    });
+
+    // =========================================================================
+    // FLASHCARD DRILL MODAL
+    // =========================================================================
+    function openFlashcardModal() {
+      const pool = getFilteredQuestions();
+      const source = pool.length > 0 ? pool : QUESTIONS_DATA;
+      fcDeck = [...source].sort(() => Math.random() - 0.5);
+      fcIndex = 0;
+      fcRevealed = false;
+      document.getElementById('flashcardModal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      renderFlashcard();
+    }
+
+    function closeFlashcardModal() {
+      document.getElementById('flashcardModal').classList.add('hidden');
+      document.body.style.overflow = '';
+      renderQuestions();
+    }
+
+    function renderFlashcard() {
+      if (fcDeck.length === 0) return;
+      const item = fcDeck[fcIndex];
+      const meta = WEEK_META[item.week];
+      const badge = document.getElementById('fcBadge');
+      badge.textContent = `${meta.label} #${String(item.num).padStart(2, '0')}`;
+      badge.className = `px-2.5 py-0.5 rounded-lg text-xs font-bold ${meta.badgeClass}`;
+
+      document.getElementById('fcCounter').textContent = `抽題進度 ${fcIndex + 1} / ${fcDeck.length}`;
+      document.getElementById('fcQuestion').textContent = item.q;
+
+      const maskPrompt = document.getElementById('fcMaskPrompt');
+      const ansText = document.getElementById('fcAnswerText');
+      if (fcRevealed) {
+        maskPrompt.classList.add('hidden');
+        ansText.classList.remove('hidden');
+        ansText.innerHTML = highlightKeywords(item.a);
+      } else {
+        maskPrompt.classList.remove('hidden');
+        ansText.classList.add('hidden');
+      }
+    }
+
+    function revealFlashcardAnswer() {
+      fcRevealed = !fcRevealed;
+      renderFlashcard();
+    }
+
+    function fcNext() {
+      fcIndex = (fcIndex + 1) % fcDeck.length;
+      fcRevealed = false;
+      renderFlashcard();
+    }
+
+    function fcPrev() {
+      fcIndex = (fcIndex - 1 + fcDeck.length) % fcDeck.length;
+      fcRevealed = false;
+      renderFlashcard();
+    }
+
+    function fcShuffle() {
+      fcDeck.sort(() => Math.random() - 0.5);
+      fcIndex = 0;
+      fcRevealed = false;
+      renderFlashcard();
+      showToast('已重新隨機洗牌');
+    }
+
+    function fcMarkAndNext(type) {
+      const item = fcDeck[fcIndex];
+      if (type === 'starred') {
+        appState.starredIds.add(item.id);
+        appState.masteredIds.delete(item.id);
+      } else {
+        appState.masteredIds.add(item.id);
+        appState.starredIds.delete(item.id);
+      }
+      saveState();
+      fcNext();
+    }
+
+    // =========================================================================
+    // TOAST & RESET CONFIRMATION (NO window.alert / window.confirm)
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg, showConfirmBtn = false) {
+      const banner = document.getElementById('toastBanner');
+      const msgEl = document.getElementById('toastMessage');
+      const btn = document.getElementById('toastConfirmBtn');
+
+      msgEl.textContent = msg;
+      if (showConfirmBtn) {
+        btn.classList.remove('hidden');
+      } else {
+        btn.classList.add('hidden');
+      }
+
+      banner.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, showConfirmBtn ? 5000 : 2400);
+    }
+
+    function resetProgressConfirm() {
+      showToast('確定要清除所有「不熟」與「已熟」紀錄嗎？', true);
+    }
+
+    document.getElementById('toastConfirmBtn').addEventListener('click', () => {
+      appState.starredIds.clear();
+      appState.masteredIds.clear();
+      saveState();
+      renderQuestions();
+      document.getElementById('toastBanner').classList.add('hidden');
+      showToast('已重設所有學習進度');
+    });
+
+    // Keyboard shortcuts for Desktop users in Flashcard mode
+    document.addEventListener('keydown', (e) => {
+      const modalOpen = !document.getElementById('flashcardModal').classList.contains('hidden');
+      if (!modalOpen) return;
+      if (e.key === 'Escape') closeFlashcardModal();
+      if (e.key === ' ' || e.key === 'Enter') {
+        e.preventDefault();
+        revealFlashcardAnswer();
+      }
+      if (e.key === 'ArrowRight') fcNext();
+      if (e.key === 'ArrowLeft') fcPrev();
+    });
+
+    // Initialize on load
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderQuestions();
+    });
+  </script>
+</body>
+</html>
