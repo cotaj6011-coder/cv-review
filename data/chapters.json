@@ -1,0 +1,77 @@
+[
+  {
+    "id": "ch6_pt1",
+    "week": "w9",
+    "shortTitle": "Ch6 上｜偵測基礎與 R-CNN 家族",
+    "title": "第 6 章（上）：物件偵測評估指標與 Two-Stage 偵測器",
+    "fileHints": [
+      "c6_object_detection_pt1",
+      "pt1",
+      "detection_pt1"
+    ],
+    "expectedFileName": "c6_object_detection_pt1.pdf",
+    "pageCount": 36,
+    "badgeColor": "blue",
+    "description": "從分類到偵測的任務演進、IoU / NMS / mAP 評估指標，以及 R-CNN → Fast R-CNN → Faster R-CNN 的加速脈絡。"
+  },
+  {
+    "id": "ch6_pt2",
+    "week": "w9",
+    "shortTitle": "Ch6 下｜YOLO、SSD、ViT 與 DETR",
+    "title": "第 6 章（下）：One-Stage 偵測器與 Transformer 視覺架構",
+    "fileHints": [
+      "c6_object_detection_pt2",
+      "pt2",
+      "detection_pt2"
+    ],
+    "expectedFileName": "c6_object_detection_pt2.pdf",
+    "pageCount": 71,
+    "badgeColor": "indigo",
+    "description": "YOLO v1 的單階段革新、SSD 與 YOLOv3 的多尺度修正、EfficientDet 雙向融合，到 ViT 與 DETR 端到端集合預測。"
+  },
+  {
+    "id": "ch7",
+    "week": "w10",
+    "shortTitle": "Ch7｜影像分割（Segmentation）",
+    "title": "第 7 章：語意分割、實例分割與評估指標",
+    "fileHints": [
+      "c7_segmentation",
+      "segmentation",
+      "c7"
+    ],
+    "expectedFileName": "c7_segmentation.pdf",
+    "pageCount": 42,
+    "badgeColor": "teal",
+    "description": "逐像素分類的 Encoder-Decoder 架構：FCN 轉置卷積與棋盤格解法、U-Net 串接、SegNet 省記憶體索引、Mask R-CNN 與 IoU/Dice。"
+  },
+  {
+    "id": "ch8",
+    "week": "w11",
+    "shortTitle": "Ch8｜生成模型（AE / VAE / GAN / Diffusion）",
+    "title": "第 8 章：深度生成模型家族與訓練原理",
+    "fileHints": [
+      "c8_autoencoders_and_gan_full",
+      "gan_full",
+      "c8_autoencoders"
+    ],
+    "expectedFileName": "c8_autoencoders_and_GAN_full.pdf",
+    "pageCount": 62,
+    "badgeColor": "purple",
+    "description": "從 Autoencoder 瓶頸壓縮、VAE 連續潛在空間與重參數化、GAN 偽鈔對抗訓練，到 Diffusion 逐步去噪與 LDM。"
+  },
+  {
+    "id": "ch9",
+    "week": "w12",
+    "shortTitle": "Ch9｜模型壓縮（Compression）",
+    "title": "第 9 章：神經網路剪枝、蒸餾、量化與動態計算",
+    "fileHints": [
+      "c9_network_compression",
+      "compression",
+      "c9"
+    ],
+    "expectedFileName": "c9_network_compression.pdf",
+    "pageCount": 62,
+    "badgeColor": "amber",
+    "description": "邊緣裝置部署關鍵技術：過參數化與 Double Descent、Weight/Neuron Pruning、知識蒸餾溫度 T、對稱/非對稱量化與 STE、動態早退。"
+  }
+]

@@ -1,0 +1,1576 @@
+[
+  {
+    "page": 1,
+    "unitId": "u6_7_yolo_v1_arch",
+    "title": "YOLO v1 登場（You Only Look Once）",
+    "pageType": "cover",
+    "oneLiner": "徹底拋棄 Two-Stage 的「先猜候選框再分類」，改成看一眼整張圖就直接吐出所有框與類別！",
+    "visualGuide": [
+      "2015 年提出，屬於 Single-Stage（One-Stage）偵測器。",
+      "目標是解決 R-CNN 家族執行太慢的問題，在速度與準確率之間找平衡。"
+    ],
+    "memoryHook": "看到「One-Stage Detector」就聯想到：一次前向傳遞（Single Forward）直接輸出位置與類別。",
+    "visualCard": {
+      "badge": "單階段起點",
+      "headline": "YOLO v1 = You Only Look Once",
+      "bullets": [
+        "免去 Region Proposal 步驟",
+        "單一網路一次看全圖直接預測"
+      ]
+    },
+    "questionIds": [
+      "w9_44"
+    ]
+  },
+  {
+    "page": 2,
+    "unitId": "u6_7_yolo_v1_arch",
+    "title": "YOLO 運作總覽（How Does YOLO Work?）",
+    "pageType": "concept",
+    "oneLiner": "把圖片切格子、每個格子同時猜兩個框和一組類別機率，最後再用 NMS 收尾。",
+    "visualGuide": [
+      "先切 S×S 網格，同步預測邊界框與各格的類別條件機率，最後相乘並做 NMS。"
+    ],
+    "memoryHook": "後面第 3–11 頁就是把這套流程一步步拆給你看。",
+    "visualCard": {
+      "badge": "流程預告",
+      "headline": "切格子 → 預測框與類別 → 合併與 NMS",
+      "bullets": [
+        "兩條平行輸出：框座標信心＋格子類別",
+        "合體後過門檻再 NMS"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 3,
+    "unitId": "u6_7_yolo_v1_arch",
+    "title": "步驟 1：切成 S × S 網格（7 × 7）",
+    "pageType": "diagram",
+    "oneLiner": "將圖片切分成 7×7 個格子（Cell）；物件標註框的「中心點」落在哪一格，那一格就得負責抓它！",
+    "visualGuide": [
+      "YOLO v1 使用 S=7（7×7 共 49 格）。",
+      "訓練時由真實框中心點所在的 Cell 當正樣本負責人，其餘 48 格不負責該物件。"
+    ],
+    "memoryHook": "考題：「YOLO v1 如何決定哪個 Cell 負責學習物件？」→ 「真實框的中心點落在哪個 Cell，就由該 Cell 負責」。",
+    "visualCard": {
+      "badge": "責任分配",
+      "headline": "Split Image into 7 × 7 Grid",
+      "bullets": [
+        "中心點落入哪格 → 該格負責該物件",
+        "非框的面積佔最多，而是看「中心點」"
+      ]
+    },
+    "questionIds": [
+      "w9_32"
+    ]
+  },
+  {
+    "page": 4,
+    "unitId": "u6_7_yolo_v1_arch",
+    "title": "步驟 2：每個 Cell 預測 B 個 Bounding Box（B = 2）",
+    "pageType": "formula",
+    "oneLiner": "每個格子猜 2 個框，每個框輸出 5 個數字：(x, y) 格內相對中心、(w, h) 整圖比例寬高，還有 Confidence。",
+    "visualGuide": [
+      "(x, y) ∈ [0,1]：相對該 Cell 左上角的偏移座標；(w, h) ∈ [0,1]：相對於整張圖的比例寬高。",
+      "Confidence 訓練目標 = Pr(Object) × IoU(truth, pred)，代表「這裡有物體且框得夠準」的信心。"
+    ],
+    "memoryHook": "記住 5 個數字：(x, y, w, h, Confidence)；Confidence 不是單純有無物體，還乘了 IoU！",
+    "visualCard": {
+      "badge": "框的參數",
+      "headline": "每個框輸出 5 個數值",
+      "bullets": [
+        "x, y：相對該 Cell 的中心座標",
+        "w, h：相對整張圖的寬與高",
+        "Confidence：Pr(Object) × IoU"
+      ],
+      "formula": "5 values = (x, y, w, h, Confidence)"
+    },
+    "questionIds": []
+  },
+  {
+    "page": 5,
+    "unitId": "u6_7_yolo_v1_arch",
+    "title": "產生全部 7×7×2 = 98 個候選框",
+    "pageType": "diagram",
+    "oneLiner": "49 個格子每格吐出 2 個框，整張圖總共吐出 98 個框，但大部分空白處的框信心度都很低。",
+    "visualGuide": [
+      "圖上框的粗細代表 Confidence 大小：有物件處框較粗，空白處大多很細（低分）。"
+    ],
+    "memoryHook": "相比 R-CNN 生出 2000 個框，YOLO 只生 98 個框，速度快很多但太少也埋下漏抓隱憂。",
+    "visualCard": {
+      "badge": "框的總數",
+      "headline": "7 × 7 × 2 = 98 個候選框",
+      "bullets": [
+        "每個 Cell 都固定吐出 B=2 個框",
+        "後續再靠信心門檻與類別分數過濾"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 6,
+    "unitId": "u6_7_yolo_v1_arch",
+    "title": "步驟 3：每個 Cell 只有一組類別條件機率",
+    "pageType": "concept",
+    "oneLiner": "不論一個格子猜幾個框，全格只共有一組 C 個類別機率——這就是小鳥群聚同一格會漏抓的主因！",
+    "visualGuide": [
+      "每個 Cell 輸出一組 Pr(Class_i | Object)，例如 Pr(Dog | Object)。",
+      "因為每個 Cell 只有一組類別機率且最多 2 個框，中心落在同一格的密集小物件無法分別表示，極易漏偵測。"
+    ],
+    "memoryHook": "考題高頻：問「為何 v1 易漏抓密集小物體？」→ 「每個 Cell 只有一組類別機率，且只能預測有限數量的框」。",
+    "visualCard": {
+      "badge": "結構限制",
+      "headline": "一格只能猜一組類別（Class Probability per Cell）",
+      "bullets": [
+        "B=2 個框共用同一組類別機率",
+        "同格多個不同類小物件 → 必然漏掉"
+      ]
+    },
+    "questionIds": [
+      "w9_41"
+    ]
+  },
+  {
+    "page": 7,
+    "unitId": "u6_7_yolo_v1_arch",
+    "title": "YOLO v1 完整 CNN 網路架構圖",
+    "pageType": "diagram",
+    "oneLiner": "輸入 448×448×3 → 經過 24 層卷積（前 20 層在 ImageNet 預訓練）降到 7×7×1024 → 接 2 層全連接層再 reshape 成 7×7×30！",
+    "visualGuide": [
+      "前 20 層藍色卷積先在 ImageNet 預訓練，後 4 層橘色卷積＋2 層全連接層做偵測。",
+      "倒數第二層是 4096 維全連接，最後 FC 1470 剛好等於 7×7×30，reshape 成最終輸出張量。"
+    ],
+    "memoryHook": "注意最後用「全連接層 (FC 1470)」接輸出，所以 YOLO v1 的輸入解析度必須固定為 448×448！",
+    "visualCard": {
+      "badge": "網路結構",
+      "headline": "24 Conv + 2 FC → Reshape (7×7×30)",
+      "bullets": [
+        "448×448×3 → 降採樣至 7×7×1024",
+        "FC 4096 → FC 1470 → 7×7×30 張量"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 8,
+    "unitId": "u6_7_yolo_v1_arch",
+    "title": "輸出張量維度公式：S × S × (B × 5 + C)",
+    "pageType": "formula",
+    "oneLiner": "每個格子要放 B 個框（各 5 數值）加上 C 個類別機率，乘上 S×S 格就是完整輸出形狀！",
+    "visualGuide": [
+      "通用公式：S × S × (B × 5 + C)。",
+      "PASCAL VOC 設定：S=7, B=2, C=20 → 7 × 7 × (2×5 + 20) = 7 × 7 × 30。"
+    ],
+    "memoryHook": "考題：「若每 Cell 預測 B 框、共有 C 類，輸出維度為何？」→ S × S × (B × 5 + C)，別把 5 和 C 寫反！",
+    "visualCard": {
+      "badge": "必考公式",
+      "headline": "Output Tensor Shape = S × S × (B × 5 + C)",
+      "bullets": [
+        "B × 5：B 個框，每框 (x, y, w, h, Confidence)",
+        "+ C：該 Cell 共用的 C 個類別條件機率"
+      ],
+      "formula": "7 × 7 × (2 × 5 + 20) = 7 × 7 × 30"
+    },
+    "questionIds": [
+      "w9_16"
+    ]
+  },
+  {
+    "page": 9,
+    "unitId": "u6_7_yolo_v1_arch",
+    "title": "單一 Cell 的 30 維向量拆解（以狗為例）",
+    "pageType": "example",
+    "oneLiner": "打開「負責狗的格子」裡那 30 個數字：前 10 個是 Box 1 和 Box 2，後 20 個是共用類別機率（Dog=0.8）。",
+    "visualGuide": [
+      "Box 1 = [0.9, 0.65, 0.60, 0.41, 0.56]，Confidence 高達 0.9。",
+      "Box 2 = [0.1, 0.40, 0.65, 0.20, 0.30]，Confidence 只有 0.1。",
+      "兩個框共用同一組類別機率（Dog=0.8），下一頁用乘法決定留誰！"
+    ],
+    "memoryHook": "看清結構：前 B×5=10 維看各框 Confidence，後 20 維看這個格像什麼動物。",
+    "visualCard": {
+      "badge": "實例拆解",
+      "headline": "30 維向量 = [Box1(5), Box2(5), Classes(20)]",
+      "bullets": [
+        "Box1 信心 0.9 vs Box2 信心 0.1",
+        "共用類別機率 Pr(Dog|Object) = 0.8"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 10,
+    "unitId": "u6_7_yolo_v1_arch",
+    "title": "合併框信心與類別機率（Class-Specific Score）",
+    "pageType": "formula",
+    "oneLiner": "每個框最終的類別分數 ＝ 該框的 Confidence × 該格的類別條件機率，低於門檻（如 0.2）就直接刪掉！",
+    "visualGuide": [
+      "Box 1 的狗分數 = 0.9 × 0.8 = 0.72（> 0.2 保留）；Box 2 的狗分數 = 0.1 × 0.8 = 0.08（< 0.2 刪除）。",
+      "98 個框 × 20 類共 1960 個分數，過門檻篩掉絕大多數低分框。"
+    ],
+    "memoryHook": "乘法意義：Pr(Class_i | Object) × Pr(Object) × IoU = Pr(Class_i) × IoU，同時代表類別與框準度。",
+    "visualCard": {
+      "badge": "分數合併",
+      "headline": "Class Score = Confidence × Pr(Class | Object)",
+      "bullets": [
+        "Box 1 (0.9 × 0.8 = 0.72) → 保留",
+        "Box 2 (0.1 × 0.8 = 0.08) → 低於門檻刪除"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 11,
+    "unitId": "u6_7_yolo_v1_arch",
+    "title": "門檻過濾後加上 NMS 去除相鄰格重複框",
+    "pageType": "diagram",
+    "oneLiner": "有時物體中心壓在格子邊界附近，隔壁格子也可能高分框到同一隻狗，最後一定要補一刀 NMS！",
+    "visualGuide": [
+      "先用信心門檻濾掉背景雜訊框。",
+      "再對每個類別跑 NMS，把相鄰 Cell 框到同一個物件的重疊框消除。"
+    ],
+    "memoryHook": "YOLO 依然需要 NMS！直到後面講的 DETR 才真正拿掉 NMS。",
+    "visualCard": {
+      "badge": "推論收尾",
+      "headline": "閾值過濾 → NMS 去重",
+      "bullets": [
+        "避免相鄰 Cell 對同一大物件重複輸出框",
+        "產出最終乾淨偵測結果"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 12,
+    "unitId": "u6_8_yolo_v1_train",
+    "title": "Training YOLO：把標註清單轉換為 7×7×30 目標張量",
+    "pageType": "concept",
+    "oneLiner": "標註檔原本是「類別＋座標清單」，必須轉成 7×7×30 格子格式，找出中心點所在的那 1 格當正樣本，其餘 48 格為負樣本。",
+    "visualGuide": [
+      "對每個真實物件，算它中心點落在哪一個 Cell，由該 Cell 當正樣本負責預測它。",
+      "畫面中沒有物件中心落入的其餘 48 個 Cell 皆為負樣本。"
+    ],
+    "memoryHook": "想像把物件的「責任歸屬」蓋章蓋在 7×7 表格的那一格上。",
+    "visualCard": {
+      "badge": "標籤編碼",
+      "headline": "物體清單 → 7×7×30 訓練目標",
+      "bullets": [
+        "中心所在 Cell = 正樣本（負責預測）",
+        "其餘 Cell = 負樣本"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 13,
+    "unitId": "u6_8_yolo_v1_train",
+    "title": "類別機率的訓練目標（One-hot）",
+    "pageType": "example",
+    "oneLiner": "只有負責該物體的那一格，才把 Dog 的目標設為 1、其餘類別設為 0 來計算分類誤差。",
+    "visualGuide": [
+      "有物件的 Cell，類別目標向量為 One-hot（例如 Dog=1，其餘 19 類=0）。",
+      "沒有物件的 Cell 不算類別機率的誤差！"
+    ],
+    "memoryHook": "無人住的空屋（無物體 Cell）不需要填職業調查表（不算 Classification Loss）。",
+    "visualCard": {
+      "badge": "分類目標",
+      "headline": "負責的 Cell 才學 One-hot 類別",
+      "bullets": [
+        "Dog = 1, 其他類別 = 0",
+        "無物體 Cell 不參與分類損失"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 14,
+    "unitId": "u6_8_yolo_v1_train",
+    "title": "選出負責的預測框（IoU 比較）",
+    "pageType": "diagram",
+    "oneLiner": "負責格裡面有 2 個預測框（Box 1 和 Box 2），訓練時挑「目前跟真實框 IoU 比較高」的那個框去負責修座標！",
+    "visualGuide": [
+      "每個物件在訓練每一步只指派 1 個最接近的預測框來負責學習它。",
+      "讓兩個框各自發展不同專長（例如一個專抓橫框、一個專抓直框）。"
+    ],
+    "memoryHook": "不要兩個框一起去追同一個目標，挑當下比較準的那個負責就好。",
+    "visualCard": {
+      "badge": "框的指派",
+      "headline": "2 個框中選 IoU 較高者負責",
+      "bullets": [
+        "與 Ground Truth 的 IoU 較高 → 負責者",
+        "另一個框 → 不算座標誤差"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 15,
+    "unitId": "u6_8_yolo_v1_train",
+    "title": "負責框 vs 另一框的訓練目標差異",
+    "pageType": "concept",
+    "oneLiner": "負責框要把座標往真實框拉近，Confidence 目標＝IoU；沒選上的另一個框不調座標，只把 Confidence 壓向 0！",
+    "visualGuide": [
+      "負責框：Pr(Object)=1，計算 Localization Loss 修座標，Confidence 目標 = 1 × IoU = IoU。",
+      "同格的另一個框：Pr(Object)=0，不調座標，僅將 Confidence 目標設為 0。"
+    ],
+    "memoryHook": "留意細節：負責框的 Confidence 目標不是死板的 1，而是「當下的 IoU」！",
+    "visualCard": {
+      "badge": "正樣本內部分工",
+      "headline": "負責框修座標＋追 IoU；另一框壓向 0",
+      "bullets": [
+        "負責框：修 (x,y,w,h)，Confidence → IoU",
+        "另一框：不修座標，Confidence → 0"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 16,
+    "unitId": "u6_8_yolo_v1_train",
+    "title": "沒有物體的 48 個空 Cell 怎麼訓練？",
+    "pageType": "concept",
+    "oneLiner": "空格子裡的框都不負責任何物件，它們的類別機率和座標通通不訓練，只把 Confidence 壓向 0！",
+    "visualGuide": [
+      "沒有物體的 Cell：不計算 Localization Loss（無真實座標可比）、不計算 Classification Loss。",
+      "只計算 Confidence Loss，目標一律為 0，避免把背景誤報成高分框。"
+    ],
+    "memoryHook": "背景格子只學一件事：「看到背景把信心度（Confidence）歸零！」。",
+    "visualCard": {
+      "badge": "負樣本格子",
+      "headline": "空 Cell：只壓低 Confidence，不調座標與類別",
+      "bullets": [
+        "Pr(Object) = 0 → Confidence 目標 = 0",
+        "跳過位置與分類損失"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 17,
+    "unitId": "u6_8_yolo_v1_train",
+    "title": "YOLO v1 的三大 Loss Function 總結",
+    "pageType": "formula",
+    "oneLiner": "總 Loss ＝ 座標位置誤差（Localization）＋ 信心度誤差（Confidence）＋ 類別誤差（Classification）。",
+    "visualGuide": [
+      "Localization Loss：只對「負責框」計算 (x, y, √w, √h) 與真實框的誤差。",
+      "Confidence Loss：負責框目標為 IoU，其餘所有框（含同格另一框與空 Cell）目標皆為 0。",
+      "Classification Loss：只對「有物件中心落入的 Cell」計算 One-hot 誤差。"
+    ],
+    "memoryHook": "考題直接問「YOLO v1 的 Loss 由哪三部分組成、各自學什麼」：就背這三行！",
+    "visualCard": {
+      "badge": "損失函數",
+      "headline": "YOLO v1 三合一 Loss",
+      "bullets": [
+        "1. Localization：負責框的位置大小",
+        "2. Confidence：負責框→IoU，其餘→0",
+        "3. Classification：有物體 Cell 的類別機率"
+      ]
+    },
+    "questionIds": [
+      "w9_47"
+    ]
+  },
+  {
+    "page": 18,
+    "unitId": "u6_8_yolo_v1_train",
+    "title": "誰要算哪一項 Loss 對照表",
+    "pageType": "comparison",
+    "oneLiner": "一張表釐清三種身分：負責框三項全算；同格另一框只算 Confidence(=0)；空 Cell 也只算 Confidence(=0)！",
+    "visualGuide": [
+      "有物體 Cell 負責框：Localization(✓)、Confidence(✓ 目標=IoU)、Classification(✓ 以 Cell 計)。",
+      "有物體 Cell 另一框：Localization(✗)、Confidence(✓ 目標=0)。",
+      "無物體 Cell 的框：Localization(✗)、Confidence(✓ 目標=0)、Classification(✗)。"
+    ],
+    "memoryHook": "唯一共通項是 Confidence Loss——所有 98 個框都要算 Confidence；只有負責框才算座標！",
+    "visualCard": {
+      "badge": "損失矩陣",
+      "headline": "三種框的 Loss 計算權限表",
+      "bullets": [
+        "所有框都算 Confidence Loss",
+        "只有負責框算 Localization",
+        "只有有物件的 Cell 算 Classification"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 19,
+    "unitId": "u6_8_yolo_v1_train",
+    "title": "YOLO v1 效能表現比較",
+    "pageType": "example",
+    "oneLiner": "在 PASCAL VOC 2007 上，YOLO v1 達到 45 FPS 與 63.4 mAP，比 Faster R-CNN (7 FPS) 快 6 倍以上！",
+    "visualGuide": [
+      "雖然 mAP 略低於 Faster R-CNN (73.2)，但首度把深度學習物件偵測推入即時（Real-time）領域。",
+      "Fast YOLO 輕量版更可衝上 155 FPS。"
+    ],
+    "memoryHook": "用一點點 mAP 換來 6 倍以上的速度飛躍，開啟了即時偵測時代。",
+    "visualCard": {
+      "badge": "速度里程碑",
+      "headline": "YOLO v1：45 FPS 即時偵測",
+      "bullets": [
+        "Faster R-CNN：7 FPS / 73.2 mAP",
+        "YOLO v1：45 FPS / 63.4 mAP（快 6 倍）"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 20,
+    "unitId": "u6_8_yolo_v1_train",
+    "title": "YOLO v1 優點與限制總結",
+    "pageType": "comparison",
+    "oneLiner": "快（45 FPS）、端到端、看整張圖背景誤判少；但定位不夠準，且同格只能一組類別會漏掉密集小物體。",
+    "visualGuide": [
+      "三大優點：速度快（45 FPS）、End-to-end 單一網路、看整張圖故背景誤判較 R-CNN 少。",
+      "三大限制：mAP 較 Two-Stage 低、直接回歸座標且下採樣過粗導致定位不夠準、群聚小物件（如鳥群）易漏偵測。"
+    ],
+    "memoryHook": "下一個模型 SSD 跟後面的 YOLOv3 都是專門來補「定位不夠準」和「小物件漏抓」這兩大痛點的！",
+    "visualCard": {
+      "badge": "優缺點總結",
+      "headline": "YOLO v1 Take Aways",
+      "bullets": [
+        "優：45 FPS、End-to-end、背景誤判少",
+        "缺：定位較粗、密集小物件易漏偵測"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 21,
+    "unitId": "u6_9_ssd",
+    "title": "SSD（Single Shot MultiBox Detector）動機",
+    "pageType": "concept",
+    "oneLiner": "Faster R-CNN 太慢（7 FPS）、YOLO v1 太粗抓不到小東西——SSD 想用單階段架構同時拿下速度與準度！",
+    "visualGuide": [
+      "同樣只需一次前向傳遞（Single Shot）即可完成定位與分類。",
+      "吸收了 Faster R-CNN 的預設框概念與多層特徵圖想法，在當時 mAP 超越 YOLO 與 Faster R-CNN。"
+    ],
+    "memoryHook": "SSD = YOLO 的單階段速度 ＋ Faster R-CNN 的 Anchor（這裡叫 Default Box）＋ 多尺度特徵圖！",
+    "visualCard": {
+      "badge": "兩全其美",
+      "headline": "SSD：Single Shot 結合多尺度",
+      "bullets": [
+        "解決 YOLO v1 小物件差與定位不準",
+        "保留單次前向傳遞高速優勢"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 22,
+    "unitId": "u6_9_ssd",
+    "title": "SSD 的兩大網路結構組成",
+    "pageType": "diagram",
+    "oneLiner": "前半段是抽取基礎特徵的骨幹網路（如 VGG16）；後半段是一串越縮越小的額外卷積層＋每一層各接一個偵測頭！",
+    "visualGuide": [
+      "1. Feature Map Extractor：骨幹網路（原論文用 VGG16，可換 ResNet 等）。",
+      "2. 額外卷積層 ＋ 偵測頭：特徵圖逐層縮小，每一層各自輸出邊界框偏移與類別機率。"
+    ],
+    "memoryHook": "考題：「SSD 由哪兩部分組成？」→「特徵擷取網路（骨幹）」＋「額外卷積層與多尺度偵測頭」。",
+    "visualCard": {
+      "badge": "架構拆解",
+      "headline": "SSD 兩大核心部分",
+      "bullets": [
+        "1. Feature Map Extractor（如 VGG16）",
+        "2. 逐層縮小的額外卷積層與偵測頭"
+      ]
+    },
+    "questionIds": [
+      "w9_50"
+    ]
+  },
+  {
+    "page": 23,
+    "unitId": "u6_9_ssd",
+    "title": "從 6 個不同大小的特徵圖輸出預測",
+    "pageType": "diagram",
+    "oneLiner": "SSD 不只在最後一層猜，而是從淺到深挑 6 層不同大小的特徵圖各自做預測，最後全部合併跑一次 NMS！",
+    "visualGuide": [
+      "從 38×38、19×19、10×10、5×5、3×3 到 1×1 共 6 個尺度的特徵圖。",
+      "各層輸出合計數千個預測框，最後統一透過 NMS 篩出最終結果。"
+    ],
+    "memoryHook": "多層同時輸出就像派 6 種不同放大倍率的巡邏隊同時找目標。",
+    "visualCard": {
+      "badge": "多尺度接頭",
+      "headline": "6 層特徵圖平行預測 → 合併 NMS",
+      "bullets": [
+        "涵蓋從 38×38 到 1×1 的多尺度視野",
+        "解決 YOLO v1 只用最後 7×7 單一尺度的問題"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 24,
+    "unitId": "u6_9_ssd",
+    "title": "大小特徵圖分工：大圖抓小貓、小圖抓大狗",
+    "pageType": "diagram",
+    "oneLiner": "淺層大特徵圖（如 8×8）格子密，配小 Default Box 抓小貓；深層小特徵圖（如 4×4）格子寬，配大 Default Box 抓大狗！",
+    "visualGuide": [
+      "大特徵圖（淺層）：感受野小、格子密 → 配小 Default Box → 偵測小物體。",
+      "小特徵圖（深層）：感受野大、格子粗 → 配大 Default Box → 偵測大物體。",
+      "每個位置還會配上瘦高、正方形、寬扁等不同長寬比的 Default Box。"
+    ],
+    "memoryHook": "反直覺先記穩：「大特徵圖（解析度高）抓小物體；小特徵圖（解析度低）抓大物體」！",
+    "visualCard": {
+      "badge": "尺度分工",
+      "headline": "淺層大圖抓小物件、深層小圖抓大物件",
+      "bullets": [
+        "8×8 細網格 → 小 Default Box（貓）",
+        "4×4 粗網格 → 大 Default Box（狗）"
+      ]
+    },
+    "questionIds": [
+      "w9_26"
+    ]
+  },
+  {
+    "page": 25,
+    "unitId": "u6_9_ssd",
+    "title": "Default Boxes（預設框）設計",
+    "pageType": "diagram",
+    "oneLiner": "Default Box 是事先人工定好的固定參考框（不是網路自己生出來的），網路只需站在這些框上微調位置。",
+    "visualGuide": [
+      "以 5×5 特徵圖、每個位置 3 個 Default Box 為例：長寬比 1:1（正方形）、2:1（寬扁）、1:2（瘦高）。",
+      "共產生 5 × 5 × 3 = 75 個固定位置的預設框。"
+    ],
+    "memoryHook": "概念幾乎等於 Faster R-CNN 的 Anchor Box，只是在 SSD 論文裡改稱為 Default Box。",
+    "visualCard": {
+      "badge": "固定起跑線",
+      "headline": "Default Box：先定好尺寸與長寬比",
+      "bullets": [
+        "非網路生成，而是預先設定的固定框",
+        "每個格點配備多種長寬比（1:1, 2:1, 1:2...）"
+      ]
+    },
+    "questionIds": [
+      "w9_23"
+    ]
+  },
+  {
+    "page": 26,
+    "unitId": "u6_9_ssd",
+    "title": "SSD 偵測頭運作（以 5×5×256 為例）",
+    "pageType": "diagram",
+    "oneLiner": "偵測頭只用一個 3×3 卷積就搞定：一邊輸出 3×4=12 通道的位置偏移，另一邊輸出 3×21=63 通道的類別分數！",
+    "visualGuide": [
+      "Default Box Generator：產生 5×5×3 = 75 個預設框。",
+      "Localization 3×3 Conv：輸出 5×5×12（3 框 × 4 個偏移量）。",
+      "Confidence 3×3 Conv：輸出 5×5×63（3 框 × 21 類，含 20 類＋背景）。"
+    ],
+    "memoryHook": "SSD 用全卷積 3×3 偵測頭取代全連接層，完全不需要像 R-CNN 一樣切 RoI。",
+    "visualCard": {
+      "badge": "偵測頭剖析",
+      "headline": "3×3 卷積同時輸出偏移與類別",
+      "bullets": [
+        "位置分支：3 框 × 4 值 = 12 通道",
+        "分類分支：3 框 × (20 類+背景) = 63 通道"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 27,
+    "unitId": "u6_9_ssd",
+    "title": "Localization 偏移量與 Softmax 類別機率",
+    "pageType": "formula",
+    "oneLiner": "4 個數值 (dx, dy, dw, dh) 是相對於 Default Box 的修正量；21 個分數經 Softmax 算出 20 類＋1 個背景的機率。",
+    "visualGuide": [
+      "預測偏移量 (dx, dy, dw, dh) 比直接猜全圖座標容易學得多、定位更準。",
+      "背景本身直接佔第 21 個類別，最高分若為背景代表該框無物體。"
+    ],
+    "memoryHook": "注意這裡把背景列為第 0 類，所以共有 C + 1 個類別通道。",
+    "visualCard": {
+      "badge": "輸出解讀",
+      "headline": "相對偏移量 + (C+1) 類 Softmax",
+      "bullets": [
+        "(dx, dy, dw, dh)：微調 Default Box",
+        "Softmax：輸出 C 個物體類 + 1 個背景機率"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 28,
+    "unitId": "u6_9_ssd",
+    "title": "SSD 與 YOLO v1 的三大關鍵差異",
+    "pageType": "comparison",
+    "oneLiner": "SSD 改由「每個框」自己預測類別、直接把背景當作一類（免獨立 Confidence），且預測相對偏移量而非直接猜座標！",
+    "visualGuide": [
+      "1. 類別預測配置：SSD 每個 Default Box 各有一組類別機率；YOLO v1 每個 Cell 共用一組。",
+      "2. 背景判斷：SSD 把背景直接當一個類別；YOLO v1 另設 Confidence 分數。",
+      "3. 邊界框定位：SSD 預測相對於 Default Box 的偏移量；YOLO v1 直接預測座標與寬高。"
+    ],
+    "memoryHook": "這三點正是第 9 週第 30 題的標準簡答架構：類別預測、背景判斷、邊界框定位！",
+    "visualCard": {
+      "badge": "考題必背",
+      "headline": "SSD vs YOLO v1 三大差異",
+      "bullets": [
+        "類別：各框一組 vs 每 Cell 一組",
+        "背景：列為類別 vs 另設 Confidence",
+        "座標：相對偏移 vs 直接預測"
+      ]
+    },
+    "questionIds": [
+      "w9_30"
+    ]
+  },
+  {
+    "page": 29,
+    "unitId": "u6_9_ssd",
+    "title": "各層多尺度 Default Box 彙總",
+    "pageType": "diagram",
+    "oneLiner": "把 6 層特徵圖不同尺寸、不同數量的 Default Box 全加起來，總共約 8732 個候選預測框密密麻麻覆蓋整張圖。",
+    "visualGuide": [
+      "從淺層小框到大尺度大框，共同構成完整的 SSD 預測空間。"
+    ],
+    "memoryHook": "8732 個預測框裡面絕大多數都是背景，因此需要下一頁的 Hard Negative Mining！",
+    "visualCard": {
+      "badge": "全網覆蓋",
+      "headline": "彙總所有層的多尺度預測框",
+      "bullets": [
+        "每層 Default Box 尺度與個數皆不同",
+        "合併後覆蓋全圖大小物件"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 30,
+    "unitId": "u6_9_ssd",
+    "title": "SSD 訓練：正負樣本匹配與 Hard Negative Mining",
+    "pageType": "concept",
+    "oneLiner": "絕大多數 Default Box 都是背景，若全丟進來訓練會被背景淹沒，所以負樣本只挑最難辨認的，讓正負維持 1 : 3！",
+    "visualGuide": [
+      "正樣本：與真實框 IoU 最高的 Default Box，加上所有與真實框 IoU > 0.5 的 Default Box。",
+      "負樣本：其餘皆標為背景。",
+      "Hard Negative Mining：只保留分類 Loss 最高（最容易誤判）的負樣本，使正負比維持 1:3。",
+      "Loss = Smooth L1 (定位) + Softmax Cross-Entropy (分類)。"
+    ],
+    "memoryHook": "正負樣本若不控制成 1:3，模型會偷懶把全部框都猜「背景」就能拿 99% 準確率。",
+    "visualCard": {
+      "badge": "訓練平衡",
+      "headline": "正負樣本 1:3（Hard Negative Mining）",
+      "bullets": [
+        "正樣本：最高 IoU 或 IoU > 0.5",
+        "負樣本：挑 Loss 最高者，維持正:負 = 1:3"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 31,
+    "unitId": "u6_9_ssd",
+    "title": "SSD 效能基準表現",
+    "pageType": "example",
+    "oneLiner": "SSD300 在 VOC2007 達到 59 FPS 與 74.3 mAP，竟然同時比 YOLO v1 快又比 Faster R-CNN 準！",
+    "visualGuide": [
+      "在相同基準上打破「準就一定慢、快就一定不準」的僵局。",
+      "輸入加大到 SSD512 更可推升到 76.8 mAP。"
+    ],
+    "memoryHook": "SSD 成功證明了「多尺度＋預設框」在單階段架構上的巨大威力。",
+    "visualCard": {
+      "badge": "實測表現",
+      "headline": "SSD300：59 FPS & 74.3 mAP",
+      "bullets": [
+        "速度超越 YOLO v1",
+        "準度超越當時的 Faster R-CNN"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 32,
+    "unitId": "u6_9_ssd",
+    "title": "SSD 優點總結",
+    "pageType": "concept",
+    "oneLiner": "移除區域提議速度飛快、多尺度＋預設框準度高、而且整個模型單一網路端到端訓練很簡潔。",
+    "visualGuide": [
+      "1. 速度快：無區域提議階段，單次前向即可即時偵測。",
+      "2. 準確度高：多尺度特徵圖＋Default Box 提升各尺寸表現。",
+      "3. 端到端訓練：單一網路架構好訓練好部署。"
+    ],
+    "memoryHook": "但下一頁會揭示 SSD 最大的硬傷——淺層抓小物體還是看不太懂！",
+    "visualCard": {
+      "badge": "優點整理",
+      "headline": "SSD Take Aways：優點",
+      "bullets": [
+        "單次傳播即時高速",
+        "多尺度與預設框大幅拉高 mAP"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 33,
+    "unitId": "u6_9_ssd",
+    "title": "SSD 的限制：為什麼小物體偵測仍不理想？",
+    "pageType": "concept",
+    "oneLiner": "負責抓小物體的淺層（conv4_3）解析度雖然高，但它還沒經過幾層卷積，語意資訊太淺、認不出那是什麼！",
+    "visualGuide": [
+      "1. 小物體仍弱：淺層 conv4_3 缺乏高層語意資訊（看得清輪廓但看不懂是什麼）。",
+      "2. Default Box 需手動設計：尺寸、長寬比全靠人工調參數。",
+      "3. 正負樣本極不平衡：需靠 Hard Negative Mining 救。"
+    ],
+    "memoryHook": "考題必考：「SSD 已用較大特徵圖抓小物體，為何仍不理想？」→ 「該層位於網路較淺層，語意資訊不足」。",
+    "visualCard": {
+      "badge": "痛點伏筆",
+      "headline": "SSD 限制：淺層有解析度、缺語意",
+      "bullets": [
+        "conv4_3 位置太淺，語意理解不夠",
+        "催生下一個融合深淺特徵的 FPN 與 YOLOv3"
+      ]
+    },
+    "questionIds": [
+      "w9_28"
+    ]
+  },
+  {
+    "page": 34,
+    "unitId": "u6_10_yolov3",
+    "title": "YOLOv3 對 v1 的三大關鍵改進",
+    "pageType": "concept",
+    "oneLiner": "2018 年 YOLOv3 補齊所有短板：(1) 類 FPN 多尺度預測；(2) Darknet-53 殘差骨幹；(3) 每個 Anchor 預測＋Multi-Label。",
+    "visualGuide": [
+      "改進 1：多尺度預測（類似 FPN），大幅強化小物體偵測。",
+      "改進 2：換上更強的 Darknet-53（53 層卷積含殘差連接）。",
+      "改進 3：使用 k-means Anchor Box，每個 Anchor 獨立預測類別並改用 Multi-Label（Sigmoid）。"
+    ],
+    "memoryHook": "第 9 週第 8 題直接問這三項，用口訣記：「多尺度 ＋ Darknet-53 ＋ Anchor 多標籤」。",
+    "visualCard": {
+      "badge": "重大升級",
+      "headline": "YOLOv3 三大改進",
+      "bullets": [
+        "1. 多尺度預測（類 FPN 融合）",
+        "2. Darknet-53 殘差骨幹網路",
+        "3. Anchor Box + Multi-Label 分類"
+      ]
+    },
+    "questionIds": [
+      "w9_8"
+    ]
+  },
+  {
+    "page": 35,
+    "unitId": "u6_10_yolov3",
+    "title": "為什麼 YOLOv3 需要多尺度預測？",
+    "pageType": "diagram",
+    "oneLiner": "深層低解析度特徵圖語意豐富，適合抓大物體；淺層高解析度特徵圖空間細節多，適合抓小物體！",
+    "visualGuide": [
+      "v1 只在最後一層預測，雖然知道是什麼（語意高），但空間太粗糙容易漏掉遠處小人。",
+      "YOLOv3 改在 3 個尺度預測（輸入 416×416 時）：13×13 抓大物體、26×26 抓中物體、52×52 抓小物體。"
+    ],
+    "memoryHook": "數字記法：網格越密（52×52）抓越小；網格越粗（13×13）抓越大。",
+    "visualCard": {
+      "badge": "三尺度分工",
+      "headline": "13×13（大）/ 26×26（中）/ 52×52（小）",
+      "bullets": [
+        "深層低解析度＋高語意 → 大物件",
+        "淺層高解析度＋多細節 → 小物件"
+      ]
+    },
+    "questionIds": [
+      "w9_5"
+    ]
+  },
+  {
+    "page": 36,
+    "unitId": "u6_10_yolov3",
+    "title": "解析度與語意的兩難取捨",
+    "pageType": "concept",
+    "oneLiner": "淺層解析度高但語意弱（SSD 的痛）；深層語意強但解析度低（YOLO v1 的痛）——單一層永遠無法兼得！",
+    "visualGuide": [
+      "往深處走：特徵圖變小、位置細節遺失，但語意越來越明確。",
+      "想要同時看清小物體在哪裡、又看懂它是什麼，必須把深淺特徵「融合」起來！"
+    ],
+    "memoryHook": "這句話解釋了 FPN 為何成為現代偵測器標配。",
+    "visualCard": {
+      "badge": "核心兩難",
+      "headline": "高解析度 vs 高語意不可兼得？",
+      "bullets": [
+        "淺層：解析度高、語意弱",
+        "深層：語意強、解析度低 → 必須融合"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 37,
+    "unitId": "u6_10_yolov3",
+    "title": "YOLO v1 vs SSD vs FPN 架構流向圖對比",
+    "pageType": "diagram",
+    "oneLiner": "一眼看出進化：YOLO v1 只看最後一層；SSD 各自從淺層直接輸出（沒融合）；FPN 把深層語意上採樣送回淺層融合！",
+    "visualGuide": [
+      "YOLO v1：單一最深層直接輸出。",
+      "SSD：金字塔多層獨立輸出，但深層語意沒有回流幫助淺層。",
+      "FPN（YOLOv3）：頂層深層特徵一路「上採樣回流」和淺層相加/串接後再預測！"
+    ],
+    "memoryHook": "圖解記憶：SSD 是「各層各做各的」；FPN 是「深層大哥回頭教淺層小弟認東西」。",
+    "visualCard": {
+      "badge": "結構演化",
+      "headline": "YOLO v1 vs SSD vs FPN（YOLOv3）",
+      "bullets": [
+        "SSD：多層獨立預測，淺層缺語意",
+        "FPN：Top-down 上採樣回流融合"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 38,
+    "unitId": "u6_10_yolov3",
+    "title": "FPN 的融合方式（相加 vs YOLOv3 串接）",
+    "pageType": "diagram",
+    "oneLiner": "深層特徵上採樣放大後，和同尺寸的淺層特徵結合，讓淺層既有高解析度又補上深層語意（原始 FPN 相加、YOLOv3 改用串接）。",
+    "visualGuide": [
+      "原始 FPN：Top-down 上採樣 ＋ 側邊連接（1×1 Conv）做逐元素相加。",
+      "YOLOv3 採用類似設計，但把融合方式改為特徵圖串接（Concatenate），保留更多特徵細節。"
+    ],
+    "memoryHook": "考題：「YOLOv3 借用類似 FPN 設計想改善什麼？」→ 「融合不同尺度特徵，保有語意的同時利用高解析度改善小物件偵測」。",
+    "visualCard": {
+      "badge": "特徵融合",
+      "headline": "FPN 結合深層語意與淺層位置",
+      "bullets": [
+        "深層上採樣補回解析度",
+        "與淺層融合 → 同時兼具語意與細節"
+      ]
+    },
+    "questionIds": [
+      "w9_24"
+    ]
+  },
+  {
+    "page": 39,
+    "unitId": "u6_10_yolov3",
+    "title": "Anchor Box 決定法：k-means 聚類 9 種形狀",
+    "pageType": "formula",
+    "oneLiner": "不用人手瞎猜尺寸！YOLOv3 直接拿訓練集所有真實框的寬高做 k-means 聚類，自動找出 9 種常見 Anchor 分給 3 尺度。",
+    "visualGuide": [
+      "對資料集真實框的 (w, h) 做 k-means（k=9），取得 9 種代表性大小與長寬比。",
+      "從小到大依序分配給 3 個尺度：52×52 用前 3 個最小 Anchor、26×26 用中 3 個、13×13 用最大 3 個。"
+    ],
+    "memoryHook": "考題第 9 題標準答案：「對資料集中真實框寬高做 k-means 聚類得 9 種大小與形狀，依大小分給三個尺度，每個尺度 3 個 Anchor」。",
+    "visualCard": {
+      "badge": "數據驅動",
+      "headline": "k-means 聚類 9 個 Anchor → 3 尺度各 3 個",
+      "bullets": [
+        "52×52（小）：(10,13), (16,30), (33,23)",
+        "26×26（中）：(30,61), (62,45), (59,119)",
+        "13×13（大）：(116,90), (156,198), (373,326)"
+      ]
+    },
+    "questionIds": [
+      "w9_9"
+    ]
+  },
+  {
+    "page": 40,
+    "unitId": "u6_10_yolov3",
+    "title": "YOLOv3 訓練責任分配：只比 Anchor 形狀 IoU",
+    "pageType": "comparison",
+    "oneLiner": "每個真實物體只交給 1 個預測負責：先只用寬高比對 9 個 Anchor 挑最像的形狀（決定哪個尺度），再看物體中心在哪一格！",
+    "visualGuide": [
+      "這裡計算標註框與 Anchor 的 IoU「只比較寬高形狀（把中心對齊）」，決定 9 個中最合適的那 1 個 Anchor。",
+      "決定尺度與 Anchor 編號後，再用中心點落在該尺度哪一格指定正樣本負責人。"
+    ],
+    "memoryHook": "比較差異：SSD 是 IoU > 0.5 的多個框都當正樣本；YOLOv3 每個物體只挑 1 個最合拍的 Anchor 負責。",
+    "visualCard": {
+      "badge": "正樣本分配",
+      "headline": "先比形狀選 Anchor，再看中心選 Cell",
+      "bullets": [
+        "形狀 IoU 決定 3 個尺度中的哪個 Anchor",
+        "中心點決定該尺度上的哪個 Cell"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 41,
+    "unitId": "u6_10_yolov3",
+    "title": "預測綁定在 Anchor 上（改善同格多物件問題）",
+    "pageType": "formula",
+    "oneLiner": "類別預測不再整個 Cell 共用一組，而是改成「每個 Anchor 各自預測一組類別」，同一格終於能同時抓到不同類別！",
+    "visualGuide": [
+      "v1：S×S×(B×5+C)，全格共用一組 C。",
+      "v3：每個尺度 S×S×B×(5+C)，以 COCO 80 類、B=3 為例，13×13 輸出為 13×13×3×(5+80) = 13×13×255。"
+    ],
+    "memoryHook": "考題：「YOLOv3 如何改善同一個 Cell 難預測不同類別的限制？」→ 「從每 Cell 一組改為每個 Anchor 各自預測類別」。",
+    "visualCard": {
+      "badge": "維度演進",
+      "headline": "類別預測綁定到每個 Anchor",
+      "bullets": [
+        "同一格的 3 個 Anchor 可預測不同類別",
+        "單尺度輸出：S × S × B × (5 + C)"
+      ]
+    },
+    "questionIds": [
+      "w9_33"
+    ]
+  },
+  {
+    "page": 42,
+    "unitId": "u6_10_yolov3",
+    "title": "Multi-Label Classification（獨立 Sigmoid 取代 Softmax）",
+    "pageType": "concept",
+    "oneLiner": "如果一隻動物同時是「人」和「女性」，或「狗」和「柴犬」，Softmax 總和為 1 會逼它們打架；改用獨立 Sigmoid 就都能標記！",
+    "visualGuide": [
+      "v1/v2 用 Softmax：類別互斥，機率加起來等於 1，只能硬選一個最高分。",
+      "v3 改用多個獨立的 Sigmoid：每個類別各自輸出 0~1 是或否的機率，允許單一物件擁有多個不互斥標籤。"
+    ],
+    "memoryHook": "在 Open Images 等有階層重疊標籤的資料集特別重要；類別互斥時（如 COCO）差異較小。",
+    "visualCard": {
+      "badge": "多標籤設計",
+      "headline": "多個獨立 Sigmoid 取代 Softmax",
+      "bullets": [
+        "Softmax：類別互斥（加總為 1）",
+        "Sigmoid：各自判斷是或否 → 支援 Multi-Label"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 43,
+    "unitId": "u6_10_yolov3",
+    "title": "後續 YOLO 版本演進關鍵字（延伸閱讀）",
+    "pageType": "concept",
+    "oneLiner": "了解 YOLO 家族往後的演化方向：從強化訓練技巧（v4）、易用工程化（v5）、無 Anchor（v8）到無 NMS（v10）。",
+    "visualGuide": [
+      "v4：Bag of Freebies / Bag of Specials（訓練與推論增強技巧）。",
+      "v5 / v8：Ultralytics 主導，v8 轉向 Anchor-Free 與解耦頭（Decoupled Head）。",
+      "v9：PGI / GELAN 資訊瓶頸；v10：NMS-free 一致性雙重分配。"
+    ],
+    "memoryHook": "作為延伸脈絡了解即可，考題主要集中在 v1 與 v3。",
+    "visualCard": {
+      "badge": "版本延伸",
+      "headline": "YOLOv4 → v5 → v8 → v9 → v10",
+      "bullets": [
+        "v8：Anchor-Free + Decoupled Head",
+        "v10：朝向免 NMS 後處理演進"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 44,
+    "unitId": "u6_11_efficientdet",
+    "title": "EfficientDet 登場：兼顧效率與擴展性",
+    "pageType": "concept",
+    "oneLiner": "Google 提出的可縮放偵測家族（D0 到 D7），借用 EfficientNet 兩次：當骨幹網路、並把 Compound Scaling 搬進整個偵測器。",
+    "visualGuide": [
+      "同樣屬於 Single-Shot（One-Stage）偵測器。",
+      "目標：在手機到伺服器各種不同算力預算下，都達到最划算的準確率與 FLOPs 平衡。"
+    ],
+    "memoryHook": "記住 EfficientDet 的雙核心：BiFPN（怎麼融合特徵）＋ Compound Scaling（怎麼等比放大）。",
+    "visualCard": {
+      "badge": "高效家族",
+      "headline": "EfficientDet：借力 EfficientNet 兩次",
+      "bullets": [
+        "1. 以 EfficientNet 當骨幹網路",
+        "2. 將 Compound Scaling 套用到整台偵測器"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 45,
+    "unitId": "u6_11_efficientdet",
+    "title": "EfficientDet 想解決的兩大問題",
+    "pageType": "concept",
+    "oneLiner": "問題一：FPN 直接把不同尺度相加，沒區分誰貢獻比較大；問題二：不能只加大骨幹，融合網與預測頭也要一起等比放大！",
+    "visualGuide": [
+      "問題 1（高效多尺度融合）：不同解析度特徵對輸出貢獻不同，直接相加太粗糙 → 催生 BiFPN 加權融合。",
+      "問題 2（模型縮放）：只加深骨幹或放大圖片不夠均衡，需要連同 BiFPN 與 Prediction Net 一起縮放。"
+    ],
+    "memoryHook": "考題問「BiFPN 改為加權相加想解決什麼問題？」→ 「不同解析度特徵對輸出的貢獻不同，直接相加未區分重要性」。",
+    "visualCard": {
+      "badge": "設計動機",
+      "headline": "兩大改良：加權融合 ＋ 全網等比縮放",
+      "bullets": [
+        "解決直接相加不區分重要性 → 加權融合",
+        "解決單點放大失衡 → Compound Scaling"
+      ]
+    },
+    "questionIds": [
+      "w9_48"
+    ]
+  },
+  {
+    "page": 46,
+    "unitId": "u6_11_efficientdet",
+    "title": "BiFPN 兩大核心設計",
+    "pageType": "diagram",
+    "oneLiner": "BiFPN ＝「雙向的連接方式（深↔淺都有路走）」加上「加權的融合方式（給重要來源大權重）」。",
+    "visualGuide": [
+      "雙向連接：兼顧深層語意往下傳與淺層位置往上回傳。",
+      "加權融合：為每個來源特徵設定可學習權重，正規化後加權相加。",
+      "P_i 代表下採樣 2^i 倍的特徵圖（如 P3 為 1/8，P7 為 1/128）。"
+    ],
+    "memoryHook": "BiFPN 的 Bi 就是 Bi-directional（雙向），再加上額外學權重！",
+    "visualCard": {
+      "badge": "核心結構",
+      "headline": "BiFPN = 雙向連接 + 可學習權重融合",
+      "bullets": [
+        "雙向路徑結合深淺層資訊",
+        "可學習權重區分各尺度貢獻"
+      ]
+    },
+    "questionIds": [
+      "w9_22"
+    ]
+  },
+  {
+    "page": 47,
+    "unitId": "u6_11_efficientdet",
+    "title": "Why BiFPN：從 FPN、PANet 到 BiFPN 的剪枝簡化",
+    "pageType": "diagram",
+    "oneLiner": "在 PANet 雙向結構上動刀：砍掉只有一個輸入的邊緣節點（貢獻小）、加上同層跨層跳接、再把整個雙向塊重複堆疊！",
+    "visualGuide": [
+      "FPN：只有深→淺單向。",
+      "PANet：加上淺→深變雙向，但直接相加且運算較重。",
+      "NAS-FPN：AI 搜尋出不規則結構但超耗算力難修改。",
+      "BiFPN：以 PANet 為底移除單輸入節點、加同層跳接、乘上可學習權重，並整塊重複堆疊。"
+    ],
+    "memoryHook": "砍掉單輸入節點省算力、加上同層跳接保留特徵、加上權重分輕重——這就是 BiFPN 的全部秘密！",
+    "visualCard": {
+      "badge": "演化細節",
+      "headline": "BiFPN 如何改良 PANet？",
+      "bullets": [
+        "移除只有單一輸入的節點省計算",
+        "加入同層 Input-to-Output 跳接",
+        "為各輸入設可學習權重後重複堆疊"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 48,
+    "unitId": "u6_11_efficientdet",
+    "title": "FPN / PANet / NAS-FPN / BiFPN 四種架構比較",
+    "pageType": "comparison",
+    "oneLiner": "FPN 單向相加、PANet 雙向相加、NAS-FPN 搜尋結構不規則、BiFPN 雙向可堆疊＋加權相加＋跳接！",
+    "visualGuide": [
+      "資訊流方向：FPN 單向；PANet 與 BiFPN 雙向。",
+      "融合方式：FPN/PANet 直接相加；BiFPN 加權相加＋跳接。",
+      "BiFPN 幾乎不增加額外參數就大幅提升融合效率。"
+    ],
+    "memoryHook": "這張表完美區分 FPN（單向直接加）、PANet（雙向直接加）、BiFPN（雙向加權加）。",
+    "visualCard": {
+      "badge": "融合對照",
+      "headline": "四大特徵融合網路比較",
+      "bullets": [
+        "FPN：單向直接相加",
+        "PANet：雙向直接相加",
+        "BiFPN：雙向＋跳接＋可學習權重"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 49,
+    "unitId": "u6_11_efficientdet",
+    "title": "EfficientDet 完整架構圖",
+    "pageType": "diagram",
+    "oneLiner": "左側 EfficientNet 骨幹產出 P3–P7 → 中間連續堆疊多個 BiFPN 層反覆雙向加權融合 → 右側接共享權重的 Class / Box 預測頭！",
+    "visualGuide": [
+      "骨幹輸出 P3 到 P7 五個尺度特徵圖。",
+      "依模型版本（D0~D7）重複堆疊 3 到 8 層 BiFPN。",
+      "最後把每一層 P3–P7 送進共用的 Class/Box Prediction Net。"
+    ],
+    "memoryHook": "記住架構三段式：「EfficientNet 骨幹 → 重複堆疊 BiFPN → 雙頭 Prediction Net」。",
+    "visualCard": {
+      "badge": "架構全景",
+      "headline": "EfficientNet + N×BiFPN + 雙預測頭",
+      "bullets": [
+        "P3~P7 五尺度特徵進 BiFPN 反覆交換資訊",
+        "所有尺度共用輕量 Prediction Net"
+      ]
+    },
+    "questionIds": [
+      "w9_36"
+    ]
+  },
+  {
+    "page": 50,
+    "unitId": "u6_11_efficientdet",
+    "title": "EfficientDet Prediction Net（雙預測頭）",
+    "pageType": "concept",
+    "oneLiner": "Prediction Net 用輕量的 Depthwise Separable Conv 分成兩頭：Class Prediction Head 預測類別、Box Regression Head 預測四個座標偏移。",
+    "visualGuide": [
+      "Class Prediction Head：3~5 層 Depthwise Separable Conv ＋ BN ＋ Swish，輸出每個 Anchor 的類別分數。",
+      "Box Regression Head：相同輕量結構，輸出每個 Anchor 的 4 個座標偏移量。",
+      "每個位置一樣預設 9 個 Anchor（3 尺寸 × 3 長寬比），最後仍需做 NMS。"
+    ],
+    "memoryHook": "考題第 25 題標準答案：「Class Prediction Head 輸出每個 Anchor 的類別預測；Box Regression Head 輸出四個座標偏移量」。",
+    "visualCard": {
+      "badge": "雙頭輸出",
+      "headline": "Class Head ＋ Box Regression Head",
+      "bullets": [
+        "採用輕量 Depthwise Separable Conv",
+        "每個位置 9 個 Anchor，推論仍需 NMS"
+      ]
+    },
+    "questionIds": [
+      "w9_25"
+    ]
+  },
+  {
+    "page": 51,
+    "unitId": "u6_11_efficientdet",
+    "title": "複習 EfficientNet 的 Compound Scaling",
+    "pageType": "diagram",
+    "oneLiner": "不要只顧著把網路越疊越深或圖放越大！Compound Scaling 用單一係數 φ 讓「深度、寬度、解析度」三者按黃金比例一起長大。",
+    "visualGuide": [
+      "傳統做法只拉高其中一維很容易撞到邊際效益遞減。",
+      "EfficientNet 透過系統化比例同時調整 Depth、Width、Resolution。"
+    ],
+    "memoryHook": "就像健身不能只練手臂不練腿，要全身按比例同步變強。",
+    "visualCard": {
+      "badge": "縮放哲學",
+      "headline": "Compound Scaling：深、寬、解析度同步放大",
+      "bullets": [
+        "避免單獨放大單一維度的瓶頸",
+        "由單一係數 φ 統一控制"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 52,
+    "unitId": "u6_11_efficientdet",
+    "title": "EfficientDet D0–D7 規格演進表",
+    "pageType": "comparison",
+    "oneLiner": "調整一個係數 φ=0~7，就能自動決定輸入解析度（512→1536）、骨幹（B0→B6）、BiFPN 通道寬/層數與預測頭層數。",
+    "visualGuide": [
+      "D0 最小最快（512×512, EfficientNet-B0, BiFPN 3 層），適合行動裝置。",
+      "D7 最大最準（1536×1536），設定與 D6 相同只差輸入解析度再放大。"
+    ],
+    "memoryHook": "一個旋鈕 φ 就能從超輕量 D0 一路調到超大杯 D7！",
+    "visualCard": {
+      "badge": "系列家族",
+      "headline": "φ = 0~7 控制全模型大小（D0–D7）",
+      "bullets": [
+        "同步控制解析度、骨幹、BiFPN 寬深與預測層數",
+        "依運算資源自由選型號"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 53,
+    "unitId": "u6_11_efficientdet",
+    "title": "EfficientDet FLOPs vs COCO AP 表現",
+    "pageType": "example",
+    "oneLiner": "在相同 COCO AP 下，EfficientDet 的 FLOPs（理論浮點運算量）遠低於 YOLOv3、RetinaNet 等同期模型！",
+    "visualGuide": [
+      "曲線顯示 EfficientDet 以極少參數量與 FLOPs 達成極高 mAP。",
+      "但注意圖的橫軸是 FLOPs，不是實際 GPU 秒數——下一頁揭曉陷阱！"
+    ],
+    "memoryHook": "別被 FLOPs 曲線完全迷惑，記得看下一頁「為何 FLOPs 低在 GPU 上不一定快這麼多」！",
+    "visualCard": {
+      "badge": "算力效率",
+      "headline": "同等準確率下，FLOPs 大幅降低",
+      "bullets": [
+        "橫軸是理論計算量 FLOPs",
+        "實際硬體推論速度另見下一頁分析"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 54,
+    "unitId": "u6_11_efficientdet",
+    "title": "EfficientDet 優點與「FLOPs 低≠GPU 快」陷阱",
+    "pageType": "concept",
+    "oneLiner": "Depthwise 卷積資料搬運多、算術密度低，加上 BiFPN 一堆小步驟要排隊啟動，讓 GPU 運算單元常在空等！",
+    "visualGuide": [
+      "優點：BiFPN 加權雙向融合、Compound Scaling 彈性選型、相同準度 FLOPs 極低。",
+      "限制（必考！）：GPU 擅長大型密集矩陣乘法；Depthwise 卷積花大量時間搬運記憶體資料卻只算一點點，且 BiFPN 堆疊許多小型融合步驟有序列啟動開銷，因此實際 GPU 速度未必等比例變快。"
+    ],
+    "memoryHook": "第 9 週第 11 題關鍵兩句：「Depthwise 卷積花較多時間搬運資料」＋「BiFPN 許多依序執行的小步驟與啟動開銷」。",
+    "visualCard": {
+      "badge": "必考陷阱",
+      "headline": "為什麼 FLOPs 較低，GPU 速度不一定等比例快？",
+      "bullets": [
+        "1. Depthwise 卷積記憶體搬運時間長、運算單元閒置",
+        "2. BiFPN 許多依序小型融合步驟帶來啟動開銷"
+      ]
+    },
+    "questionIds": [
+      "w9_11"
+    ]
+  },
+  {
+    "page": 55,
+    "unitId": "u6_12_vit",
+    "title": "Vision Transformer (ViT) 序幕",
+    "pageType": "concept",
+    "oneLiner": "2017 年稱霸自然語言處理的 Transformer，靠著「Self-Attention」讓模型直接關注跨距離的非局部特徵，現在準備進軍電腦視覺！",
+    "visualGuide": [
+      "《Attention is all you need》引爆 Transformer 浪潮。",
+      "Self-Attention 突破卷積只看鄰近像素的局部視野限制。"
+    ],
+    "memoryHook": "關鍵字：Self-Attention ＝「關注非局部特徵」。",
+    "visualCard": {
+      "badge": "跨界革新",
+      "headline": "Transformer 進軍影像辨識",
+      "bullets": [
+        "核心機制：Self-Attention",
+        "打破局部卷積視野限制"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 56,
+    "unitId": "u6_12_vit",
+    "title": "回顧 NLP：詞嵌入（Embeddings）",
+    "pageType": "concept",
+    "oneLiner": "在文字世界裡，每個單字都會先轉成一串數字向量（Embedding）來代表它的語意。",
+    "visualGuide": [
+      "為了把句子餵給神經網路，每個 Word 先投影成固定維度向量。"
+    ],
+    "memoryHook": "想把 Transformer 搬到圖片上，我們也需要幫圖片找出「影像版的單字」！",
+    "visualCard": {
+      "badge": "NLP 前置",
+      "headline": "文字先轉成 Word Embeddings",
+      "bullets": [
+        "一個詞 = 一個向量 Token",
+        "接下來 ViT 要把圖片切成一塊塊 Token"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 57,
+    "unitId": "u6_12_vit",
+    "title": "RNN / LSTM 的線性順序限制",
+    "pageType": "concept",
+    "oneLiner": "RNN 和 LSTM 像從左到右逐字閱讀，前面讀太久很容易忘掉開頭，也看不到還沒讀到的後面單字。",
+    "visualGuide": [
+      "線性序列處理無法平行計算。",
+      "處理長距離依賴關係時效率與記憶力都會衰減。"
+    ],
+    "memoryHook": "線性排隊處理太慢又會健忘，需要能「同時看整句每個字關係」的架構。",
+    "visualCard": {
+      "badge": "舊架構限制",
+      "headline": "RNN / LSTM 依序處理句子",
+      "bullets": [
+        "必須一個字一個字慢慢往後傳",
+        "不易平行化且難捕捉長距離前後關聯"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 58,
+    "unitId": "u6_12_vit",
+    "title": "語意依賴範例：「it」到底指誰？",
+    "pageType": "example",
+    "oneLiner": "看到「until it was full」的 it 指杯子；「until it was empty」的 it 指水罐——必須同時看到句子後面的詞才懂前面的「it」！",
+    "visualGuide": [
+      "RNN 讀到 it 時還沒讀到後面的 full/empty，很難當場確定代名詞指代誰。",
+      "必須讓句子中相距很遠的詞能直接建立關聯。"
+    ],
+    "memoryHook": "換到圖片上也一樣：左邊的輪廓可能要看右邊的光影才能判斷是什麼物體。",
+    "visualCard": {
+      "badge": "長距離關聯",
+      "headline": "代名詞 it 取決於遠方的 full 或 empty",
+      "bullets": [
+        "單向線性處理難同時兼顧前後文",
+        "需要任意兩個位置直接對話的機制"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 59,
+    "unitId": "u6_12_vit",
+    "title": "Self-Attention：算盡每一對單字的關聯強度",
+    "pageType": "diagram",
+    "oneLiner": "Self-Attention 直接計算句子裡「任意兩個詞之間」的關聯分數，不管隔多遠，一步就牽線起來！",
+    "visualGuide": [
+      "圖中「it」與「dog」、「tired/hungry」之間有較粗的注意力連線。",
+      "每個詞的表示法都能直接融合整句最相關其他詞的資訊。"
+    ],
+    "memoryHook": "一句話總結 Self-Attention：讓全部元素兩兩算關聯，距離不是問題。",
+    "visualCard": {
+      "badge": "核心機制",
+      "headline": "Self-Attention 兩兩互動",
+      "bullets": [
+        "計算序列中每一對 Token 的關聯權重",
+        "直接捕捉非局部上下文關係"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 60,
+    "unitId": "u6_12_vit",
+    "title": "Transformer 互動注意力視覺化",
+    "pageType": "diagram",
+    "oneLiner": "透過 Query 與 Key 的點積配對，模型自動學會把注意力集中在真正有語意連結的詞彙上。",
+    "visualGuide": [
+      "不同 Attention Head 可以同時關注不同類型的關係（文法、代名詞、動作主詞）。"
+    ],
+    "memoryHook": "Multi-Head Attention 就像派出多組偵探從不同角度同時檢視全場關聯。",
+    "visualCard": {
+      "badge": "注意力圖譜",
+      "headline": "Multi-Head Self-Attention 分工",
+      "bullets": [
+        "多個注意力頭捕捉多種關聯視角",
+        "平行計算整組 Token 關聯"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 61,
+    "unitId": "u6_12_vit",
+    "title": "ViT 實戰：如何把 2D 影像送進 Transformer？",
+    "pageType": "formula",
+    "oneLiner": "切碎成 16×16 小方塊（Patch）→ 各自攤平 → 線性投影成 Patch Embedding → 加上位置嵌入與 [class] token！",
+    "visualGuide": [
+      "以 ViT-Base/16（224×224）為例：每邊 224÷16 = 14 塊，共 14×14 = 196 個 Patch。",
+      "每個 Patch 攤平成 16×16×3 = 768 維，經 Linear Projection 轉成 D 維 Patch Embedding。",
+      "最前面插 1 個可學習 [class] token（共 197 個 token），加上可學習 Positional Embedding 後送進 Encoder。"
+    ],
+    "memoryHook": "考題：「ViT 如何把影像轉成 Transformer 輸入？」→ 「切 Patch → 攤平 → 線性投影成 Patch Embedding（＋位置編碼）」。",
+    "visualCard": {
+      "badge": "影像轉序列",
+      "headline": "ViT-Base/16：224×224 → 196 個 Patch",
+      "bullets": [
+        "切 16×16 Patch → 攤平 768 維 → 線性投影",
+        "補上 [class] token 與 Positional Embedding"
+      ]
+    },
+    "questionIds": [
+      "w9_19"
+    ]
+  },
+  {
+    "page": 62,
+    "unitId": "u6_12_vit",
+    "title": "Vision Transformer (ViT) 完整架構圖",
+    "pageType": "diagram",
+    "oneLiner": "對照老師這張經典圖：下方切 9 塊 Patch 進線性投影變成向量 1~9、前面接 0* 的 [class] token，送入 L 層 Encoder 最後取 0* 進 MLP Head 分類！",
+    "visualGuide": [
+      "左圖：切 Patch → Linear Projection → 加上數字位置編號 (0*, 1..9) → Transformer Encoder → 取出 [class] token 進 MLP Head 輸出類別。",
+      "右圖 Transformer Encoder 內部：Norm → Multi-Head Attention → 殘差相加 → Norm → MLP → 殘差相加（重複 L 次）。"
+    ],
+    "memoryHook": "注意 ViT 只使用了 Transformer 的「Encoder」部分來做分類，並取出 0* ([class]) 的輸出當整張圖摘要！",
+    "visualCard": {
+      "badge": "經典圖解",
+      "headline": "ViT 架構：Patch Projection + Encoder + MLP Head",
+      "bullets": [
+        "左：影像切塊＋位置編碼進 Encoder",
+        "右：Pre-Norm + Multi-Head Attention + MLP"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 63,
+    "unitId": "u6_12_vit",
+    "title": "ViT vs CNN：感受野（Receptive Field）差異",
+    "pageType": "comparison",
+    "oneLiner": "CNN 要一層層堆上去才能慢慢把視野放大；ViT 從第 1 層起，每個 Patch 就能直接看到整張圖並和其他所有 Patch 互動！",
+    "visualGuide": [
+      "CNN（3×3 卷積）：每多一層感受野只擴大 2 像素，要堆很深才看得到全圖。",
+      "Self-Attention：第 1 層感受野就是整張影像，能關注非局部特徵，讓遠距離 Patch 直接互動。"
+    ],
+    "memoryHook": "考題第 12 題標準答案：「Self-Attention 讓模型可以關注非局部的特徵，使不同位置的 Patch 能直接互動」。",
+    "visualCard": {
+      "badge": "視野對比",
+      "headline": "CNN 局部擴張 vs ViT 第 1 層全域互動",
+      "bullets": [
+        "CNN：靠堆疊層數慢慢擴大感受野",
+        "ViT：從第一層起就擁有全域感受野"
+      ]
+    },
+    "questionIds": [
+      "w9_12"
+    ]
+  },
+  {
+    "page": 64,
+    "unitId": "u6_12_vit",
+    "title": "為什麼 ViT 比 CNN 更需要大量訓練資料？",
+    "pageType": "concept",
+    "oneLiner": "CNN 天生自帶「局部性」與「平移不變性」兩大外掛假設；ViT 一張白紙彈性大，沒海量資料餵給它反而學輸 ResNet！",
+    "visualGuide": [
+      "CNN 先天假設（Inductive Bias）：(1) 局部性（鄰近像素最相關）；(2) 平移不變性（貓搬到右邊還是貓）。",
+      "ViT 沒有這些先驗假設，必須全部從資料中自己學出來。",
+      "只用 ImageNet-1k（130 萬張）會輸 ResNet；擴到 ImageNet-21k（1400 萬）或 JFT-300M（3 億）才反超 CNN（後續 DeiT 改善了小資料訓練）。"
+    ],
+    "memoryHook": "考題第 40 題：「CNN 有局部性與平移不變性先天假設省下學習負擔；ViT 沒有這些假設，必須從大量資料中學」。",
+    "visualCard": {
+      "badge": "資料飢渴",
+      "headline": "ViT 為什麼非常吃訓練資料？",
+      "bullets": [
+        "CNN 內建局部性＋平移不變性假設",
+        "ViT 缺乏先驗偏置，小資料易不如 CNN"
+      ]
+    },
+    "questionIds": [
+      "w9_40"
+    ]
+  },
+  {
+    "page": 65,
+    "unitId": "u6_13_detr",
+    "title": "DETR（Detection Transformer）顛覆登場",
+    "pageType": "concept",
+    "oneLiner": "Facebook 於 2020 年提出：把物件偵測當成「集合預測（Set Prediction）」問題，用 CNN 骨幹 ＋ Transformer Encoder-Decoder 直接吐出一組框！",
+    "visualGuide": [
+      "前面 R-CNN/YOLO/SSD 全都要靠 Anchor 或網格，還得靠 NMS 去重。",
+      "DETR 直接把偵測視為 Set Prediction，一口氣預測出一個集合的物體。"
+    ],
+    "memoryHook": "考題第 20 題：「DETR 將物件偵測視為集合預測問題；架構主要由 CNN 骨幹網路與 Transformer Encoder-Decoder 組成」。",
+    "visualCard": {
+      "badge": "範式轉移",
+      "headline": "DETR = CNN + Transformer Encoder-Decoder",
+      "bullets": [
+        "將偵測重新定義為「集合預測」",
+        "同時具備 Encoder 與 Decoder"
+      ]
+    },
+    "questionIds": [
+      "w9_20"
+    ]
+  },
+  {
+    "page": 66,
+    "unitId": "u6_13_detr",
+    "title": "DETR 內部運作：Object Queries 與雙 Attention",
+    "pageType": "diagram",
+    "oneLiner": "Decoder 養了 100 個可學習的 Object Queries（就像 100 位尋寶獵人），先互聊分工（Self-Attention），再去看圖找物體（Cross-Attention）！",
+    "visualGuide": [
+      "CNN 特徵圖上每個位置當成一個 Token，加上固定的 2D 正弦位置編碼（與 ViT 可學習位置編碼不同）。",
+      "100 個 Object Queries 先經 Self-Attention 互相協調誰抓哪個物件，避免搶同一個。",
+      "再經 Cross-Attention 去特徵圖找目標，最後各自經 FFN 輸出類別與框（沒抓到東西的就輸出 no object）。"
+    ],
+    "memoryHook": "記住雙注意力分工：Query 之間 Self-Attention（互相協調不重複）→ Query 對特徵圖 Cross-Attention（找物件位置）。",
+    "visualCard": {
+      "badge": "Decoder 核心",
+      "headline": "100 個 Object Queries 的分工機制",
+      "bullets": [
+        "Self-Attention：Query 彼此協調分工",
+        "Cross-Attention：去影像特徵找對應物體",
+        "沒分配到的 Query 輸出 no object"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 67,
+    "unitId": "u6_13_detr",
+    "title": "集合預測、Object Queries 專精化與一對一配對",
+    "pageType": "concept",
+    "oneLiner": "因為訓練時用匈牙利演算法強制「一個真實物件只能配給一個 Query」，訓練久了各 Query 會自己分工專區，推論時完全不用 NMS！",
+    "visualGuide": [
+      "Object Queries 隨機初始化，訓練後會自動專精特定區域或大小（例如有的專看左下角小東西）。",
+      "一對一配對（One-to-One Matching）從根本上消滅了重複預測框，因此不需要 NMS。"
+    ],
+    "memoryHook": "因為從頭到尾一物對一框，所以天生免疫重複框！",
+    "visualCard": {
+      "badge": "免 NMS 秘密",
+      "headline": "一對一配對消滅重複預測",
+      "bullets": [
+        "每個 Query 逐漸專精特定區域與尺度",
+        "一對一配對 → 一個物體只有一個預測 → 免 NMS"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 68,
+    "unitId": "u6_13_detr",
+    "title": "Hungarian Algorithm（匈牙利演算法）目標",
+    "pageType": "example",
+    "oneLiner": "只在訓練時計算 Loss 前使用！面對 4 個真實標註與 4 個預測的成本矩陣，找出「總成本加起來最低」的一對一配對方式。",
+    "visualGuide": [
+      "成本矩陣同時考量分類正確性與邊界框位置距離。",
+      "目標是全域最佳的一對一配對，而不是各自挑局部最便宜的（看下一頁）。"
+    ],
+    "memoryHook": "注意：匈牙利演算法「只在訓練時（計算 Loss 前）」用，推論時不用跑它！",
+    "visualCard": {
+      "badge": "最佳配對",
+      "headline": "匈牙利演算法：尋找全域最低總成本配對",
+      "bullets": [
+        "位置：Decoder 輸出後、計算 Loss 前",
+        "僅用於訓練階段指派標準答案"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 69,
+    "unitId": "u6_13_detr",
+    "title": "匈牙利配對實例：為何不能用貪婪法？",
+    "pageType": "example",
+    "oneLiner": "貪婪法讓標註 4 搶走成本 1 的預測 4，卻害後面的人總成本飆到 26；匈牙利配對犧牲標註 4 改配預測 2，找出全域最低成本 24！",
+    "visualGuide": [
+      "全域最佳配對：(標註1-預測4=8) + (標註2-預測1=7) + (標註3-預測3=3) + (標註4-預測2=6) = 24。",
+      "貪婪法先拿 (標註4-預測4=1)，迫使其他配對成本大增，總和至少 26。"
+    ],
+    "memoryHook": "犧牲局部小便宜、換取整體總成本最低，這就是二分圖最佳匹配的精神。",
+    "visualCard": {
+      "badge": "算例驗證",
+      "headline": "全域最佳 (24) vs 局部貪婪 (≥ 26)",
+      "bullets": [
+        "最佳配對：8 + 7 + 3 + 6 = 24",
+        "確保每個標註都穩穩配到專屬預測"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 70,
+    "unitId": "u6_13_detr",
+    "title": "DETR 的三大主要優點",
+    "pageType": "concept",
+    "oneLiner": "端到端免 NMS、不需人工設 Anchor、全域 Self-Attention 看懂全圖物件關係（大物體特別強）！",
+    "visualGuide": [
+      "1. 端到端訓練：真正移除 NMS 等人工設計後處理。",
+      "2. 不依賴 Anchor：省去調 Anchor 大小與長寬比的麻煩。",
+      "3. 全域注意力：Self-Attention 利用整張影像資訊理解物件間關係，大物體表現尤佳。"
+    ],
+    "memoryHook": "第 9 週第 7 題標準簡答：「端到端免 NMS」、「不依賴 Anchor」、「全域注意力理解物件關係」。",
+    "visualCard": {
+      "badge": "DETR 優點",
+      "headline": "DETR 三大突破",
+      "bullets": [
+        "1. 端到端訓練（不需要 NMS）",
+        "2. 不依賴 Anchor",
+        "3. 全域注意力（理解整張圖物件關係）"
+      ]
+    },
+    "questionIds": [
+      "w9_7"
+    ]
+  },
+  {
+    "page": 71,
+    "unitId": "u6_13_detr",
+    "title": "DETR 的三大缺點：收斂慢、小物件弱、計算量高",
+    "pageType": "concept",
+    "oneLiner": "一對一配對正樣本太少且前期配對亂跳、Attention 一開始散滿全圖，讓 DETR 要訓 500 個 epoch（Faster R-CNN 只要 36）！",
+    "visualGuide": [
+      "1. 收斂極慢（~500 vs 36 epochs）：一對一配對使正樣本少、訓練訊號稀疏且初期配對不穩定；Attention 需久訓才學會聚焦。",
+      "2. 小物體較弱：只用骨幹最後一層低解析度特徵圖（1/32）。",
+      "3. 計算量高：Encoder Self-Attention 計算量與像素數平方 O(N²) 成正比，無法直接上高解析度多尺度圖。"
+    ],
+    "memoryHook": "考題第 38 題問「為何 DETR 收斂慢」：答「正樣本少訓練訊號稀疏 + 前期配對不穩定 + Attention 初期分散需久訓才聚焦」。",
+    "visualCard": {
+      "badge": "DETR 限制",
+      "headline": "收斂慢 (500 epoch) 與高計算複雜度",
+      "bullets": [
+        "一對一配對正樣本稀疏、初期配對不穩",
+        "1/32 特徵圖致小物件弱；Self-Attention O(N²)"
+      ]
+    },
+    "questionIds": [
+      "w9_38"
+    ]
+  }
+]

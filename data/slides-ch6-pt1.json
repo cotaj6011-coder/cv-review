@@ -1,0 +1,843 @@
+[
+  {
+    "page": 1,
+    "unitId": "u6_1_tasks",
+    "title": "第 6 章（上）：物件偵測封面",
+    "pageType": "cover",
+    "oneLiner": "從這一章開始，模型不再只說「這張圖有狗」，而是要精準框出「每隻狗在哪裡」。",
+    "visualGuide": [
+      "本章前半段先學評估指標（IoU、NMS、Precision/Recall、mAP）。",
+      "後半段介紹 Two-Stage 偵測器演進：R-CNN → Fast R-CNN → Faster R-CNN。"
+    ],
+    "memoryHook": "學習心法：每個新模型都是為了幹掉前一代的「速度瓶頸」而誕生。",
+    "visualCard": {
+      "badge": "章節總覽",
+      "headline": "物件偵測：既要找位置，也要認類別",
+      "bullets": [
+        "定位（Localization）＋ 分類（Classification）",
+        "Two-Stage 演進：R-CNN → Fast → Faster"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 2,
+    "unitId": "u6_1_tasks",
+    "title": "什麼是物件偵測（從影像分類出發）",
+    "pageType": "concept",
+    "oneLiner": "影像分類只回答「整張圖是什麼」，無法指出圖裡有哪些個別物件與它們的位置。",
+    "visualGuide": [
+      "傳統分類模型對整張圖輸出一個類別分數，適合單一主角的圖片。",
+      "當圖裡同時有貓、狗、車時，單靠整張圖分類是不夠的。"
+    ],
+    "memoryHook": "考題看到「影像分類正確為何不代表會偵測」：答「它只判斷整張圖內容，沒指出個別物件位置與類別」。",
+    "visualCard": {
+      "badge": "任務對比",
+      "headline": "影像分類的極限",
+      "bullets": [
+        "輸入整張圖 → 輸出單一總結標籤",
+        "不知道物件在左上還是右下、也不知道有幾個"
+      ]
+    },
+    "questionIds": [
+      "w9_17"
+    ]
+  },
+  {
+    "page": 3,
+    "unitId": "u6_1_tasks",
+    "title": "對圖中物件進行單獨分類",
+    "pageType": "concept",
+    "oneLiner": "我們想要的不只是整張照片的標籤，而是「每個物件各自是什麼」。",
+    "visualGuide": [
+      "當場景有多個物體時，必須先把物體區域找出來再分別命名。",
+      "這就是物件偵測與影像分類的分水嶺。"
+    ],
+    "memoryHook": "一個物體一個答案，不能全張圖混為一談。",
+    "visualCard": {
+      "badge": "任務升級",
+      "headline": "從「整張圖一個答案」到「每個物件一個答案」",
+      "bullets": [
+        "需要把每個感興趣的物體分開處理",
+        "同時輸出各自的位置與類別"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 4,
+    "unitId": "u6_1_tasks",
+    "title": "物件偵測的兩大任務",
+    "pageType": "concept",
+    "oneLiner": "物件偵測其實是「迴歸找座標」加上「分類認物體」兩個問題的結合。",
+    "visualGuide": [
+      "任務一（Localization）：確定物體在哪裡（輸出邊界框座標）。",
+      "任務二（Classification）：確定框裡的物體是什麼類別。"
+    ],
+    "memoryHook": "兩字口訣：「在哪裡（定位）」＋「是什麼（分類）」。",
+    "visualCard": {
+      "badge": "核心定義",
+      "headline": "物件偵測 = 定位 + 分類",
+      "bullets": [
+        "Localization：回答「在哪裡」",
+        "Classification：回答「是什麼」"
+      ]
+    },
+    "questionIds": [
+      "w9_13"
+    ]
+  },
+  {
+    "page": 5,
+    "unitId": "u6_1_tasks",
+    "title": "物件偵測器與兩大主流派別",
+    "pageType": "comparison",
+    "oneLiner": "偵測器輸出「框＋類別＋信心分數」，並分成交接棒式的 Two-Stage 與一步到位的 One-Stage。",
+    "visualGuide": [
+      "每個偵測結果包含三樣東西：邊界框（Bounding Box）、類別標籤、信心分數（Confidence）。",
+      "Two-Stage（R-CNN 家族）：先產生候選區，再分類與修框，準但較慢。",
+      "One-Stage（YOLO / SSD / EfficientDet）：一次前向傳遞直接預測，速度極快。"
+    ],
+    "memoryHook": "記法：Two-Stage 先畫草稿再批改；One-Stage 一筆畫完直接交卷。",
+    "visualCard": {
+      "badge": "派別分類",
+      "headline": "Two-Stage vs One-Stage 偵測器",
+      "bullets": [
+        "輸出三要素：框、類別、信心分數",
+        "Two-Stage：R-CNN / Fast / Faster",
+        "One-Stage：YOLO / SSD / EfficientDet"
+      ]
+    },
+    "questionIds": [
+      "w9_34"
+    ]
+  },
+  {
+    "page": 6,
+    "unitId": "u6_1_tasks",
+    "title": "物件分割（Object Segmentation）簡介",
+    "pageType": "concept",
+    "oneLiner": "分割比偵測更細：不再只給方方正正的框，而是把「每一個像素」都標上類別。",
+    "visualGuide": [
+      "邊界框會包含很多背景像素；分割則是沿著物體輪廓進行像素級分類（Pixel-level）。",
+      "這將在第 7 章詳細展開（FCN、U-Net、SegNet、Mask R-CNN）。"
+    ],
+    "memoryHook": "偵測＝框起來；分割＝精準去背塗色。",
+    "visualCard": {
+      "badge": "更精細的定位",
+      "headline": "物件分割 = 像素層級分類",
+      "bullets": [
+        "每個像素都要決定屬於哪個類別或背景",
+        "位置描述比矩形邊界框精細得多"
+      ]
+    },
+    "questionIds": [
+      "w9_21"
+    ]
+  },
+  {
+    "page": 7,
+    "unitId": "u6_1_tasks",
+    "title": "Classification vs Detection vs Segmentation 總比較",
+    "pageType": "diagram",
+    "oneLiner": "用同一張照片一眼看懂三種任務：分類貼一張標籤、偵測畫矩形框、分割沿輪廓上色。",
+    "visualGuide": [
+      "Classification：整張圖一個標籤，無個別物件位置。",
+      "Detection：給每個物件一個邊界框（大致範圍）與類別。",
+      "Segmentation：像素層級分類（Semantic 同類同色；Instance 區分同類不同個體）。"
+    ],
+    "memoryHook": "位置精細度：無位置（分類）＜ 矩形框（偵測）＜ 像素級遮罩（分割）。",
+    "visualCard": {
+      "badge": "任務光譜",
+      "headline": "三大電腦視覺任務輸出對照",
+      "bullets": [
+        "Classification：整張圖的總標籤",
+        "Detection：各物件的邊界框",
+        "Segmentation：逐像素類別遮罩"
+      ]
+    },
+    "questionIds": [
+      "w9_2"
+    ]
+  },
+  {
+    "page": 8,
+    "unitId": "u6_1_tasks",
+    "title": "Object Detection 實際應用場景",
+    "pageType": "example",
+    "oneLiner": "從自駕車避障、人臉對焦、醫療影像找病灶到工廠瑕疵品檢，全都需要知道「物件在哪」。",
+    "visualGuide": [
+      "自動駕駛需要即時框出前方行人、車輛、號誌與距離。",
+      "手機相機人臉對焦、安防監控與零售結帳也是典型落地應用。"
+    ],
+    "memoryHook": "只要需要「即時知道位置與數量」的場景，就是偵測的主戰場。",
+    "visualCard": {
+      "badge": "實務應用",
+      "headline": "物件偵測的真實世界舞台",
+      "bullets": [
+        "自駕車感知（車輛、行人、標誌）",
+        "智慧監控、醫療偵測與工業品檢"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 9,
+    "unitId": "u6_2_iou_nms",
+    "title": "如何衡量兩個框的重疊程度？",
+    "pageType": "concept",
+    "oneLiner": "有了真實框（綠）和模型預測框（紅），該用什麼數學標準評分才公平？",
+    "visualGuide": [
+      "直覺上我們希望紅框與綠框重疊越多越好。",
+      "但單純只看「綠框被蓋住多少比例」其實有個大陷阱（見下一頁）。"
+    ],
+    "memoryHook": "評估位置準不準，不能只看覆蓋率！",
+    "visualCard": {
+      "badge": "問題導入",
+      "headline": "綠框（GT）vs 紅框（預測）：怎麼打分數？",
+      "bullets": [
+        "需要量化兩個矩形的重疊品質",
+        "單看覆蓋率會出什麼問題？"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 10,
+    "unitId": "u6_2_iou_nms",
+    "title": "陷阱一：精準蓋住 90% 的合理預測",
+    "pageType": "example",
+    "oneLiner": "這個紅框大小跟綠框差不多且蓋住 90% 真實區域，看起來很優秀。",
+    "visualGuide": [
+      "紅框與綠框面積接近，交集佔真實框面積很高。",
+      "如果單用「交集 ÷ 綠框面積」，這張會拿到 0.9 的高分。"
+    ],
+    "memoryHook": "這張看起來沒問題，問題出在下一頁的「巨無霸紅框」。",
+    "visualCard": {
+      "badge": "覆蓋率測試 A",
+      "headline": "大小相當的紅框覆蓋 90%",
+      "bullets": [
+        "交集很大、多餘背景很少",
+        "但僅看覆蓋綠框的比例無法防作弊"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 11,
+    "unitId": "u6_2_iou_nms",
+    "title": "陷阱二：巨無霸紅框也蓋住 90%，IoU 破解作弊！",
+    "pageType": "concept",
+    "oneLiner": "把紅框畫成超大一塊一樣能蓋住 90% 綠框，必須除以「兩框聯集」才不會被框太大騙過去。",
+    "visualGuide": [
+      "超大紅框雖然蓋住 90% 綠框，但裡面充滿大量錯誤背景。",
+      "解法就是 IoU（Intersection over Union）：把分母改成「兩框的聯集」。",
+      "框畫太大會讓分母（聯集）暴增，IoU 分數立刻大幅下降！"
+    ],
+    "memoryHook": "IoU 同時懲罰「沒對準（交集小）」和「亂畫太大框（聯集大）」。",
+    "visualCard": {
+      "badge": "指標誕生",
+      "headline": "IoU = 交集面積 ÷ 聯集面積",
+      "bullets": [
+        "分母用聯集，防堵「框整張圖」作弊",
+        "紅框過大時聯集暴增 → IoU 驟降"
+      ],
+      "formula": "IoU = Area(A ∩ B) / Area(A ∪ B)"
+    },
+    "questionIds": []
+  },
+  {
+    "page": 12,
+    "unitId": "u6_2_iou_nms",
+    "title": "IoU 在物件偵測中的兩大用途",
+    "pageType": "concept",
+    "oneLiner": "IoU 既是「預測框互相打架去重（NMS）」的尺，也是「考試對答案（評估 TP/FP）」的尺。",
+    "visualGuide": [
+      "用途一（NMS）：比較「預測框與預測框」的重疊度，刪掉重複偵測（不需要真實框）。",
+      "用途二（評估）：比較「預測框與真實框」的重疊度，判斷這個預測算不算答對（TP）。"
+    ],
+    "memoryHook": "記住雙重身分：推論時用於 NMS（框比框），評分時用於判定 TP/FP（框比答案）。",
+    "visualCard": {
+      "badge": "雙重用途",
+      "headline": "IoU 的兩個戰場",
+      "bullets": [
+        "1. NMS：預測框 vs 預測框（推論去重）",
+        "2. 評估：預測框 vs 真實框（計算 mAP）"
+      ]
+    },
+    "questionIds": [],
+    "interactiveKey": "iou_nms"
+  },
+  {
+    "page": 13,
+    "unitId": "u6_2_iou_nms",
+    "title": "Non-Maximum Suppression (NMS) 動機",
+    "pageType": "concept",
+    "oneLiner": "模型對同一隻狗常會畫出好幾個重疊框，NMS 負責「留最高分、刪重複」。",
+    "visualGuide": [
+      "滑動視窗或密集 Anchor 常讓鄰近位置都同時觸發高分偵測。",
+      "我們希望每個物件最後只留下唯一一個最準的框。"
+    ],
+    "memoryHook": "Non-Maximum Suppression 字面意思是「把不是最大值的全部壓制（刪掉）」。",
+    "visualCard": {
+      "badge": "去重清潔工",
+      "headline": "為什麼需要 NMS？",
+      "bullets": [
+        "同一個物件往往產生一堆高度重疊的候選框",
+        "目標：每個物件只保留一個代表框"
+      ]
+    },
+    "questionIds": [
+      "w9_37"
+    ],
+    "interactiveKey": "iou_nms"
+  },
+  {
+    "page": 14,
+    "unitId": "u6_2_iou_nms",
+    "title": "NMS 演算法五步驟與門檻影響",
+    "pageType": "formula",
+    "oneLiner": "每個類別分開跑：選最高分框留下，算出其餘框與它的 IoU 超過門檻就刪，再對剩下的重複直到清空。",
+    "visualGuide": [
+      "步驟：放入候選清單 → 選最高分移入保留清單 → 算其餘框與它的 IoU → IoU > 門檻者移除 → 重複直到候選清單清空。",
+      "為何不能一輪就結束？因為剩下的框可能屬於畫面上「另一個物件」或構成另一組重複偵測。",
+      "門檻效應：IoU 門檻調高 → 要高度重疊才刪 → 留較多框；門檻調低 → 容易刪 → 留較少框。"
+    ],
+    "memoryHook": "考題高頻：這裡比的 IoU 是「預測框 vs 預測框」，不需要真實答案！",
+    "visualCard": {
+      "badge": "演算法步驟",
+      "headline": "NMS 五步驟循環（逐類執行）",
+      "bullets": [
+        "1. 選最高分框保留",
+        "2. 計算其餘框與該框的 IoU",
+        "3. 移除 IoU > 門檻（如 0.5）者",
+        "4. 對剩餘清單重複直到清空"
+      ],
+      "formula": "若 IoU > threshold → 移除重複框"
+    },
+    "questionIds": [
+      "w9_6",
+      "w9_15",
+      "w9_31",
+      "w9_39"
+    ],
+    "interactiveKey": "iou_nms"
+  },
+  {
+    "page": 15,
+    "unitId": "u6_3_pr_map",
+    "title": "評估物件偵測器的起點",
+    "pageType": "concept",
+    "oneLiner": "經過 NMS 清乾淨後，最終留下的預測框要怎麼打成績？",
+    "visualGuide": [
+      "影像分類只需比對標籤一不一樣；偵測還要看框的位置對不對。",
+      "需要結合信心排序與 IoU 門檻才能算出模型總分。"
+    ],
+    "memoryHook": "先過 NMS 留下代表框，再跟 Ground Truth 對答案算成績。",
+    "visualCard": {
+      "badge": "評估流程",
+      "headline": "NMS 之後：如何評分偵測器？",
+      "bullets": [
+        "同時考量「類別正確性」與「框的位置重疊度」",
+        "準備進入 TP / FP / FN 判定"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 16,
+    "unitId": "u6_3_pr_map",
+    "title": "用 IoU 判定 TP、FP、FN（與為何沒有 TN）",
+    "pageType": "example",
+    "oneLiner": "依信心分數由高到低配對真實框：每個真實框最多配對 1 個最高分預測框，多框的就算 FP！",
+    "visualGuide": [
+      "TP：與同類未配對真實框 IoU ≥ 門檻（如 0.5）。",
+      "FP：IoU 未達門檻、類別錯，或「重複框到已被配對的同一物件」（如表格中 P2）。",
+      "FN：沒有被任何預測框配對到的真實框（漏抓，如狗 B）。",
+      "物件偵測沒有 TN，因為圖中「沒物體也沒被框」的背景位置無限多。"
+    ],
+    "memoryHook": "陷阱題：就算 P2 跟狗 A 的 IoU 有 0.7，只要 A 已經被更高分的 P1 領走，P2 就只能算 FP！",
+    "visualCard": {
+      "badge": "對答案規則",
+      "headline": "TP / FP / FN 配對表範例（IoU ≥ 0.5）",
+      "bullets": [
+        "P1(0.95) 配 A (IoU 0.80) → TP",
+        "P2(0.85) 也框 A (IoU 0.70) → FP（重複）",
+        "P3(0.60) 框 B (IoU 0.40) → FP（不達標），B 變 FN"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 17,
+    "unitId": "u6_3_pr_map",
+    "title": "Precision 偏低的模型：找得齊但亂框",
+    "pageType": "formula",
+    "oneLiner": "Precision（精確率）問的是「模型畫出來的框裡，有多少是真的對的」，亂框一堆會拉低它。",
+    "visualGuide": [
+      "Precision = TP / (TP + FP)：3 個狗框裡有 1 個誤框到貓，Precision = 2/3。",
+      "Recall = TP / (TP + FN)：2 隻真狗全都有找到，Recall = 2/2 = 1。",
+      "若 TP 和 FN 不變只有 FP 增加，Precision 必降、Recall 不變。"
+    ],
+    "memoryHook": "記憶法：Precision 的 P 對「Prediction（模型預測出的框為分母）」；Recall 的 R 對「Real（真實物件為分母）」。",
+    "visualCard": {
+      "badge": "雙指標定義",
+      "headline": "Precision vs Recall 公式與直覺",
+      "bullets": [
+        "Precision = TP / (TP + FP)（準不準）",
+        "Recall = TP / (TP + FN)（全不全）",
+        "誤框多 → FP ↑ → Precision ↓"
+      ],
+      "formula": "Precision = TP/(TP+FP) ｜ Recall = TP/(TP+FN)"
+    },
+    "questionIds": [
+      "w9_14",
+      "w9_49"
+    ]
+  },
+  {
+    "page": 18,
+    "unitId": "u6_3_pr_map",
+    "title": "Recall 偏低的模型：框得準但會漏掉",
+    "pageType": "example",
+    "oneLiner": "只挑很有把握的才框，Precision 可以拿滿分 1.0，但漏抓物件會讓 Recall 掉下來。",
+    "visualGuide": [
+      "3 隻狗中漏掉中間那隻（FN = 1），Recall = 2/3。",
+      "但交出去的 2 個框全對（FP = 0），Precision = 2/2 = 1。"
+    ],
+    "memoryHook": "寧缺勿濫 → Precision 高、Recall 低；寧濫勿缺 → Recall 高、Precision 低。",
+    "visualCard": {
+      "badge": "指標取捨",
+      "headline": "保守模型：Precision = 1, Recall = 2/3",
+      "bullets": [
+        "漏抓算 FN，拉低 Recall",
+        "沒亂框所以 FP = 0，Precision = 1"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 19,
+    "unitId": "u6_3_pr_map",
+    "title": "調整信心門檻 → 畫出 PR 曲線",
+    "pageType": "concept",
+    "oneLiner": "把信心分數門檻一路往下調，放行更多框會讓 Recall 升高，但也常讓 FP 變多而拉低 Precision。",
+    "visualGuide": [
+      "門檻高：只留高信心框 → Recall 低、Precision 高。",
+      "門檻低：原本被擋掉的框被輸出 → 漏掉的被找回（Recall ↑），但誤報也增加（Precision ↓）。",
+      "每調一個門檻就得到一點 (Recall, Precision)，連起來就是 PR 曲線！"
+    ],
+    "memoryHook": "PR 曲線上的「每一個點」，代表的就是「某一組信心分數門檻」下的 Precision 與 Recall。",
+    "visualCard": {
+      "badge": "曲線生成",
+      "headline": "信心門檻滑動出 PR 曲線",
+      "bullets": [
+        "門檻 ↓ → 更多框輸出 → Recall ↑、Precision ↓",
+        "記錄每個門檻下的 (R, P) 描繪曲線"
+      ]
+    },
+    "questionIds": [
+      "w9_27",
+      "w9_35"
+    ]
+  },
+  {
+    "page": 20,
+    "unitId": "u6_3_pr_map",
+    "title": "AP 與 mAP（Mean Average Precision）",
+    "pageType": "formula",
+    "oneLiner": "把一條 PR 曲線壓成一個分數就是 AP（曲線下面積），再把所有類別的 AP 取平均就是 mAP！",
+    "visualGuide": [
+      "AP（Average Precision）：單一類別 PR 曲線下的面積（受 IoU 門檻影響）。",
+      "mAP（Mean AP）：所有類別 AP 的平均值，是物件偵測最標準的比較指標。",
+      "AP@0.5 代表把判定 TP 的 IoU 門檻設為 0.5 時算出的 AP。"
+    ],
+    "memoryHook": "AP 看單一類別；加個 m（Mean）就是「全類別平均」。",
+    "visualCard": {
+      "badge": "終極指標",
+      "headline": "AP 與 mAP 的層級關係",
+      "bullets": [
+        "AP = 單一類別 PR 曲線下面積",
+        "mAP = 所有類別 AP 的平均值",
+        "AP@0.5：IoU 門檻 0.5 下的 AP"
+      ],
+      "formula": "mAP = (1/C) Σ AP_c"
+    },
+    "questionIds": [
+      "w9_45"
+    ]
+  },
+  {
+    "page": 21,
+    "unitId": "u6_3_pr_map",
+    "title": "COCO 資料集與 AP@[.5:.95] 嚴格標準",
+    "pageType": "concept",
+    "oneLiner": "COCO 是最通用的 80 類基準測試，它的主指標會把 IoU 門檻從 0.50 到 0.95 每隔 0.05 算一次再平均。",
+    "visualGuide": [
+      "MS COCO（2014）：約 33 萬張圖、80 類別、超過 150 萬標註物件。",
+      "同時支援偵測、實例分割、關鍵點等任務。",
+      "AP@[.5:.95] 考驗模型「框得非常貼合」的能力，比單純 AP@0.5 更嚴格。"
+    ],
+    "memoryHook": "IoU 0.5 只要框大概對就過；0.95 幾乎要完美重疊才算 TP。",
+    "visualCard": {
+      "badge": "基準資料集",
+      "headline": "COCO Dataset 與評估標準",
+      "bullets": [
+        "80 個常見物件類別、33 萬張圖",
+        "AP@[.5:.95]：取 IoU 0.50~0.95 共 10 個門檻平均"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 22,
+    "unitId": "u6_4_rcnn",
+    "title": "R-CNN 登場（Regions with CNNs）",
+    "pageType": "concept",
+    "oneLiner": "注意 R-CNN 不是循環神經網路 RNN，而是「把大量候選區域丟進 CNN」的第一代深度學習偵測器。",
+    "visualGuide": [
+      "全名 Regions with CNNs（2014），成功把 CNN 分類威力搬到 PASCAL VOC 物件偵測比賽。",
+      "打開了 Two-Stage 偵測器的時代序幕。"
+    ],
+    "memoryHook": "不要寫錯英文縮寫：R 是 Regions（候選區域），不是 Recurrent。",
+    "visualCard": {
+      "badge": "Two-Stage 起點",
+      "headline": "R-CNN = Regions with CNNs",
+      "bullets": [
+        "最早的深度學習偵測器之一",
+        "將「找候選框」與「CNN 認物體」結合"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 23,
+    "unitId": "u6_4_rcnn",
+    "title": "R-CNN 偵測四步驟總覽",
+    "pageType": "diagram",
+    "oneLiner": "先剪 2000 張候選小圖 → 各自跑 CNN 抽特徵 → 送入各類 SVM 分類 → 用線性回歸器修框。",
+    "visualGuide": [
+      "步驟 1：Selective Search 每張圖生出約 2000 個候選區域。",
+      "步驟 2：每個區域縮放後丟進 CNN 擷取特徵向量。",
+      "步驟 3：特徵送進各類別獨立的 SVM 判斷是否屬於該類。",
+      "步驟 4：使用邊界框回歸器微調框的精確位置。"
+    ],
+    "memoryHook": "四字口訣記步驟：「提區（Selective Search）→ 抽徵（CNN）→ 判類（SVM）→ 修框（回歸）」。",
+    "visualCard": {
+      "badge": "流程圖",
+      "headline": "R-CNN 四大步驟",
+      "bullets": [
+        "1. 產生約 2k 候選區域",
+        "2. 使用 CNN 擷取特徵",
+        "3. 使用 SVM 判斷類別",
+        "4. 使用回歸器修正邊界框"
+      ]
+    },
+    "questionIds": [
+      "w9_1"
+    ]
+  },
+  {
+    "page": 24,
+    "unitId": "u6_4_rcnn",
+    "title": "步驟一：Selective Search（傳統候選區生成）",
+    "pageType": "concept",
+    "oneLiner": "不靠訓練，純靠像素顏色、紋理、大小相似度把鄰近小區塊一路合併，中途所有外框都當成候選區。",
+    "visualGuide": [
+      "步驟：切出大量小區塊 → 算相鄰區塊相似度（顏色/紋理/大小/形狀）→ 合併最像的兩個 → 重複到變整張圖。",
+      "過程中出現過的每個區塊外接框都是候選區域（約 2000 個）。",
+      "致命缺點：在 CPU 上跑很慢（約 2 秒/張），且演算法固定無法訓練改進。"
+    ],
+    "memoryHook": "想像把照片撕成碎紙，再依顏色花紋慢慢黏回去，每黏一次就記下外框大小。",
+    "visualCard": {
+      "badge": "傳統提議法",
+      "headline": "Selective Search 合併過程",
+      "bullets": [
+        "無需訓練，純靠特徵相似度合併區塊",
+        "耗時約 2 秒/張 → 後續被 Faster R-CNN RPN 取代"
+      ]
+    },
+    "questionIds": [
+      "w9_42"
+    ]
+  },
+  {
+    "page": 25,
+    "unitId": "u6_4_rcnn",
+    "title": "步驟二：縮放並用 CNN 提取特徵",
+    "pageType": "concept",
+    "oneLiner": "因為全連接層需要固定尺寸輸入，每個大小不一的候選框都要先強制縮放成 227×227 再進 CNN。",
+    "visualGuide": [
+      "CNN 先在 ImageNet 預訓練，再用候選區做 N+1 類（加背景，IoU ≥ 0.5 為正）微調。",
+      "推論時 CNN 當作特徵擷取器，每個候選區輸出一個 4096 維向量。"
+    ],
+    "memoryHook": "考試問「候選區域送入 CNN 前要做什麼」：答「將不同大小的候選區域縮放成固定尺寸（如 227×227）」。",
+    "visualCard": {
+      "badge": "特徵萃取",
+      "headline": "強制縮放 227×227 → CNN 輸出 4096 維",
+      "bullets": [
+        "不同大小候選區先縮放至固定尺寸",
+        "每個區域各自獨立跑一次 CNN"
+      ]
+    },
+    "questionIds": [
+      "w9_10"
+    ]
+  },
+  {
+    "page": 26,
+    "unitId": "u6_4_rcnn",
+    "title": "步驟三：為什麼微調了 CNN 還要再用 SVM 分類？",
+    "pageType": "comparison",
+    "oneLiner": "微調 CNN 時 IoU ≥ 0.5 就當正樣本太寬鬆；改用只把真實框當正樣本的嚴格 SVM，分類準確率更高。",
+    "visualGuide": [
+      "CNN 微調正樣本多但包含歪掉的框（IoU ≥ 0.5），需要較多資料防過擬合。",
+      "SVM 正樣本只收精準真實框、負樣本取 IoU < 0.3，標準更嚴格所以效果較好。",
+      "後續 Fast R-CNN 改良多任務訓練後就拿掉 SVM 改用 Softmax 了。"
+    ],
+    "memoryHook": "CNN 為了湊夠訓練量只好放寬標準；SVM 拿現成特徵所以只收最嚴格的真實框。",
+    "visualCard": {
+      "badge": "訓練策略",
+      "headline": "為何 R-CNN 多此一舉用 SVM？",
+      "bullets": [
+        "CNN 微調：IoU ≥ 0.5 即正樣本（較寬鬆）",
+        "SVM 訓練：僅真實框為正樣本（更嚴格準確）"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 27,
+    "unitId": "u6_4_rcnn",
+    "title": "步驟四：邊界框回歸器為什麼預測「調整量」而非新座標？",
+    "pageType": "formula",
+    "oneLiner": "CNN 只看得到剪下來的小方框內部，根本不知道這塊在整張圖的哪裡，因此只能給相對平移與縮放建議。",
+    "visualGuide": [
+      "每個類別各自有一個線性回歸器，預測 4 個調整量：2 個控制中心點平移 (Δx, Δy)、2 個控制寬高縮放 (Δw, Δh)。",
+      "為什麼不直接預測原圖絕對座標？因為 CNN 看不到框外畫面，不知原始位置。",
+      "先預測調整建議，再套用回 Selective Search 給的原始框座標上。"
+    ],
+    "memoryHook": "類比修大頭照：只看大頭照本人不知道他在大合照哪一排，只能說「框往左移一點、寬度放大一點」。",
+    "visualCard": {
+      "badge": "位置微調",
+      "headline": "預測 4 個相對調整量（平移＋縮放）",
+      "bullets": [
+        "2 個控制中心點平移 (Δx, Δy)",
+        "2 個控制寬高縮放 (Δw, Δh)",
+        "CNN 只見框內內容、不知整張圖座標"
+      ]
+    },
+    "questionIds": [
+      "w9_3",
+      "w9_18"
+    ]
+  },
+  {
+    "page": 28,
+    "unitId": "u6_4_rcnn",
+    "title": "R-CNN 的四大缺點總結",
+    "pageType": "concept",
+    "oneLiner": "2000 次重複 CNN 算到天荒地老，還要分三階段存硬碟訓練，逼出下一代 Fast R-CNN。",
+    "visualGuide": [
+      "1. 速度慢：2000 個重疊區域各自跑一次 CNN，大量重複運算。",
+      "2. 訓練繁瑣：CNN、SVM、回歸器三階段分開訓，不能一起最佳化。",
+      "3. 佔硬碟空間：得把 2000 個區域的 4096 維特徵先存滿硬碟。",
+      "4. Selective Search 是傳統演算法，本身慢且無法學習。"
+    ],
+    "memoryHook": "Fast R-CNN 一口氣解決前 3 個缺點，留下第 4 個給 Faster R-CNN 解決！",
+    "visualCard": {
+      "badge": "痛點整理",
+      "headline": "R-CNN 的四大瓶頸",
+      "bullets": [
+        "2000 次重複 CNN 計算",
+        "三階段分開訓練 + 大量硬碟暫存",
+        "Selective Search 傳統演算法太慢"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 29,
+    "unitId": "u6_5_fast_rcnn",
+    "title": "Fast R-CNN 的三大關鍵改進",
+    "pageType": "concept",
+    "oneLiner": "整張圖只過一次 CNN 產生共用特徵圖，再用 RoI Pooling 與聯合訓練取代 SVM！",
+    "visualGuide": [
+      "改進 1：整張影像只過 CNN 一次得到共用特徵圖，再把候選區投影上去切特徵。",
+      "改進 2：用 RoI Pooling 把不同大小 RoI 壓成固定尺寸送進 FC 層。",
+      "改進 3：拿掉 SVM，改用 Softmax 分類並與邊界框回歸聯合訓練（Multi-task）。"
+    ],
+    "memoryHook": "重點對比：R-CNN 是「先剪圖再各自進 CNN」；Fast R-CNN 是「先整張進 CNN 再去特徵圖剪」。",
+    "visualCard": {
+      "badge": "速度飛躍",
+      "headline": "Fast R-CNN 三大革新",
+      "bullets": [
+        "整張圖只通過 CNN 一次（共用特徵圖）",
+        "RoI Pooling 統一特徵尺寸",
+        "分類與回歸一起訓練（拿掉 SVM）"
+      ]
+    },
+    "questionIds": [
+      "w9_4"
+    ]
+  },
+  {
+    "page": 30,
+    "unitId": "u6_5_fast_rcnn",
+    "title": "Fast R-CNN 架構圖解",
+    "pageType": "diagram",
+    "oneLiner": "看懂流程：原圖進卷積變 Feature Map → Selective Search 座標投影上去 → RoI Pooling 變固定大小 → 雙分支分類＋修框。",
+    "visualGuide": [
+      "注意 Selective Search 產生候選框的線還是從原圖外部進來，並未進神經網路。",
+      "在特徵圖上截出各 RoI 後，送入 RoI Pooling 輸出固定大小向量。",
+      "最後接全連接層，分叉出 Softmax（N+1 類）與 BBox Regressor（各類 4 個調整量）。"
+    ],
+    "memoryHook": "記住架構圖裡那條孤單從外面接進來的 RoI 線——它就是 Fast R-CNN 還剩下的速度瓶頸。",
+    "visualCard": {
+      "badge": "架構拆解",
+      "headline": "Fast R-CNN 訊號流向",
+      "bullets": [
+        "原圖 → Conv 層 → 共用特徵圖",
+        "外接 RoI 座標 → RoI Pooling → FC 雙頭輸出"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 31,
+    "unitId": "u6_5_fast_rcnn",
+    "title": "RoI Pooling 層運作原理",
+    "pageType": "formula",
+    "oneLiner": "不管候選框是扁的還是瘦長的，RoI Pooling 硬把它均分成 7×7 格並每格取最大值，就能對齊 VGG 的全連接層！",
+    "visualGuide": [
+      "問題：VGG 全連接層只吃固定 7×7 特徵圖，但每個 RoI 長寬不一。",
+      "解法：將 RoI 在特徵圖上的範圍切分成 7×7 個小格子（Bin），每格做 Max Pooling。",
+      "結果：無論原本 RoI 多大，輸出尺寸必定是 7×7，且支援反向傳播梯度。"
+    ],
+    "memoryHook": "伏筆提醒：切格子時若遇到小數點，RoI Pooling 會直接「四捨五入取整」，這在 Mask R-CNN 會改成更精準的 RoIAlign。",
+    "visualCard": {
+      "badge": "關鍵組件",
+      "headline": "RoI Pooling：把任意大小框變成 7×7",
+      "bullets": [
+        "將 RoI 劃分為固定數量格子（如 7×7）",
+        "每格取 Max Pooling → 輸出維度完全一致"
+      ]
+    },
+    "questionIds": [
+      "w9_29"
+    ]
+  },
+  {
+    "page": 32,
+    "unitId": "u6_5_fast_rcnn",
+    "title": "Fast R-CNN 的加速成果與新瓶頸",
+    "pageType": "comparison",
+    "oneLiner": "訓練快 10 倍、純推論快百倍，但加上 Selective Search 後每張圖還是要等 2.3 秒！",
+    "visualGuide": [
+      "不含候選區生成的推論速度提升超過 100 倍（約 0.3 秒）。",
+      "但 Selective Search 生成候選框本身就吃掉約 2 秒，導致總時間仍需 2.3 秒。",
+      "這直接催生了下一代 Faster R-CNN：把 Selective Search 也換成神經網路！"
+    ],
+    "memoryHook": "考題必問：Fast R-CNN 減少 CNN 重複運算後，為何整體仍有瓶頸？答「仍依賴緩慢的 Selective Search」。",
+    "visualCard": {
+      "badge": "瓶頸轉移",
+      "headline": "Fast R-CNN 快了多少？還差哪裡？",
+      "bullets": [
+        "CNN 共享後，偵測頭只需 ~0.3 秒",
+        "Selective Search 仍耗時 ~2 秒 → 成為最大瓶頸"
+      ]
+    },
+    "questionIds": [
+      "w9_43",
+      "w9_46"
+    ]
+  },
+  {
+    "page": 33,
+    "unitId": "u6_6_faster_rcnn",
+    "title": "Faster R-CNN：用 RPN 取代 Selective Search",
+    "pageType": "concept",
+    "oneLiner": "把最後一個傳統演算法 Selective Search 踢掉，改在共用特徵圖上接一個神經網路 RPN！",
+    "visualGuide": [
+      "RPN（Region Proposal Network）直接與後面的偵測頭共用骨幹卷積特徵圖。",
+      "原本要 2 秒的候選區生成瞬間縮短到只要約 10 毫秒！",
+      "全流程終於實現真正的端到端 GPU 加速。"
+    ],
+    "memoryHook": "三代進化一句話：R-CNN（慢）→ Fast（共享 CNN，仍用 SS）→ Faster（RPN 取代 SS）。",
+    "visualCard": {
+      "badge": "完全體",
+      "headline": "Faster R-CNN = Fast R-CNN + RPN",
+      "bullets": [
+        "RPN 與偵測網路共用卷積特徵圖",
+        "候選框生成時間：2 秒 → 10 毫秒"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 34,
+    "unitId": "u6_6_faster_rcnn",
+    "title": "Anchor Box（預先設定的參考起點）",
+    "pageType": "diagram",
+    "oneLiner": "在特徵圖每個點預先擺好 9 種固定形狀的參考框（3 尺寸 × 3 長寬比），讓網路從這些框開始微調。",
+    "visualGuide": [
+      "3 種面積尺寸（128²、256²、512²）× 3 種長寬比（1:1、1:2、2:1）＝ 每個點 9 個 Anchor。",
+      "特徵圖若為 60×40，全圖就會鋪滿 60×40×9 ≈ 20,000 個 Anchor 覆蓋各處。",
+      "之後的 SSD、YOLOv3 都沿用了「以固定參考框做偏移微調」的經典思想。"
+    ],
+    "memoryHook": "不用自己憑空猜框在哪，只要站在這 9 種標準起跑線往前踏一小步微調即可。",
+    "visualCard": {
+      "badge": "重要設計",
+      "headline": "Anchor Box 3 尺寸 × 3 長寬比",
+      "bullets": [
+        "每個特徵點對應 9 個固定參考框",
+        "覆蓋瘦高、正方形、寬扁與大中小物件"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 35,
+    "unitId": "u6_6_faster_rcnn",
+    "title": "RPN 運作示意圖",
+    "pageType": "diagram",
+    "oneLiner": "RPN 在特徵圖上滑動，同時判斷每個 Anchor 是前景還是背景，並預測框的位移修正量。",
+    "visualGuide": [
+      "特徵圖上每個中心點展開 k=9 個 Anchor。",
+      "網路同步為每個 Anchor 輸出前景/背景分數與 4 個位置微調參數。"
+    ],
+    "memoryHook": "RPN 就像粗篩海選評審：只管這框裡「有沒有東西」，不管裡面是貓還是狗。",
+    "visualCard": {
+      "badge": "RPN 結構",
+      "headline": "特徵圖滑動與候選框生成",
+      "bullets": [
+        "以 Anchor 為基準輸出初步修正框",
+        "送入後續 Fast R-CNN 頭精細分類"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 36,
+    "unitId": "u6_6_faster_rcnn",
+    "title": "RPN 雙分支輸出與 NMS 篩選",
+    "pageType": "formula",
+    "oneLiner": "3×3 卷積滑過去接兩個 1×1 分支：物件分支輸出 18 個分數（9×2），位移分支輸出 36 個調整量（9×4）。",
+    "visualGuide": [
+      "物件分支（cls）：9 個 Anchor × 2 個分數（物件 / 背景）＝ 18 通道（不區分具體類別）。",
+      "位移分支（reg）：9 個 Anchor × 4 個調整量 (dx, dy, dw, dh) ＝ 36 通道。",
+      "經 NMS 過濾重疊後，挑出前 ~300 個高品質候選框交給 RoI Pooling 做最終分類與修框。"
+    ],
+    "memoryHook": "數字口訣：9 個 Anchor → 分類 9×2=18 通道（有/無物件）、回歸 9×4=36 通道（調位置）。",
+    "visualCard": {
+      "badge": "輸出細節",
+      "headline": "RPN 雙分支：18 通道 + 36 通道",
+      "bullets": [
+        "物件分支：判斷「有沒有物件」（非具體類別）",
+        "位移分支：微調 Anchor 框",
+        "NMS 後取前 ~300 框送 Fast R-CNN 頭"
+      ]
+    },
+    "questionIds": []
+  }
+]

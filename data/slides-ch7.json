@@ -1,0 +1,969 @@
+[
+  {
+    "page": 1,
+    "unitId": "u7_1_seg_base",
+    "title": "第 7 章：Deep Learning Segmentation 封面",
+    "pageType": "cover",
+    "oneLiner": "從「用方框框出物體」更進一步：讓電腦幫照片裡的「每一個像素」都塗上正確類別的顏色。",
+    "visualGuide": [
+      "本章涵蓋語意分割（FCN、U-Net、SegNet）、實例分割（Mask R-CNN）與評估指標（Pixel Acc、IoU、mIoU、Dice）。"
+    ],
+    "memoryHook": "核心主線：如何在「保留高層語意」和「找回邊界細節」之間取得平衡？",
+    "visualCard": {
+      "badge": "章節總覽",
+      "headline": "影像分割：像素層級的理解",
+      "bullets": [
+        "Semantic：FCN、U-Net、SegNet",
+        "Instance：Mask R-CNN",
+        "指標：Pixel Acc / IoU / mIoU / Dice"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 2,
+    "unitId": "u7_1_seg_base",
+    "title": "什麼是影像分割（Segmentation）？",
+    "pageType": "concept",
+    "oneLiner": "影像分割替畫面裡的每一個像素貼上類別標籤，像是自動化精準去背著色。",
+    "visualGuide": [
+      "每個像素都對應一個輸出類別，完全貼合物體真實輪廓。",
+      "廣泛應用於醫療病灶圈選、自駕車道路與障礙物識別、視訊背景虛化。"
+    ],
+    "memoryHook": "偵測給矩形框，分割給精準輪廓遮罩（Mask）。",
+    "visualCard": {
+      "badge": "任務定義",
+      "headline": "替每一個像素標上類別",
+      "bullets": [
+        "Pixel-level classification",
+        "邊界緊貼物體實際形狀"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 3,
+    "unitId": "u7_1_seg_base",
+    "title": "傳統方法：像素分群（K-means）",
+    "pageType": "example",
+    "oneLiner": "早期把每個像素的 RGB 顏色（或座標）丟進 K-means 分群，但機器根本不知道哪幾群叫「貓」。",
+    "visualGuide": [
+      "把像素轉成特徵向量 (R, G, B, x, y)，用 K-means 分成 K 群（例如 K=5）。",
+      "分群完依然得靠人工去挑「第 2 群跟第 4 群合起來才是貓」，無法自動理解語意。"
+    ],
+    "memoryHook": "傳統分群只看顏色與位置像不像，不懂「貓」是什麼意思。",
+    "visualCard": {
+      "badge": "傳統方法",
+      "headline": "以顏色與座標做 K-means 像素分群",
+      "bullets": [
+        "無語意理解，只依色彩/空間聚集",
+        "哪幾群屬於目標物仍需人眼挑選"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 4,
+    "unitId": "u7_1_seg_base",
+    "title": "傳統像素分群的限制",
+    "pageType": "concept",
+    "oneLiner": "現實世界裡「灰色」的東西可能是汽車、馬路或大樓，光靠顏色分群一定會全混在一起。",
+    "visualGuide": [
+      "真實場景類別多、背景雜亂且常有前後遮擋。",
+      "同色不同物、或同物不同光影（陰影），讓純顏色分群徹底失效。",
+      "因此需要深度學習模型去理解整張圖的語意上下文。"
+    ],
+    "memoryHook": "只有理解「這是輪胎上面的車身」，才知道灰色像素屬於車而不是柏油路。",
+    "visualCard": {
+      "badge": "痛點引出",
+      "headline": "為什麼需要深度學習分割？",
+      "bullets": [
+        "同色不同物（灰車 vs 灰路）無法區分",
+        "需要高層語意脈絡，而不只是局部色彩"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 5,
+    "unitId": "u7_1_seg_base",
+    "title": "語意分割 = 逐像素分類（H × W × C）",
+    "pageType": "formula",
+    "oneLiner": "網路實際吐出的是 H × W × C 的類別分數體積，對每個像素沿著 C 維度取最大值索引（argmax）就得到標籤圖。",
+    "visualGuide": [
+      "輸入影像大小為 H × W × 3。",
+      "網路輸出張量大小為 H × W × C（C 為總類別數）。",
+      "每個像素位置取 argmax 即得最終 H × W 的整數類別標籤圖。"
+    ],
+    "memoryHook": "想像把照片疊成 C 層透明投影片（貓層、狗層、背景層），每個像素看哪一層分數最高就歸那一類。",
+    "visualCard": {
+      "badge": "張量形狀",
+      "headline": "語意分割輸出：H × W × C",
+      "bullets": [
+        "H × W 對應原圖每個像素座標",
+        "C 代表各類別機率/分數，取 argmax 得標籤"
+      ],
+      "formula": "Output: H × W × C → argmax → H × W"
+    },
+    "questionIds": []
+  },
+  {
+    "page": 6,
+    "unitId": "u7_1_seg_base",
+    "title": "為何不全程維持原圖大小？先降再升的原因",
+    "pageType": "concept",
+    "oneLiner": "每層都保持原圖大小會讓記憶體與計算量爆炸，而且小卷積核看不懂整張圖的語意。",
+    "visualGuide": [
+      "若全程維持 H×W 高解析度，每層運算成本與 VRAM 消耗都大到無法訓練。",
+      "先降採樣縮小特徵圖，卷積核才能一次看懂較大的上下文語意脈絡。",
+      "取得語意後，再透過升採樣逐步放大回 H×W 產生像素級分割圖。"
+    ],
+    "memoryHook": "考題必問：為何先降再升？兩重點：(1) 省計算量；(2) 有效擷取整體語意脈絡。",
+    "visualCard": {
+      "badge": "核心設計",
+      "headline": "為何先降採樣（Downsample）再升採樣？",
+      "bullets": [
+        "全程維持高解析度計算量過大",
+        "降採樣能以較大感受野擷取整體脈絡"
+      ]
+    },
+    "questionIds": [
+      "w10_24"
+    ]
+  },
+  {
+    "page": 7,
+    "unitId": "u7_1_seg_base",
+    "title": "Encoder–Decoder 通用架構",
+    "pageType": "diagram",
+    "oneLiner": "Encoder 負責「濃縮看懂是什麼」（長寬變小、通道變多）；Decoder 負責「放大還原在哪裡」（長寬變大、通道變 C）。",
+    "visualGuide": [
+      "Encoder：常沿用 VGG、ResNet 等分類骨幹，長寬 ↓、channel ↑，輸出小而語意豐富的特徵圖。",
+      "Decoder：逐步升採樣還原空間解析度，長寬 ↑、channel ↓，輸出 H×W×C 分割圖。"
+    ],
+    "memoryHook": "口訣：Encoder「壓縮看語意（寬高↓通道↑）」；Decoder「展開畫位置（寬高↑通道↓）」。",
+    "visualCard": {
+      "badge": "架構核心",
+      "headline": "Encoder vs Decoder 分工對照",
+      "bullets": [
+        "Encoder：特徵萃取、降解析度、增語意",
+        "Decoder：升解析度、產生像素級預測"
+      ]
+    },
+    "questionIds": [
+      "w10_8",
+      "w10_10"
+    ]
+  },
+  {
+    "page": 8,
+    "unitId": "u7_1_seg_base",
+    "title": "核心難題：降採樣丟掉的細節怎麼找回來？",
+    "pageType": "concept",
+    "oneLiner": "只靠最小的那張語意特徵圖直接放大，物體邊緣早就糊成一片，怎麼把精細邊界救回來？",
+    "visualGuide": [
+      "這是後續 FCN、U-Net、SegNet 三大模型各自給出不同解法的共同問題！",
+      "FCN 用「跳接相加」、U-Net 用「全層串接」、SegNet 用「記住 Pooling 位置索引」。"
+    ],
+    "memoryHook": "記住這個問題——整章後半段全在比較誰把「遺失的細節」找回得最好或最省！",
+    "visualCard": {
+      "badge": "架構分歧點",
+      "headline": "細節遺失問題 → 催生三大架構",
+      "bullets": [
+        "降採樣時空間邊界資訊會流失",
+        "FCN（相加）vs U-Net（串接）vs SegNet（傳索引）"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 9,
+    "unitId": "u7_1_seg_base",
+    "title": "語意分割 vs 實例分割模型家族",
+    "pageType": "comparison",
+    "oneLiner": "同樣畫出兩隻貓的輪廓，語意分割把牠們塗同一色；實例分割還要分出「貓 A」和「貓 B」各自給一張 Mask。",
+    "visualGuide": [
+      "Semantic Segmentation（FCN、U-Net、SegNet）：只分像素類別，不區分同類不同個體。",
+      "Instance Segmentation（Mask R-CNN）：先偵測各個物體，再分別預測每隻的個別 Mask。"
+    ],
+    "memoryHook": "考題：「兩輛車都被標成車但分不出哪輛是哪輛」→ 已完成語意分割，要變實例分割還須區分個體並各自產生 Mask。",
+    "visualCard": {
+      "badge": "模型版圖",
+      "headline": "Semantic vs Instance Segmentation",
+      "bullets": [
+        "Semantic：FCN / U-Net / SegNet（同類合併）",
+        "Instance：Mask R-CNN（同類個體各自給 Mask）"
+      ]
+    },
+    "questionIds": [
+      "w10_14",
+      "w10_27"
+    ]
+  },
+  {
+    "page": 10,
+    "unitId": "u7_2_fcn",
+    "title": "FCN（Fully Convolutional Networks）核心想法",
+    "pageType": "concept",
+    "oneLiner": "把傳統分類 CNN 最後的「全連接層」全部改成卷積層，讓空間位置不被壓扁，再用升採樣放回原圖！",
+    "visualGuide": [
+      "2015 年里程碑論文：全網路沒有任何全連接層（Fully Convolutional）。",
+      "拿掉全連接層後，空間網格得以保留，可接升採樣層輸出跟原圖一樣大的分割圖。"
+    ],
+    "memoryHook": "FCN 的兩大關鍵字：「FC 改 Conv（保空間）」＋「Transposed Conv 升採樣（放回原大）」。",
+    "visualCard": {
+      "badge": "里程碑",
+      "headline": "FCN = 全連接層改卷積 + 升採樣",
+      "bullets": [
+        "保留特徵圖二維空間位置資訊",
+        "首度實現端到端的像素級語意分割"
+      ]
+    },
+    "questionIds": [
+      "w10_20"
+    ]
+  },
+  {
+    "page": 11,
+    "unitId": "u7_2_fcn",
+    "title": "把全連接層換成卷積層的好處",
+    "pageType": "concept",
+    "oneLiner": "全連接層把圖片尺寸鎖死了；換成卷積層後，想輸入多大張圖片都可以，而且輸出保留成一張空間熱力圖。",
+    "visualGuide": [
+      "傳統 FC 層規定輸入維度（如 VGG 224×224），改尺寸就會報錯。",
+      "全卷積化後可接受任意尺寸（H×W）的影像。",
+      "輸出不再只是 1 個分類向量，而是一張對應各區域類別機率的粗糙 Heatmap。"
+    ],
+    "memoryHook": "考題：「FCN 對傳統分類 CNN 全連接層做了什麼改動？」→ 改為卷積層以保留空間位置並支援任意輸入尺寸。",
+    "visualCard": {
+      "badge": "結構改造",
+      "headline": "為什麼要換掉 Fully Connected Layers？",
+      "bullets": [
+        "解除固定輸入解析度限制",
+        "輸出從單一分數變成空間 Heatmap"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 12,
+    "unitId": "u7_2_fcn",
+    "title": "Transposed Convolution（轉置卷積）升採樣",
+    "pageType": "formula",
+    "oneLiner": "一般卷積是「多對一」縮小；轉置卷積是「一對多」把每個輸入數值乘上可學習的 Kernel 貼到輸出上並重疊相加。",
+    "visualGuide": [
+      "用途：對低解析度特徵圖進行可學習的升採樣，恢復到原圖解析度。",
+      "常被稱作 Deconvolution，但數學上它不是一般卷積的反運算。",
+      "Kernel 權重可透過訓練學習出最好的放大方式。"
+    ],
+    "memoryHook": "想像印章蓋畫布：輸入的每個數字決定印章蓋下去有多深，印章相鄰重疊處直接相加。",
+    "visualCard": {
+      "badge": "升採樣機制",
+      "headline": "Transposed Convolution 一對多放大",
+      "bullets": [
+        "一般卷積：多對一（縮小）",
+        "轉置卷積：一對多貼上並重疊相加（放大）",
+        "權重可經反向傳播學習"
+      ]
+    },
+    "questionIds": [
+      "w10_7"
+    ]
+  },
+  {
+    "page": 13,
+    "unitId": "u7_2_fcn",
+    "title": "Transposed Convolution 的潛在問題",
+    "pageType": "concept",
+    "oneLiner": "一對多蓋印章如果步幅（Stride）和印章大小（Kernel）沒配好，畫布上就會出現明暗條紋！",
+    "visualGuide": [
+      "雖然權重可學習很方便，但蓋印章的幾何重疊次數如果不均勻，輸出就會出現異常紋路。"
+    ],
+    "memoryHook": "準備看下一頁最著名的「棋盤格效應（Checkerboard Artifacts）」。",
+    "visualCard": {
+      "badge": "問題導入",
+      "headline": "轉置卷積的副作用",
+      "bullets": [
+        "不均勻的印章重疊會破壞平滑性",
+        "容易產生週期性紋路假影"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 14,
+    "unitId": "u7_2_fcn",
+    "title": "棋盤格效應（Checkerboard Artifacts）成因",
+    "pageType": "diagram",
+    "oneLiner": "當 Kernel Size 無法被 Stride 整除（例如 k=3, s=2），輸出某些像素被蓋到 2 次、旁邊只蓋到 1 次，形成棋盤格！",
+    "visualGuide": [
+      "圖中清楚看到某些輸出位置累積較多箭頭（亮暗交替），週期性重疊不均就形成棋盤紋路。",
+      "2D 影像中縱向與橫向同時重疊不均，會變成格子狀偽影。"
+    ],
+    "memoryHook": "背好這個必考組合：k=3, s=2（3 不能被 2 整除）→ 輸出疊加次數 1, 2, 1, 2... 交替出現棋盤格！",
+    "visualCard": {
+      "badge": "高頻考點",
+      "headline": "Checkerboard Artifacts 原因",
+      "bullets": [
+        "Kernel size 無法被 Stride 整除",
+        "輸出各位置被 Kernel 疊加次數不均勻"
+      ]
+    },
+    "questionIds": [
+      "w10_21"
+    ],
+    "interactiveKey": "checkerboard"
+  },
+  {
+    "page": 15,
+    "unitId": "u7_2_fcn",
+    "title": "棋盤格效應的兩種解法",
+    "pageType": "concept",
+    "oneLiner": "要嘛換一個能被 Stride 整除的 Kernel（k=4, s=2），要嘛乾脆不用轉置卷積，改「先固定放大＋再一般卷積」。",
+    "visualGuide": [
+      "解法 1：選用能被 Stride 整除的 Kernel Size（如 k=4, s=2，每格都被剛好蓋到 2 次）。",
+      "解法 2（實務更常見）：先用 Nearest 或 Bilinear 固定規則放大，再接一般卷積學習特徵。",
+      "先放大再卷積能確保每個輸出位置來自相同數量的輸入計算，徹底消除重疊不均。"
+    ],
+    "memoryHook": "考題看到 k=3, s=2 問怎麼改：寫出「改 k=4, s=2」或「先固定插值放大再接一般卷積」拿滿分！",
+    "visualCard": {
+      "badge": "解法對策",
+      "headline": "如何消除棋盤格紋路？",
+      "bullets": [
+        "方法 A：調整 Kernel 能被 Stride 整除（如 k=4, s=2）",
+        "方法 B：Resize（Nearest/Bilinear）＋ 一般卷積（最推薦）"
+      ]
+    },
+    "questionIds": [
+      "w10_2"
+    ],
+    "interactiveKey": "checkerboard"
+  },
+  {
+    "page": 16,
+    "unitId": "u7_2_fcn",
+    "title": "直接放大 32 倍的粗糙邊界問題",
+    "pageType": "concept",
+    "oneLiner": "直接從 1/32 大小的特徵圖一次放大 32 倍（FCN-32s），物體邊界會糊成塊狀鋸齒！",
+    "visualGuide": [
+      "深層特徵圖解析度極低（原圖 1/32），雖然懂語意但早忘了邊界在哪。",
+      "必須想辦法把淺層高解析度裡的邊界線條請回來幫忙。"
+    ],
+    "memoryHook": "這直接回答了第 8 頁的問題：FCN 靠下一頁的 Skip Connection 找回細節！",
+    "visualCard": {
+      "badge": "細節流失",
+      "headline": "直接放大 32 倍（FCN-32s）太粗糙",
+      "bullets": [
+        "深層解析度過低，難以畫出銳利邊界",
+        "需要引入淺層特徵補強"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 17,
+    "unitId": "u7_2_fcn",
+    "title": "FCN 的 Skip Connection（逐元素相加）",
+    "pageType": "diagram",
+    "oneLiner": "把淺層（pool4、pool3）用 1×1 卷積轉成 C 個通道，再跟放大後的深層預測「逐元素相加」，邊界立刻變銳利！",
+    "visualGuide": [
+      "相加前須先用 1×1 卷積把 pool4、pool3 通道數轉成類別數 C，維度才能對齊相加。",
+      "FCN-16s：conv7 放大 2 倍 ＋ pool4（1/16），再放大 16 倍。",
+      "FCN-8s：上一步再放大 2 倍 ＋ pool3（1/8），再放大 8 倍，細節最精細。"
+    ],
+    "memoryHook": "高頻對比：FCN 的融合方式是「逐元素相加（Element-wise Addition）」；U-Net 則是「串接（Concatenate）」。",
+    "visualCard": {
+      "badge": "細節救星",
+      "headline": "FCN Skip Connection：相加融合（FCN-8s）",
+      "bullets": [
+        "引入淺層 pool4 / pool3 補充位置與邊界細節",
+        "1×1 Conv 調為 C 通道後逐元素相加"
+      ],
+      "formula": "FCN-8s = Up2(Up2(conv7) + pool4) + pool3"
+    },
+    "questionIds": [
+      "w10_6"
+    ]
+  },
+  {
+    "page": 18,
+    "unitId": "u7_2_fcn",
+    "title": "FCN-32s / 16s / 8s 視覺效果對比",
+    "pageType": "example",
+    "oneLiner": "從 FCN-32s 到 FCN-16s 再到 FCN-8s，腳踏車與人物邊緣從一團馬賽克逐漸變貼合。",
+    "visualGuide": [
+      "加入越多淺層特徵圖（32s → 16s → 8s），小物件與輪廓邊界還原度就越高。"
+    ],
+    "memoryHook": "數字越小（8s）代表融合到越淺（1/8 解析度）的特徵，畫質越細。",
+    "visualCard": {
+      "badge": "效果演進",
+      "headline": "FCN-32s → 16s → 8s 分割對比",
+      "bullets": [
+        "32s：僅用最深層，邊界粗糙",
+        "8s：融合至 1/8 淺層，輪廓明顯貼合"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 19,
+    "unitId": "u7_2_fcn",
+    "title": "分割訓練目標：One-hot 標籤與 Cross-Entropy",
+    "pageType": "formula",
+    "oneLiner": "Ground Truth 也會整理成 C 層，每個像素只有在正確類別那層寫 1、其他寫 0（例如 [背景, 貓, 狗] 中的貓 = [0, 1, 0]）。",
+    "visualGuide": [
+      "模型每個像素輸出 C 個類別分數並經 Softmax 轉機率。",
+      "One-hot 向量長度同樣是 C，明確指出該像素正確類別，方便計算逐像素 Cross-Entropy Loss。"
+    ],
+    "memoryHook": "練習題實戰：順序為「背景、貓、狗」時，貓像素就是 [0, 1, 0]！",
+    "visualCard": {
+      "badge": "監督訊號",
+      "headline": "逐像素 One-hot 標籤",
+      "bullets": [
+        "每個像素對應長度 C 的 One-hot 向量",
+        "與網路 Softmax 機率計算 Cross-Entropy Loss"
+      ],
+      "formula": "貓（背景/貓/狗）→ [0, 1, 0]"
+    },
+    "questionIds": [
+      "w10_22",
+      "w10_26"
+    ]
+  },
+  {
+    "page": 20,
+    "unitId": "u7_3_unet",
+    "title": "U-Net 誕生與左右對稱 U 形架構",
+    "pageType": "concept",
+    "oneLiner": "2015 年為生物醫學細胞分割提出：左半邊逐步縮小抽語意，右半邊對稱地逐步放大還原邊界。",
+    "visualGuide": [
+      "Contracting Path（左半邊）：卷積＋降採樣逐步縮小尺寸。",
+      "Expansive Path（右半邊）：升採樣＋卷積逐步放大，和左邊完全對稱。"
+    ],
+    "memoryHook": "從細胞分割一路紅到今天連 Diffusion Model（Stable Diffusion）都拿它當去噪骨幹！",
+    "visualCard": {
+      "badge": "經典架構",
+      "headline": "U-Net：生醫影像分割標準架構",
+      "bullets": [
+        "左半 Contracting Path（編碼）",
+        "右半 Expansive Path（對稱解碼）"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 21,
+    "unitId": "u7_3_unet",
+    "title": "U-Net 的 Skip Connection：通道串接（Concatenate）",
+    "pageType": "diagram",
+    "oneLiner": "每一層對應解析度的左半邊特徵圖，都直接橫向「串接」到右半邊後面，再經兩層 3×3 卷積細修！",
+    "visualGuide": [
+      "不像 FCN 相加會把兩邊數字混掉，U-Net 用 Concatenate 把通道疊在一起保留完整資訊。",
+      "Decoder 每次放大並串接後，都接兩層 3×3 卷積充分整合語意與細節。"
+    ],
+    "memoryHook": "關鍵動詞千萬別寫錯：U-Net 是「串接（Concatenate）」，FCN 是「逐元素相加（Add）」。",
+    "visualCard": {
+      "badge": "U 形核心",
+      "headline": "每一層都串接（Concatenate）",
+      "bullets": [
+        "保留完整的淺層空間位置特徵",
+        "串接後通道數增加，再交給 3×3 卷積融合"
+      ]
+    },
+    "questionIds": [
+      "w10_9"
+    ]
+  },
+  {
+    "page": 22,
+    "unitId": "u7_3_unet",
+    "title": "FCN 與 U-Net 結構大比拚",
+    "pageType": "comparison",
+    "oneLiner": "三點差異記熟：Skip 數量（2 條 vs 每層都有）、融合方式（相加 vs 串接）、Decoder 厚度（幾乎無卷積 vs 對稱雙層 3×3 卷積）。",
+    "visualGuide": [
+      "Skip 數量：FCN 僅 2 條（pool4、pool3）；U-Net 每一層都有。",
+      "融合方式：FCN 逐元素相加；U-Net 特徵圖串接。",
+      "Decoder 設計：FCN 僅幾次放大與相加；U-Net 每次放大皆接兩層 3×3 卷積與 Encoder 對稱。"
+    ],
+    "memoryHook": "這張對照表幾乎就是簡答題滿分答案本體！",
+    "visualCard": {
+      "badge": "考點對照",
+      "headline": "FCN vs U-Net 三大差異",
+      "bullets": [
+        "Skip 數：2 條 vs 每一層",
+        "融合：相加 vs 串接",
+        "Decoder：無卷積 vs 對稱兩層 3×3 卷積"
+      ]
+    },
+    "questionIds": [
+      "w10_13"
+    ]
+  },
+  {
+    "page": 23,
+    "unitId": "u7_3_unet",
+    "title": "U-Net 的優點與記憶體代價",
+    "pageType": "concept",
+    "oneLiner": "每層完整串接讓 U-Net 邊界超精細，但也得把整張高解析度特徵圖都存下來，非常吃記憶體。",
+    "visualGuide": [
+      "優點：空間邊界細節極精細、對稱易延伸（3D U-Net/UNet++）、跨足生醫與生成模型。",
+      "代價：必須把每層 Encoder 的整張特徵圖留著給 Decoder，且串接後 Channel 數翻倍，高解析度下非常耗 VRAM。"
+    ],
+    "memoryHook": "下一個出場的 SegNet 就是為了解決「U-Net 太吃記憶體」而發明的！",
+    "visualCard": {
+      "badge": "優缺分析",
+      "headline": "U-Net 精細度的代價：高記憶體用量",
+      "bullets": [
+        "優點：邊界極精細、易擴充、應用廣",
+        "代價：保留整張特徵圖＋串接增通道 → 吃記憶體"
+      ]
+    },
+    "questionIds": [
+      "w10_28"
+    ]
+  },
+  {
+    "page": 24,
+    "unitId": "u7_4_segnet",
+    "title": "SegNet：極致省記憶體的對策",
+    "pageType": "concept",
+    "oneLiner": "同為 2015 年提出的 Encoder-Decoder，SegNet 不存整張特徵圖，只記 Max Pooling 時最大值的位置索引！",
+    "visualGuide": [
+      "Encoder 沿用 VGG16 的 13 層卷積（拿掉全連接層）。",
+      "核心巧思：Decoder 利用 Encoder 記下的 Max Pooling Index 進行還原放大。"
+    ],
+    "memoryHook": "U-Net 把「整棟房子搬過去（整張特徵圖）」；SegNet 只傳「座位號碼小紙條（Pooling Index）」。",
+    "visualCard": {
+      "badge": "輕量設計",
+      "headline": "SegNet = 記住 Max Pooling 位置",
+      "bullets": [
+        "Encoder 基於 VGG16 卷積層",
+        "不存整張特徵圖，改存位置索引"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 25,
+    "unitId": "u7_4_segnet",
+    "title": "SegNet Encoder：記錄 Max Pooling Index",
+    "pageType": "diagram",
+    "oneLiner": "做 2×2 Max Pooling 挑出最大值的同時，順手記下這個最大值原本是 4 格裡的哪一格。",
+    "visualGuide": [
+      "如圖所示：選出最大值 9 時，同步記錄它來自位置 (1,1)；選出 6 時記錄來自 (0,2)。",
+      "每個 2×2 區塊只需 2 bits 就能記住 4 個位置之一，空間微乎其微。"
+    ],
+    "memoryHook": "考題：「SegNet Encoder 在 Max Pooling 時除了最大值還記什麼？」→ 「最大值原本所在的位置（Max Pooling Index）」。",
+    "visualCard": {
+      "badge": "編碼技巧",
+      "headline": "順手記下最大值座位（Pooling Index）",
+      "bullets": [
+        "2×2 Max Pooling 取最大值",
+        "同步記錄最大值來源座標索引"
+      ]
+    },
+    "questionIds": [
+      "w10_18"
+    ]
+  },
+  {
+    "page": 26,
+    "unitId": "u7_4_segnet",
+    "title": "SegNet Decoder：Unpooling ＋ 卷積填補",
+    "pageType": "diagram",
+    "oneLiner": "先 Unpooling 依索引把數字放回原位、其餘補 0，接著「一定還要做卷積」把充滿 0 的稀疏圖填滿！",
+    "visualGuide": [
+      "Unpooling 本身沒有可學習參數，只依索引放回數字、空白處填 0。",
+      "Unpooling 完特徵圖高達 75% 是 0（非常稀疏），所以必須接卷積層產生並整合該處特徵。",
+      "最後透過 Softmax 輸出每個像素類別。"
+    ],
+    "memoryHook": "考題：「為什麼 SegNet 在 Unpooling 後還要卷積層？」→ 「Unpooling 後特徵圖很稀疏、很多位置為 0，需靠後續卷積產生並整合特徵」。",
+    "visualCard": {
+      "badge": "解碼兩步",
+      "headline": "Unpooling 補零 → 卷積層填滿稀疏特徵",
+      "bullets": [
+        "Unpooling 照索引放回、其餘填 0（免學習參數）",
+        "後續卷積負責填補 0 位置的特徵內容"
+      ]
+    },
+    "questionIds": [
+      "w10_15"
+    ]
+  },
+  {
+    "page": 27,
+    "unitId": "u7_4_segnet",
+    "title": "SegNet vs U-Net：記憶體與精細度的取捨",
+    "pageType": "comparison",
+    "oneLiner": "只傳位置索引讓 SegNet 超省記憶體適合自駕車，但也因為沒拿到完整淺層特徵內容，邊界細節略輸 U-Net。",
+    "visualGuide": [
+      "省記憶體：U-Net 存整張特徵圖；SegNet 每 2×2 區只需幾 bit 存位置索引。",
+      "代價：Decoder 沒看到原始淺層特徵數值內容，精細邊界通常不如 U-Net。"
+    ],
+    "memoryHook": "考題固定公式：「SegNet 較省記憶體因只傳 pooling 位置索引，不必保留整張特徵圖；但沒取得完整淺層特徵內容，邊界細節較難保留」。",
+    "visualCard": {
+      "badge": "架構取捨",
+      "headline": "SegNet 省記憶體的代價",
+      "bullets": [
+        "優點：只需存索引，省記憶體適合即時場景",
+        "缺點：僅傳位置無特徵內容，邊界較粗"
+      ]
+    },
+    "questionIds": [
+      "w10_1"
+    ]
+  },
+  {
+    "page": 28,
+    "unitId": "u7_5_mask_rcnn",
+    "title": "Mask R-CNN：實例分割代表架構",
+    "pageType": "concept",
+    "oneLiner": "在 Faster R-CNN 旁邊多掛一條平行「預測 Mask」的分支，並把 RoIPool 升級為像素級對齊的 RoIAlign！",
+    "visualGuide": [
+      "架構公式：Faster R-CNN ＋ Mask 分支 ＋ RoIAlign（常搭 ResNet + FPN）。",
+      "同時輸出每個物件的類別、邊界框以及獨立的像素遮罩（Instance Segmentation）。",
+      "缺點：模型龐大速度較慢（論文約 5 fps），不適合高速即時任務。"
+    ],
+    "memoryHook": "三個關鍵元件合體：Faster R-CNN（偵測）＋ Mask 分支（塗色）＋ RoIAlign（消除對齊偏移）。",
+    "visualCard": {
+      "badge": "實例分割",
+      "headline": "Mask R-CNN = Faster R-CNN + Mask + RoIAlign",
+      "bullets": [
+        "每個偵測物件各自輸出一張像素遮罩",
+        "支援區分同類別的不同個體"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 29,
+    "unitId": "u7_5_mask_rcnn",
+    "title": "Mask R-CNN 架構圖與三分支輸出",
+    "pageType": "diagram",
+    "oneLiner": "候選框經過 RoIAlign 後兵分兩條路：一邊做類別與框微調，另一邊用小全卷積網路預測該物件的 Mask。",
+    "visualGuide": [
+      "分類與框回歸分支輸出「是什麼、框在哪」。",
+      "Mask 分支為每個類別生成一張二元遮罩，只取對應預測類別那張輸出，避免類間競爭。"
+    ],
+    "memoryHook": "注意 Mask 分支與分類回歸是「平行」一起算的，不是先分類完再算 Mask。",
+    "visualCard": {
+      "badge": "三合一輸出",
+      "headline": "RoIAlign 後同時輸出：類別 + 框 + Mask",
+      "bullets": [
+        "分類與 BBox 回歸分支",
+        "平行 Mask FCN 分支"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 30,
+    "unitId": "u7_5_mask_rcnn",
+    "title": "RoIPool 兩次四捨五入 vs RoIAlign",
+    "pageType": "diagram",
+    "oneLiner": "RoIPool 兩次四捨五入把小數砍掉造成好幾個像素的偏移，Mask 歪掉就毀了；RoIAlign 保留小數用雙線性內插！",
+    "visualGuide": [
+      "1st rounding：把浮點 RoI 投影到特徵圖時四捨五入。",
+      "2nd rounding：切分格子（如 7×7）邊界時再四捨五入。",
+      "對大大的邊界框影響不明顯，但逐像素 Mask 會對不準；RoIAlign 保留小數，改用 Bilinear Interpolation 取樣。"
+    ],
+    "memoryHook": "記住關鍵字：RoIPool「四捨五入造成位置偏移」；RoIAlign「保留小數＋Bilinear Interpolation」。",
+    "visualCard": {
+      "badge": "精準對齊",
+      "headline": "為何用 RoIAlign 取代 RoIPool？",
+      "bullets": [
+        "RoIPool 兩次取整 → 空間位置偏移",
+        "RoIAlign 保留小數 + 雙線性內插 → 對齊像素"
+      ]
+    },
+    "questionIds": [
+      "w10_17",
+      "w10_19"
+    ]
+  },
+  {
+    "page": 31,
+    "unitId": "u7_5_mask_rcnn",
+    "title": "RoIAlign 流程總覽（四步驟）",
+    "pageType": "concept",
+    "oneLiner": "保留小數座標 → 均分成固定格子 → 在每格採固定數量取樣點並做雙線性內插 → 彙整每格（取 Max 或 Avg）。",
+    "visualGuide": [
+      "步驟 1：保留候選區浮點小數座標不取整。",
+      "步驟 2：劃分成固定格數（如 3×3 或 7×7）。",
+      "步驟 3：各格取樣（如 2×2=4 個點）並用 Bilinear Interpolation 算非整數座標值。",
+      "步驟 4：彙整（Max/Avg）得到固定尺寸輸出。"
+    ],
+    "memoryHook": "接下來第 32–34 頁是超詳細數字推演（屬於老師補充 Extra，看懂更踏實）。",
+    "visualCard": {
+      "badge": "演算法步驟",
+      "headline": "RoIAlign 四步驟詳解",
+      "bullets": [
+        "1. 保留小數座標",
+        "2. 均分固定格子",
+        "3. 格內採樣＋Bilinear Interpolation",
+        "4. 彙整輸出固定特徵圖"
+      ]
+    },
+    "questionIds": [
+      "w10_29"
+    ]
+  },
+  {
+    "page": 32,
+    "unitId": "u7_5_mask_rcnn",
+    "title": "RoIAlign 圖解 Step 1：取樣點座標計算",
+    "pageType": "diagram",
+    "oneLiner": "看懂老師投影片：紅框 (9.25, 6.00) 寬 6.25 高 4.53 不取整，均分 3×3 格後每格在 1/3、2/3 處放 4 個取樣點。",
+    "visualGuide": [
+      "灰點是特徵圖整數格中心（0.5 位置），值就放在灰點上。",
+      "以左上角第一格為例，算出 4 個取樣點：紫、藍、綠 P(9.94, 7.01)、橘。",
+      "綠點 P 周圍有 4 個黑方塊特徵中心，下一步用它們內插算出 P 的值。"
+    ],
+    "memoryHook": "圖中的 1/3 與 2/3 是為了把採樣點均勻分散在格子裡面，完全不靠四捨五入。",
+    "visualCard": {
+      "badge": "數值拆解 1",
+      "headline": "保留小數畫格子：取樣點 P(9.94, 7.01)",
+      "bullets": [
+        "候選框寬高含小數 → 均分每格寬 2.08、高 1.51",
+        "每格 1/3 與 2/3 處設 4 個取樣點"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 33,
+    "unitId": "u7_5_mask_rcnn",
+    "title": "RoIAlign 圖解 Step 2：Bilinear Interpolation 計算",
+    "pageType": "formula",
+    "oneLiner": "離哪個特徵中心越近，權重就越大（乘上「另一邊」的距離）！先左右內插得 A、B，再上下內插得 P ≈ 0.51。",
+    "visualGuide": [
+      "上排 (y=6.5) 左右內插：A = 0.56×0.1 + 0.44×0.2 = 0.144。",
+      "下排 (y=7.5) 左右內插：B = 0.56×1 + 0.44×0.7 = 0.868。",
+      "上下內插：P = 0.49×0.144 + 0.51×0.868 ≈ 0.51。"
+    ],
+    "memoryHook": "直覺口訣：「距離越近，權重越大」——x=9.94 離左邊 9.5 只有 0.44，所以左邊乘上另一側的 0.56！",
+    "visualCard": {
+      "badge": "數值拆解 2",
+      "headline": "雙線性內插：周圍 4 點算出 P = 0.51",
+      "bullets": [
+        "1. 上排水平內插 → A = 0.144",
+        "2. 下排水平內插 → B = 0.868",
+        "3. 垂直內插 → P ≈ 0.51"
+      ],
+      "formula": "P = 0.49×A + 0.51×B ≈ 0.51"
+    },
+    "questionIds": []
+  },
+  {
+    "page": 34,
+    "unitId": "u7_5_mask_rcnn",
+    "title": "RoIAlign 圖解 Step 3：彙整成最終輸出",
+    "pageType": "diagram",
+    "oneLiner": "第一格 4 個取樣點算完 [0.14, 0.21, 0.51, 0.43] 後取最大值 0.51 填入左上格，其餘 8 格依此類推。",
+    "visualGuide": [
+      "這格取 Max([0.14, 0.21, 0.51, 0.43]) = 0.51（實作也常改用平均值）。",
+      "全 3×3 的 9 格都算完，就得到精準對齊且大小固定的特徵圖。"
+    ],
+    "memoryHook": "RoIAlign 的本質就是「把不整數的取樣點用周圍 4 格中心平滑算出來，再彙整成固定尺寸」。",
+    "visualCard": {
+      "badge": "數值拆解 3",
+      "headline": "4 個取樣點取 Max → 填入 3×3 輸出",
+      "bullets": [
+        "左上格 max(0.14, 0.21, 0.51, 0.43) = 0.51",
+        "9 格全算完即完成固定大小對齊"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 35,
+    "unitId": "u7_5_mask_rcnn",
+    "title": "四大分割模型全方位總比較表",
+    "pageType": "comparison",
+    "oneLiner": "一張表秒懂第 7 章所有模型：前三個（FCN/U-Net/SegNet）是語意分割，只有 Mask R-CNN 是實例分割！",
+    "visualGuide": [
+      "融合細節方式：FCN（2 條相加）、U-Net（每層串接）、SegNet（傳 Pooling 索引）、Mask R-CNN（FPN + RoIAlign）。",
+      "計算資源：FCN 與 SegNet 較省；U-Net 與 Mask R-CNN 較高。"
+    ],
+    "memoryHook": "考前把這張表格在腦中掃過一遍，所有比較題瞬間秒殺。",
+    "visualCard": {
+      "badge": "終極對照",
+      "headline": "FCN / U-Net / SegNet / Mask R-CNN 比較",
+      "bullets": [
+        "Semantic：FCN（相加）/ U-Net（串接）/ SegNet（索引）",
+        "Instance：Mask R-CNN（框＋Mask＋RoIAlign）"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 36,
+    "unitId": "u7_6_seg_metrics",
+    "title": "Segmentation 評估指標總覽",
+    "pageType": "concept",
+    "oneLiner": "語意分割看 Pixel Accuracy、IoU、mIoU、Dice；實例分割因為有每個個體的框與遮罩，改用 AP 與 mAP。",
+    "visualGuide": [
+      "Semantic metrics：Pixel Accuracy、IoU、mIoU、Dice Coefficient (F1)。",
+      "Instance metrics：同物件偵測使用 AP / mAP（只是 IoU 改算 Mask 重疊度）。"
+    ],
+    "memoryHook": "分清楚題目問的是語意分割指標還是實例分割指標。",
+    "visualCard": {
+      "badge": "指標清單",
+      "headline": "分割指標：語意 vs 實例",
+      "bullets": [
+        "Semantic：Pixel Acc / IoU / mIoU / Dice",
+        "Instance：AP / mAP（Mask IoU）"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 37,
+    "unitId": "u7_6_seg_metrics",
+    "title": "Pixel Accuracy 與小物體盲點",
+    "pageType": "formula",
+    "oneLiner": "猜對像素除以總像素看似直觀，但只要背景佔 95%，模型全部猜背景也能爽拿 95% 高分！",
+    "visualGuide": [
+      "公式：預測正確像素數 ÷ 所有像素數。",
+      "致命盲點：對小物體極不敏感；小物件只佔少數像素，就算全錯對總分影響也很小。",
+      "類別嚴重不平衡時，Pixel Accuracy 完全不能反映真實分割品質。"
+    ],
+    "memoryHook": "考題：「為何 Pixel Accuracy 無法反映小物體表現？」→ 「小物體佔少數像素，就算全錯對整體正確比例影響仍很小」。",
+    "visualCard": {
+      "badge": "最簡指標",
+      "headline": "Pixel Accuracy 的不平衡陷阱",
+      "bullets": [
+        "正確像素數 / 總像素數",
+        "背景佔 95% 時全猜背景也有 95%（漏掉全部小物體）"
+      ],
+      "formula": "Pixel Acc = (TP + TN) / Total Pixels"
+    },
+    "questionIds": [
+      "w10_3",
+      "w10_23"
+    ]
+  },
+  {
+    "page": 38,
+    "unitId": "u7_6_seg_metrics",
+    "title": "分割中的 IoU（Jaccard Index）",
+    "pageType": "diagram",
+    "oneLiner": "完全不管那堆龐大的正確背景（TN），只專注算「前景預測與真實前景的交集 ÷ 聯集」！",
+    "visualGuide": [
+      "從投影片圖片看到：Ground Truth 與 Prediction 取交集 (A ∩ B) 當分子，聯集 (A ∪ B) 當分母。",
+      "用混淆矩陣寫成：IoU = TP / (TP + FP + FN)，分母不包含 TN！"
+    ],
+    "memoryHook": "沒有 TN 代表：你把黑色背景全猜對，IoU 也不會施捨任何分數給你，專心看前景準不準！",
+    "visualCard": {
+      "badge": "關鍵指標",
+      "headline": "IoU = TP / (TP + FP + FN)",
+      "bullets": [
+        "分子：預測前景與真實前景交集",
+        "分母：兩者聯集（不含 TN 背景）"
+      ],
+      "formula": "IoU = (A ∩ B) / (A ∪ B)"
+    },
+    "questionIds": [
+      "w10_11"
+    ]
+  },
+  {
+    "page": 39,
+    "unitId": "u7_6_seg_metrics",
+    "title": "mIoU（Mean IoU）等權重平均",
+    "pageType": "formula",
+    "oneLiner": "先算出每一類各自的 IoU，再「等權平均」——就算小物體像素很少，權重也和大背景完全一樣！",
+    "visualGuide": [
+      "mIoU = 所有類別 IoU 的算術平均。",
+      "範例考題：三類 IoU 為 0.9、0.6、0.3 → mIoU = (0.9+0.6+0.3)/3 = 0.6。",
+      "就算第一類像素最多，在 mIoU 中的權重仍與其他類完全相同（等權平均）。"
+    ],
+    "memoryHook": "考場小心陷阱：問「第一類像素最多會不會佔較高權重」→ 絕對「不會」，各類權重相同！",
+    "visualCard": {
+      "badge": "多類別平均",
+      "headline": "mIoU：各類別 IoU 等權平均",
+      "bullets": [
+        "不依像素數量加權，小類別一樣重要",
+        "例：(0.9 + 0.6 + 0.3) / 3 = 0.6"
+      ],
+      "formula": "mIoU = (1/C) Σ IoU_c"
+    },
+    "questionIds": [
+      "w10_4",
+      "w10_25"
+    ]
+  },
+  {
+    "page": 40,
+    "unitId": "u7_6_seg_metrics",
+    "title": "Dice Coefficient 與 IoU 換算關係",
+    "pageType": "formula",
+    "oneLiner": "Dice 同樣忽略背景（TN）適合極小病灶分割，且把重疊區域算兩次，因此同預測下 Dice 永遠大於 IoU！",
+    "visualGuide": [
+      "Dice 衡量預測與真實區域的重疊程度：Dice = 2|A∩B| / (|A| + |B|) = 2TP / (2TP + FP + FN)。",
+      "與 IoU 換算：Dice = 2·IoU / (1 + IoU)（排名一致性相同）。",
+      "如 IoU = 0.5 → Dice = 2(0.5)/(1+0.5) = 2/3 ≈ 0.667 > 0.5。",
+      "醫學病灶前景極小時常直接用 Dice Loss，避免大量背景掩蓋前景錯誤。"
+    ],
+    "memoryHook": "記憶絕招：因為分母多了一個交集、分子也變 2 倍交集，同組預測下 Dice 恆高於 IoU（0 < IoU < 1 時）。",
+    "visualCard": {
+      "badge": "生醫最愛",
+      "headline": "Dice = 2·IoU / (1 + IoU)",
+      "bullets": [
+        "著重前景重疊、不看大量背景 TN",
+        "同預測下 Dice > IoU；IoU=0.5 → Dice≈0.667"
+      ],
+      "formula": "Dice = 2·IoU / (1 + IoU)"
+    },
+    "questionIds": [
+      "w10_5",
+      "w10_12",
+      "w10_16"
+    ]
+  },
+  {
+    "page": 41,
+    "unitId": "u7_6_seg_metrics",
+    "title": "5×5 網格計算題：題目練習",
+    "pageType": "example",
+    "oneLiner": "自己先算算看：5×5 共 25 格中，白色是前景物體，Pixel Accuracy、IoU、Dice 各是多少？",
+    "visualGuide": [
+      "先數格子：總數 = 25、真實白色 = 13、預測白色 = 8、兩者重疊白色 = 8。",
+      "試著代入前幾頁的三個公式，翻到下一頁核對答案！"
+    ],
+    "memoryHook": "動手算過一次比背十遍公式還有用。",
+    "visualCard": {
+      "badge": "隨堂演練",
+      "headline": "5×5 分割網格實戰題",
+      "bullets": [
+        "數出：總格數、真實前景、預測前景、交集與聯集",
+        "下一頁看完整計算步驟"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 42,
+    "unitId": "u7_6_seg_metrics",
+    "title": "5×5 網格計算題：完整解答",
+    "pageType": "example",
+    "oneLiner": "預測 8 格全落在真實 13 格裡面（交集=8, 聯集=13, 錯5格）：Pixel Acc = 20/25 = 0.8，IoU = 8/13 ≈ 0.615，Dice = 16/21 ≈ 0.762！",
+    "visualGuide": [
+      "真實物體 13 格、預測物體 8 格 → 交集 8 格、聯集 13 格、漏預測 5 格（FN=5, TN=12）。",
+      "Pixel Accuracy = 猜對 20 / 總數 25 = 0.800。",
+      "IoU = 交集 8 / 聯集 13 ≈ 0.615。",
+      "Dice = 2×8 / (8+13) = 16/21 ≈ 0.762（驗證：2×0.615/(1+0.615) ≈ 0.762，Dice 果然高於 IoU）。"
+    ],
+    "memoryHook": "注意最後數字大小關係：Dice (0.762) > IoU (0.615)，剛好印證第 40 頁的性質！",
+    "visualCard": {
+      "badge": "完整解答",
+      "headline": "計算結果：Acc=0.8 / IoU=0.615 / Dice=0.762",
+      "bullets": [
+        "Pixel Acc = 20/25 = 0.8",
+        "IoU = 8/13 ≈ 0.615",
+        "Dice = 2×8 / (8+13) ≈ 0.762"
+      ]
+    },
+    "questionIds": []
+  }
+]

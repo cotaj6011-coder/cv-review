@@ -1,0 +1,1360 @@
+[
+  {
+    "page": 1,
+    "unitId": "u8_1_ae",
+    "title": "第 8 章：生成模型封面",
+    "pageType": "cover",
+    "oneLiner": "從「看懂圖片（辨識／偵測／分割）」跨越到「創造新圖片」：認識 AE、VAE、GAN 與 Diffusion 四大生成家族！",
+    "visualGuide": [
+      "Part 1：Autoencoder（瓶頸壓縮與重建）",
+      "Part 2：VAE（連續潛在空間與重參數化）",
+      "Part 3：GAN（生成器與判別器對抗）",
+      "Part 4：Diffusion Models（逐步去噪與 LDM）"
+    ],
+    "memoryHook": "一條演進主線看穿整章：AE（點不連續）→ VAE（改機率雲，但糊）→ GAN（對抗超銳利，但難訓）→ Diffusion（慢工出細活又穩又多元）。",
+    "visualCard": {
+      "badge": "章節總覽",
+      "headline": "深度生成模型四大天王",
+      "bullets": [
+        "AE → VAE → GAN → Diffusion",
+        "比較重點：清晰度、多樣性、速度、穩定度"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 2,
+    "unitId": "u8_1_ae",
+    "title": "Part 1：Autoencoder（自編碼器）",
+    "pageType": "cover",
+    "oneLiner": "雖然 AE 還不算是真正會「憑空畫圖」的模型，但它是理解「潛在空間（Latent Space）」與壓縮表徵的起點。",
+    "visualGuide": [
+      "先學會把圖片壓縮成精華向量（Encode），再還原回圖片（Decode）。"
+    ],
+    "memoryHook": "學好 AE 的瓶頸概念，後面 VAE 和 Latent Diffusion (LDM) 就能無痛秒懂。",
+    "visualCard": {
+      "badge": "Part 1",
+      "headline": "Autoencoder 自編碼器序幕",
+      "bullets": [
+        "Encoder 壓縮 → Bottleneck → Decoder 重建"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 3,
+    "unitId": "u8_1_ae",
+    "title": "什麼是 Autoencoder？為何是非監督學習？",
+    "pageType": "concept",
+    "oneLiner": "AE 訓練時拿「輸入圖片自己」當作重建標準答案，完全不需要人類標記任何類別標籤，所以是非監督式學習！",
+    "visualGuide": [
+      "屬於非監督式表徵學習（Representation Learning）。",
+      "利用 CNN 濾波器從資料自動學到的邊緣與圖樣特徵，來壓縮與重建資料。"
+    ],
+    "memoryHook": "考題：「為什麼 AE 被歸類為非監督式學習？」→ 「訓練時以輸入資料本身作為重建目標，不需要人工標註標籤」。",
+    "visualCard": {
+      "badge": "核心定義",
+      "headline": "自己當自己的標準答案（非監督）",
+      "bullets": [
+        "不需人工標註類別標籤",
+        "目標是學出輸入資料的壓縮表徵"
+      ]
+    },
+    "questionIds": [
+      "w11_6"
+    ]
+  },
+  {
+    "page": 4,
+    "unitId": "u8_1_ae",
+    "title": "Autoencoder 的四大應用場景",
+    "pageType": "example",
+    "oneLiner": "把輸入故意弄髒或挖洞再學重建原圖（去雜訊／修補）；拿濃縮向量比對相似度（檢索）；只用良品訓練抓出高誤差異常（瑕疵檢測）！",
+    "visualGuide": [
+      "1. 去雜訊（Denoising）：輸入加雜訊的圖，目標給乾淨原圖。",
+      "2. 影像修補（Inpainting）：輸入挖缺一塊的圖，目標給完整原圖。",
+      "3. 資訊檢索（Retrieval）：比較低維瓶頸向量距離，比逐像素比對更快更有語意。",
+      "4. 異常偵測（Anomaly Detection）：只用正常良品訓練，重誤差偏大列為疑似異常（但低誤差不保證絕對無瑕疵！）。"
+    ],
+    "memoryHook": "考題實戰陷阱：若 AE 只用良品訓，某待測品重建誤差很小就能保證沒瑕疵嗎？「不能！部分瑕疵也可能被良好重建」。",
+    "visualCard": {
+      "badge": "四大應用",
+      "headline": "去雜訊 / 修補 / 相似檢索 / 異常偵測",
+      "bullets": [
+        "去雜訊與修補：故意弄壞輸入、目標給乾淨完整原圖",
+        "檢索：比壓縮特徵向量（維度小、看語意）",
+        "異常偵測：誤差大列疑似異常，但小誤差非絕對良品"
+      ]
+    },
+    "questionIds": [
+      "w11_3",
+      "w11_14",
+      "w11_26"
+    ]
+  },
+  {
+    "page": 5,
+    "unitId": "u8_1_ae",
+    "title": "為什麼特徵相關時 AE 壓縮效果特別好？",
+    "pageType": "diagram",
+    "oneLiner": "如果影像像素彼此高度相關（例如臉部對稱、天空大片藍色），有共同重複資訊，AE 就能用少少幾個數字完美濃縮它。",
+    "visualGuide": [
+      "瓶頸（Bottleneck）結構強迫網路學出輸入的壓縮表徵。",
+      "當特徵彼此相關（非獨立）時含有重複冗餘資訊，能壓得很漂亮；若全是獨立隨機雜訊就壓不動。"
+    ],
+    "memoryHook": "就像一段話有很多重複詞彙可以簡寫成縮寫；一串亂碼就沒辦法簡寫。",
+    "visualCard": {
+      "badge": "壓縮原理",
+      "headline": "Bottleneck 善用特徵相關性濃縮資訊",
+      "bullets": [
+        "相關特徵含共同資訊 → 少量數值即可表達",
+        "完全獨立隨機特徵 → 難以有效壓縮"
+      ]
+    },
+    "questionIds": [
+      "w11_11"
+    ]
+  },
+  {
+    "page": 6,
+    "unitId": "u8_1_ae",
+    "title": "瓶頸層（Bottleneck）維度設太大或太小會怎樣？",
+    "pageType": "diagram",
+    "oneLiner": "門開太大（維度過大）模型直接照抄原圖偷懶；門開太小（維度過小）資訊擠不過去，重建出來細節全糊！",
+    "visualGuide": [
+      "瓶頸層限制能通過整個網路的資訊量。",
+      "維度過大：限制不足，可能直接複製輸入（恆等映射），學不到精簡特徵。",
+      "維度過小：通過資訊太少，重建誤差大增、細節流失。",
+      "計算例：28×28=784 像素壓到 32 維，佔比約 32÷784 ≈ 4.1%。"
+    ],
+    "memoryHook": "這題超高頻：過大「直接複製、學不到精簡特徵」；過小「資訊太少、重建誤差大、細節流失」。",
+    "visualCard": {
+      "badge": "瓶頸取捨",
+      "headline": "Bottleneck 維度的黃金平衡",
+      "bullets": [
+        "過大 → 直接複製輸入，學不到濃縮表徵",
+        "過小 → 資訊不足，重建誤差大、細節流失"
+      ]
+    },
+    "questionIds": [
+      "w11_4",
+      "w11_44",
+      "w11_45"
+    ]
+  },
+  {
+    "page": 7,
+    "unitId": "u8_1_ae",
+    "title": "AE 結構關鍵：輸入輸出同維度 ＋ 卷積上下採樣",
+    "pageType": "concept",
+    "oneLiner": "因為要跟原圖逐一算重建誤差（Reconstruction Error），AE 的輸入與輸出維度必須一模一樣！",
+    "visualGuide": [
+      "輸入與輸出維度相同，才能逐元素比對損失。",
+      "影像任務把 Encoder 換成卷積（逐步縮小空間尺寸）、Decoder 換成上採樣（逐步放大還原原圖尺寸）。"
+    ],
+    "memoryHook": "如果輸入是 64×64×3，輸出卻是 32×32×3，根本沒辦法相減算 MSE！",
+    "visualCard": {
+      "badge": "維度對齊",
+      "headline": "輸入與輸出維度相同（懲罰重建誤差）",
+      "bullets": [
+        "影像 AE：Encoder 卷積縮小 → Decoder 上採樣放大",
+        "損失函數懲罰重建結果與輸入的差距"
+      ]
+    },
+    "questionIds": [
+      "w11_22",
+      "w11_23",
+      "w11_33"
+    ]
+  },
+  {
+    "page": 8,
+    "unitId": "u8_1_ae",
+    "title": "訓練 AE 的 Loss 選擇：MSE vs BCE",
+    "pageType": "formula",
+    "oneLiner": "可用 MSE 算差距，也可用二元交叉熵（BCE）——但用 BCE 時，一定要先把圖片像素值正規化到 [0, 1]！",
+    "visualGuide": [
+      "Target 與輸入資料完全相同（驗證時也是測重建效果）。",
+      "使用 BCE 當損失函數時，因為標籤目標必須介於 0 與 1 之間，影像像素需先從 0~255 正規化至 [0, 1]。"
+    ],
+    "memoryHook": "考題：「以 BCE 當 AE 損失函數前要做什麼？」→ 「將像素值正規化到 [0, 1]，因 BCE 目標值須介於 0 與 1」。",
+    "visualCard": {
+      "badge": "訓練細節",
+      "headline": "Target = Input ｜ BCE 需正規化 [0,1]",
+      "bullets": [
+        "MSE：直接比對數值平方差",
+        "BCE：須先將像素縮放至 [0, 1] 區間"
+      ]
+    },
+    "questionIds": [
+      "w11_9"
+    ]
+  },
+  {
+    "page": 9,
+    "unitId": "u8_1_ae",
+    "title": "AE 真實業界應用：NVIDIA DLSS 超解析度",
+    "pageType": "example",
+    "oneLiner": "遊戲顯卡不用硬算 4K！先用較低解析度快速渲染，再用卷積自編碼器（Convolutional AE）瞬間放大補細節到 4K 顯示。",
+    "visualGuide": [
+      "NVIDIA DLSS 屬於超解析度（Super-Resolution）任務。",
+      "低解析度原生渲染計算負擔小，再交由卷積 AE 放大成高解析度畫面。"
+    ],
+    "memoryHook": "考題第 50 題：「DLSS 屬於超解析度任務，以低解析度渲染再由卷積 AE 放大顯示，降低渲染負擔」。",
+    "visualCard": {
+      "badge": "業界應用",
+      "headline": "NVIDIA DLSS：低解析渲染 → 卷積 AE 放大",
+      "bullets": [
+        "屬於超解析度任務",
+        "大幅降低即時 3D 遊戲渲染負載"
+      ]
+    },
+    "questionIds": [
+      "w11_50"
+    ]
+  },
+  {
+    "page": 10,
+    "unitId": "u8_1_ae",
+    "title": "Autoencoder 的兩大限制",
+    "pageType": "concept",
+    "oneLiner": "第一是「有損壓縮（Lossy）」還原畫質一定變差；第二是「資料特定性（Data-specific）」——用數字訓的模型看不懂英文字母！",
+    "visualGuide": [
+      "1. 有損壓縮（Lossy）：解碼品質劣於原始資料，不適合要求 100% 無損還原的場景。",
+      "2. 資料特定性（Data-specific）：只能學到訓練領域的表徵（MNIST 數字訓的拿去重建字母會失敗）。"
+    ],
+    "memoryHook": "另外一個致命弱點是潛在空間不連續，無法隨便抽一點生新圖——這直接逼出了下一節 VAE！",
+    "visualCard": {
+      "badge": "AE 限制",
+      "headline": "有損壓縮 ＋ 資料特定性",
+      "bullets": [
+        "Lossy：重建品質不如原圖",
+        "Data-specific：數字訓的無法重建字母"
+      ]
+    },
+    "questionIds": [
+      "w11_10",
+      "w11_40"
+    ]
+  },
+  {
+    "page": 11,
+    "unitId": "u8_2_vae",
+    "title": "Part 2：Variational Autoencoder (VAE)",
+    "pageType": "cover",
+    "oneLiner": "把 AE 從「只會壓縮還原的工程師」升級成「能從空白處創造合理新圖片的畫家」！",
+    "visualGuide": [
+      "核心升級：把固定單點編碼改為連續機率分布。"
+    ],
+    "memoryHook": "VAE 的 V 是 Variational（變分），關鍵就是引入機率分布讓空間連續起來。",
+    "visualCard": {
+      "badge": "Part 2",
+      "headline": "Variational Autoencoder 序幕",
+      "bullets": [
+        "解決 AE 無法憑空生成合理新圖的缺陷"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 12,
+    "unitId": "u8_2_vae",
+    "title": "為什麼 AE 沒辦法憑空生新圖？VAE 怎麼改？",
+    "pageType": "concept",
+    "oneLiner": "AE 把每張圖死記成潛在空間裡的「孤立座標點」，點與點中間是沒學過的空白廢墟；VAE 改成把圖壓成「一個機率範圍」，讓空間連續平滑！",
+    "visualGuide": [
+      "AE 問題：潛在點彼此不連續，隨便在兩點中間抽一點解碼只會出現無意義雜訊。",
+      "VAE 解法：不壓成一個點，而是壓成一個機率分布（一個範圍），讓解碼器學會解讀連續區域。"
+    ],
+    "memoryHook": "記住對比：AE 是壓成「固定一點」；VAE 是壓成「一個機率分布（範圍）」。",
+    "visualCard": {
+      "badge": "根本差異",
+      "headline": "固定點（AE）vs 機率分布（VAE）",
+      "bullets": [
+        "AE 空間不連續 → 中間點解出雜訊",
+        "VAE 空間連續平滑 → 任抽都能生新圖"
+      ]
+    },
+    "questionIds": [
+      "w11_34",
+      "w11_49"
+    ]
+  },
+  {
+    "page": 13,
+    "unitId": "u8_2_vae",
+    "title": "死背標準答案（AE）vs 融會貫通（VAE）",
+    "pageType": "concept",
+    "oneLiner": "老師精闢比喻：AE 只是死背每張圖的唯一座標；VAE 則是學出特徵的規律與合理變化範圍！",
+    "visualGuide": [
+      "把「一個座標」放寬成「一個雲團範圍」，重疊的雲團讓不同類別之間過渡自然。"
+    ],
+    "memoryHook": "這頁跟第 12 頁文字相同，重點是底部的金句「AE 死背答案；VAE 融會貫通」。",
+    "visualCard": {
+      "badge": "直覺比喻",
+      "headline": "死背（點）vs 融會貫通（連續範圍）",
+      "bullets": [
+        "點與點重疊交織形成連續地形",
+        "從標準常態抽樣進 Decoder 即可生成新圖"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 14,
+    "unitId": "u8_2_vae",
+    "title": "圖解 1：AE 的離散點潛在空間",
+    "pageType": "diagram",
+    "oneLiner": "看懂空間圖：AE 訓練完後，「貓」擠在一小撮點、「狗」擠在另一撮點，中間是一片空蕩蕩的黑暗斷層。",
+    "visualGuide": [
+      "每張輸入圖片只對應潛在空間裡的一個確定座標點。"
+    ],
+    "memoryHook": "這張圖說明了為什麼「兩點中間沒人住」。",
+    "visualCard": {
+      "badge": "空間視覺化 1",
+      "headline": "AE：各群彼此分離、中間有斷層",
+      "bullets": [
+        "只有訓練點附近有意義",
+        "空白斷層解碼必崩壞"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 15,
+    "unitId": "u8_2_vae",
+    "title": "圖解 2：在 AE 空白處取樣 → 產生雜訊",
+    "pageType": "diagram",
+    "oneLiner": "如果把指針對準貓和狗中間的空白處（???）丟進 AE 的 Decoder，解出來的根本不是貓狗，而是一團雜訊。",
+    "visualGuide": [
+      "因為訓練過程中 Decoder 從來沒看過這個座標的輸入。"
+    ],
+    "memoryHook": "所以傳統 AE 只能重建舊圖，不能當作生成模型使用。",
+    "visualCard": {
+      "badge": "空間視覺化 2",
+      "headline": "AE 空白處取樣 → 無意義雜訊",
+      "bullets": [
+        "未曾見過的潛在座標",
+        "Decoder 無法正確解碼"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 16,
+    "unitId": "u8_2_vae",
+    "title": "圖解 3：VAE 讓每張圖變成重疊的雲團",
+    "pageType": "diagram",
+    "oneLiner": "換成 VAE 後，每張圖都佔據一個圓形分布範圍且各分布受約束緊密靠攏，把原本空白的斷層全部填滿！",
+    "visualGuide": [
+      "每張圖不只占 1 個點，而是占據以 μ 為中心、σ 為半徑的一片範圍。",
+      "KL 散度把所有分布拉向圓心聚集，消除中間大塊空白。"
+    ],
+    "memoryHook": "範圍互相重疊＋排列緊密，這就是 VAE 連續平滑的幾何真相！",
+    "visualCard": {
+      "badge": "空間視覺化 3",
+      "headline": "VAE：分布彼此緊密且重疊",
+      "bullets": [
+        "每張圖佔據一個範圍而非單點",
+        "消除資料群之間的斷層"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 17,
+    "unitId": "u8_2_vae",
+    "title": "圖解 4：VAE 兩群中間的點也能解碼出合理圖像",
+    "pageType": "diagram",
+    "oneLiner": "因為範圍有重疊且 Decoder 看過這整片區域，現在從兩群交界處抽一個點送進 Decoder，也能變出合理的混合特徵圖！",
+    "visualGuide": [
+      "題庫範例：甲 (μ=0, σ=1)、乙 (μ=0.5, σ=1)、丙 (μ=6, σ=0.5)，抽到 z=0.2 離甲 0.2 個標準差、離乙 0.3 個標準差，離丙卻達 11.6 個標準差，故 z=0.2 可能來自甲或乙——這正是範圍重疊的體現。"
+    ],
+    "memoryHook": "生成新圖步驟（訓練後）：不需經 Encoder，直接從標準常態分布抽 z 送進 Decoder 就行了！",
+    "visualCard": {
+      "badge": "空間視覺化 4",
+      "headline": "連續空間的威力：任意點皆可合理生成",
+      "bullets": [
+        "不同資料潛在範圍互相重疊",
+        "訓練後直接從標準常態抽 z → Decoder"
+      ]
+    },
+    "questionIds": [
+      "w11_29",
+      "w11_47"
+    ]
+  },
+  {
+    "page": 18,
+    "unitId": "u8_2_vae",
+    "title": "VAE 編碼器輸出 μ 與 σ ＋ 重抽雜訊效應",
+    "pageType": "formula",
+    "oneLiner": "VAE 的 Encoder 不直接吐出 z，而是吐出「中心位置 μ」與「變異範圍 σ」兩個向量，再算 z = μ + σ ⊙ ε！",
+    "visualGuide": [
+      "μ（Mean）：特徵中心位置；σ（Std）：特徵分散範圍（σ 越大 z 越分散、σ 趨近 0 則 z≈μ）。",
+      "ε ~ N(0, I) 每次重抽，同一張圖每次進 Decoder 的 z 都微幅不同，迫使 Decoder 學會解讀整個區域而不是死記座標。",
+      "計算實例：μ=[1,-2], σ=[0.2,1.5], ε=[0.5,-2] → z = [1+0.1, -2-3] = [1.1, -5]。"
+    ],
+    "memoryHook": "重參數化公式必背：z = μ + σ ⊙ ε（⊙ 是逐元素相乘，ε 是標準常態隨機雜訊）。",
+    "visualCard": {
+      "badge": "編碼輸出",
+      "headline": "Encoder 吐出 μ 與 σ → z = μ + σ ⊙ ε",
+      "bullets": [
+        "μ：中心位置；σ：變異範圍",
+        "每次重抽 ε 迫使 Decoder 讀懂整片區域"
+      ],
+      "formula": "z = μ + σ ⊙ ε"
+    },
+    "questionIds": [
+      "w11_5",
+      "w11_19",
+      "w11_24",
+      "w11_32",
+      "w11_35",
+      "w11_41"
+    ]
+  },
+  {
+    "page": 19,
+    "unitId": "u8_2_vae",
+    "title": "重參數化技巧（Reparameterization Trick）原理解析",
+    "pageType": "formula",
+    "oneLiner": "直接從常態分佈抽樣會讓計算圖斷在亂數產生器（沒微分可算）；把隨機性踢給外部 ε 後，z 就變成 μ、σ 的可微分算式！",
+    "visualGuide": [
+      "問題：直接抽樣時 z 是亂數器吐的，算不出「μ 改一點，loss 怎麼變」，梯度無法回傳給編碼器。",
+      "解法：把隨機性抽離成獨立輸入 ε（這次抽定當常數），寫成 z = μ + σ ⊙ ε。",
+      "例：固定 ε=1.2，μ 從 2 變 2.1，z 就從 2.6 變 2.7，微分梯度完全打通！"
+    ],
+    "memoryHook": "考題高頻：問「為何不能直接抽 z」→ 答「直接抽樣無算式連通 μ 與 σ，梯度無法傳回編碼器；拆出 ε 後 z 成為可微算式，即可反向傳播」。",
+    "visualCard": {
+      "badge": "微分關鍵",
+      "headline": "為什麼要寫成 z = μ + σ ⊙ ε？",
+      "bullets": [
+        "直接抽樣：隨機節點切斷梯度回傳",
+        "重參數化：隨機性移至外部 ε → 梯度暢通"
+      ]
+    },
+    "questionIds": [
+      "w11_13"
+    ]
+  },
+  {
+    "page": 20,
+    "unitId": "u8_2_vae",
+    "title": "VAE 損失函數的拔河：Reconstruction vs KL",
+    "pageType": "formula",
+    "oneLiner": "重建損失想把 σ 縮成 0 退化成 AE（為了還原超像）；KL 散度硬把所有分布拉向標準常態 N(0,1)（為了擠密消斷層）！",
+    "visualGuide": [
+      "總損失：Loss = Loss_Reconstruction + Loss_KL。",
+      "Reconstruction Loss：希望輸出跟原圖一模一樣，會把 σ 壓向 0 退回 AE。",
+      "KL Divergence：正則化項，強迫潛在分布逼近平均值 0、標準差 1 的標準常態分布，消除空間斷層。"
+    ],
+    "memoryHook": "拔河題滿分關鍵：誰拉哪邊別寫反！重建損失把 σ 拉小（往 AE 拉）；KL 把分布拉向標準常態（往連續均勻拉）。",
+    "visualCard": {
+      "badge": "雙力拔河",
+      "headline": "Loss = Reconstruction Loss + KL Divergence",
+      "bullets": [
+        "Reconstruction：要求還原像 → 把 σ 壓向 0",
+        "KL 散度：正則化 → 拉向 N(0, 1) 消斷層"
+      ],
+      "formula": "Loss = L_Recon + L_KL"
+    },
+    "questionIds": [
+      "w11_2",
+      "w11_30"
+    ]
+  },
+  {
+    "page": 21,
+    "unitId": "u8_2_vae",
+    "title": "VAE 潛在空間平滑過渡示意（1 漸變成 7）",
+    "pageType": "example",
+    "oneLiner": "在連續潛在空間裡從「數字 1」的座標直線走到「數字 7」，沿途每一點解碼出來都是合理平滑變形的數字！",
+    "visualGuide": [
+      "驗證了 VAE 潛在空間沒有突然崩壞的斷層，適合做屬性插值與風格漸變。"
+    ],
+    "memoryHook": "線性插值（Interpolation）平滑過渡正是潛在空間連續性的最佳鐵證。",
+    "visualCard": {
+      "badge": "連續實證",
+      "headline": "從「1」漫步到「7」平滑漸變",
+      "bullets": [
+        "沿途每個點皆可解出合理數字",
+        "證明空間連續無斷層"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 22,
+    "unitId": "u8_2_vae",
+    "title": "VAE 的缺點：為什麼生成的圖通常比較模糊？",
+    "pageType": "concept",
+    "oneLiner": "不同圖片的範圍重疊在一起，同一個 z 可能對應多種長相；用 MSE 訓練時，為了討好所有可能答案只好輸出「平均」，就糊掉了！",
+    "visualGuide": [
+      "同一區域裡有的照片頭髮偏左、有的偏右，同一個 z 對應多張可能圖。",
+      "MSE 的數學最佳解就是取這些圖片的像素平均，輸出像兩張照片半透明疊在一起。"
+    ],
+    "memoryHook": "考題必問：「VAE 生成影像為何偏糊？」→ 「範圍重疊使同個 z 對應多種影像，MSE 最佳解為取平均，造成半透明疊影模糊」。",
+    "visualCard": {
+      "badge": "核心缺點",
+      "headline": "VAE 影像偏糊的元兇：MSE 取平均",
+      "bullets": [
+        "範圍重疊 → 1 個 z 對應多種可能結果",
+        "MSE 平均效應 → 細節被糊平"
+      ]
+    },
+    "questionIds": [
+      "w11_48"
+    ]
+  },
+  {
+    "page": 23,
+    "unitId": "u8_3_gan_intro",
+    "title": "Part 3：生成對抗網路（GAN）",
+    "pageType": "cover",
+    "oneLiner": "既然逐像素算 MSE 會取平均變模糊，那就乾脆找個專家直接用眼睛抓假圖，逼生成器畫出銳利無比的細節！",
+    "visualGuide": [
+      "2014 年由 Ian Goodfellow 提出，開啟寫實圖像生成狂潮。"
+    ],
+    "memoryHook": "GAN 解決了 VAE 模糊的痛點，但也帶來訓練極不穩定的新挑戰。",
+    "visualCard": {
+      "badge": "Part 3",
+      "headline": "GAN 生成對抗網路序幕",
+      "bullets": [
+        "用雙網路互相較勁取代逐像素 MSE"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 24,
+    "unitId": "u8_3_gan_intro",
+    "title": "什麼是 GAN？為何細節比 VAE 銳利？",
+    "pageType": "concept",
+    "oneLiner": "兩個網路互尬：一個畫假圖、一個抓假圖。因為「半透明模糊平均圖」一眼就會被抓包成假圖，生成器被迫只能挑清楚的畫！",
+    "visualGuide": [
+      "不再逐像素算 MSE，而是由判別器判斷「像不像真實照片」。",
+      "模糊の平均圖會立刻被判為假，逼著生成器畫出單一清楚、銳利的細節。"
+    ],
+    "memoryHook": "考題第 15 題：「GAN 不逐像素比對，平均出來的模糊圖易被判別器識破，所以生成器只能挑清楚版本產生，細節較銳利」。",
+    "visualCard": {
+      "badge": "銳利秘密",
+      "headline": "對抗機制消滅模糊平均效應",
+      "bullets": [
+        "G 畫假圖 vs D 抓假圖",
+        "模糊平均圖必被 D 識破 → 逼出銳利細節"
+      ]
+    },
+    "questionIds": [
+      "w11_15"
+    ]
+  },
+  {
+    "page": 25,
+    "unitId": "u8_3_gan_intro",
+    "title": "GAN 沒有死背訓練資料的證明（2014 原論文）",
+    "pageType": "example",
+    "oneLiner": "把生成的圖片跟訓練集裡最像的真實圖片（黃框）擺在一起，證實 GAN 是真正學會分布創造新圖，而不是複製貼上！",
+    "visualGuide": [
+      "最右欄黃框為訓練集中距離最近的真實樣本，與左側 GAN 生成樣本明顯不同（如人臉角度、數字筆畫）。"
+    ],
+    "memoryHook": "好的生成模型要創造「分布內的新樣本」，而非死背原圖。",
+    "visualCard": {
+      "badge": "泛化驗證",
+      "headline": "最相似真實樣本（黃框）vs 生成樣本",
+      "bullets": [
+        "生成結果不同於任何訓練集現有圖片",
+        "證明模型學會資料分布而非死記硬背"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 26,
+    "unitId": "u8_3_gan_intro",
+    "title": "GAN 生成逼真新樣本範例",
+    "pageType": "example",
+    "oneLiner": "從早期低解析度人臉到後來高畫質動物與街景，GAN 能產生高度逼真的合成影像資料集。",
+    "visualGuide": [
+      "展示多類真實感生成成果。"
+    ],
+    "memoryHook": "後面 27–30 頁會把條件式 GAN 應用分成三大轉換任務。",
+    "visualCard": {
+      "badge": "成果展示",
+      "headline": "高度逼真的多樣影像生成",
+      "bullets": [
+        "突破傳統寫實度上限"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 27,
+    "unitId": "u8_3_gan_intro",
+    "title": "應用 1：Image-to-Image（影像到影像轉換）",
+    "pageType": "example",
+    "oneLiner": "輸入一張影像、輸出另一種風格或型態的影像，例如 pix2pix 把白天街景轉夜景、把素描線稿自動上色成包包照片！",
+    "visualGuide": [
+      "代表模型：pix2pix（2016）。",
+      "特徵：輸入是影像，輸出也是對應結構的新影像。"
+    ],
+    "memoryHook": "記憶三種類型的輸入→輸出：Image-to-Image（影像→影像）。",
+    "visualCard": {
+      "badge": "轉換類型 1",
+      "headline": "Image-to-Image（如 pix2pix）",
+      "bullets": [
+        "白天街景 → 夜景街景",
+        "線稿素描 → 寫實彩色照片"
+      ]
+    },
+    "questionIds": [
+      "w11_7"
+    ]
+  },
+  {
+    "page": 28,
+    "unitId": "u8_3_gan_intro",
+    "title": "應用 2：Text-to-Image（文字到影像轉換）",
+    "pageType": "example",
+    "oneLiner": "輸入一句英文文字描述（例如「頭頂黑冠、黃胸的小鳥」），GAN 就能畫出符合文字敘述的小鳥照片！",
+    "visualGuide": [
+      "代表模型：StackGAN（2016）。",
+      "輸入是文字描述，輸出是對應影像。"
+    ],
+    "memoryHook": "Text-to-Image（文字→影像），也是現代 AI 繪圖的前身之一。",
+    "visualCard": {
+      "badge": "轉換類型 2",
+      "headline": "Text-to-Image（如 StackGAN）",
+      "bullets": [
+        "輸入文字描述 → 輸出寫實圖片"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 29,
+    "unitId": "u8_3_gan_intro",
+    "title": "應用 3：Semantic-to-Photo（語意圖到照片）",
+    "pageType": "example",
+    "oneLiner": "輸入像小畫家一樣塗好色塊的語意分割圖（紫=路、藍=車、綠=樹），GAN 能瞬間把色塊變成逼真的城市街景照片！",
+    "visualGuide": [
+      "輸入是語意分割標籤圖（本質上也是影像，故可視為 Image-to-Image 的一種），輸出是寫實照片。"
+    ],
+    "memoryHook": "考題第 7 題會考這三類轉換的輸入與輸出＋各舉一例！",
+    "visualCard": {
+      "badge": "轉換類型 3",
+      "headline": "Semantic-to-Photo（如 pix2pixHD）",
+      "bullets": [
+        "輸入語意色塊圖 → 輸出逼真街道照片",
+        "因輸入亦屬影像，可視為 Image-to-Image 特例"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 30,
+    "unitId": "u8_3_gan_intro",
+    "title": "應用 4：超解析度（SRGAN）",
+    "pageType": "example",
+    "oneLiner": "把馬賽克低畫質圖放大 4 倍成高清大圖：只用 MSE 会糊，加上 GAN 判別器後，連動物毛髮與紋理都清晰銳利！",
+    "visualGuide": [
+      "SRGAN 結合感知損失與對抗損失，重建高頻紋理細節。"
+    ],
+    "memoryHook": "超解析度再次證明「加上 D 判別器就不再模糊」。",
+    "visualCard": {
+      "badge": "轉換類型 4",
+      "headline": "SRGAN：對抗式超解析度",
+      "bullets": [
+        "重建銳利高頻紋理細節",
+        "避免傳統 MSE 造成的平滑糊感"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 31,
+    "unitId": "u8_3_gan_intro",
+    "title": "比喻理解 GAN（1）：偽鈔製造者 vs 鑑定專家",
+    "pageType": "concept",
+    "oneLiner": "把 GAN 想成一場貓捉老鼠遊戲：偽鈔製造者（Generator）想印以假亂真的鈔票，鑑定專家（Discriminator）想揪出破綻！",
+    "visualGuide": [
+      "雙方存在於同一個零和／對抗環境中。"
+    ],
+    "memoryHook": "這個經典比喻在簡答題第 12 題會直接考出來。",
+    "visualCard": {
+      "badge": "生活比喻 1",
+      "headline": "偽鈔製造者 (G) vs 鑑定專家 (D)",
+      "bullets": [
+        "G 目標：騙過鑑定專家",
+        "D 目標：識破所有偽鈔"
+      ]
+    },
+    "questionIds": [
+      "w11_12"
+    ]
+  },
+  {
+    "page": 32,
+    "unitId": "u8_3_gan_intro",
+    "title": "比喻理解 GAN（2）：一開始破綻百出",
+    "pageType": "concept",
+    "oneLiner": "訓練第 1 輪時，偽鈔師剛學畫畫，印出來的假鈔一看就超假，鑑定專家輕鬆全抓出來。",
+    "visualGuide": [
+      "初期 G 產生的圖片像雜訊或塗鴉，D 給予明確的回饋告訴 G 哪裡太假。"
+    ],
+    "memoryHook": "兩邊都是從零開始一起學的！",
+    "visualCard": {
+      "badge": "生活比喻 2",
+      "headline": "訓練初期：偽鈔做得很差，輕鬆被識破",
+      "bullets": [
+        "G 開始輸出粗糙假樣本",
+        "D 輕易分辨真假並回傳梯度"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 33,
+    "unitId": "u8_3_gan_intro",
+    "title": "比喻理解 GAN（3）：互相回饋、逐漸逼真",
+    "pageType": "concept",
+    "oneLiner": "被退件太多次後偽鈔師慢慢抓到訣竅，開始印得越來越像真鈔，逼得鑑定專家也得看得更仔細。",
+    "visualGuide": [
+      "「你差點就騙過我了」——D 的挑剔促使 G 不斷修補破綻。"
+    ],
+    "memoryHook": "沒有鑑定專家的高標準，偽鈔師就不會進步。",
+    "visualCard": {
+      "badge": "生活比喻 3",
+      "headline": "互相較勁：雙方逐漸進步",
+      "bullets": [
+        "D 的抓錯能力推動 G 提升畫質"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 34,
+    "unitId": "u8_3_gan_intro",
+    "title": "比喻理解 GAN（4）：雙方都練成頂級大師",
+    "pageType": "concept",
+    "oneLiner": "最後鑑定專家看得出極細微的瑕疵，也逼出偽鈔師能印出連專家都真假難辨的完美作品。",
+    "visualGuide": [
+      "雙方在動態競爭中共同成長。"
+    ],
+    "memoryHook": "這就是「對抗學習（Adversarial Learning）」的魅力。",
+    "visualCard": {
+      "badge": "生活比喻 4",
+      "headline": "高手過招：生成品質達到逼真水準",
+      "bullets": [
+        "雙方同步進化成頂尖高手"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 35,
+    "unitId": "u8_3_gan_intro",
+    "title": "對應回模型名稱：Generator 與 Discriminator",
+    "pageType": "concept",
+    "oneLiner": "正式名詞對號入座：偽鈔製造者 ＝ 生成器（Generator, G）；鑑定專家 ＝ 判別器（Discriminator, D）。",
+    "visualGuide": [
+      "Generator (G)：負責造假樣本。",
+      "Discriminator (D)：負責分辨真假。"
+    ],
+    "memoryHook": "英文拼法與縮寫 G / D 別混淆！",
+    "visualCard": {
+      "badge": "名詞對應",
+      "headline": "偽鈔師 = Generator ｜ 鑑定師 = Discriminator",
+      "bullets": [
+        "G：生成器",
+        "D：判別器"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 36,
+    "unitId": "u8_3_gan_intro",
+    "title": "G 與 D 各自的輸入與輸出",
+    "pageType": "concept",
+    "oneLiner": "G 吃進「一串隨機雜訊向量 z」，吐出「假樣本 G(z)」；D 吃進「真圖 x 或假圖 G(z)」，吐出「這張是真圖的機率」！",
+    "visualGuide": [
+      "Generator：輸入隨機雜訊 z → 輸出合成假樣本 G(z)。",
+      "Discriminator：輸入真實樣本 x 或生成樣本 G(z) → 輸出真偽機率（0~1）。"
+    ],
+    "memoryHook": "考題第 20 題直接問 G 與 D 的輸入輸出，回答這兩句拿滿分！",
+    "visualCard": {
+      "badge": "介面規格",
+      "headline": "G 與 D 的 Input / Output",
+      "bullets": [
+        "G：隨機雜訊 z → 合成樣本 G(z)",
+        "D：真實或生成樣本 → 真實機率 D(·)"
+      ]
+    },
+    "questionIds": [
+      "w11_20"
+    ]
+  },
+  {
+    "page": 37,
+    "unitId": "u8_3_gan_intro",
+    "title": "基本的 GAN 系統架構圖",
+    "pageType": "diagram",
+    "oneLiner": "左邊：隨機雜訊 z → Generator → 假圖；右邊：假圖跟真實資料集輪流送進 Discriminator 輸出 Real / Fake 機率。",
+    "visualGuide": [
+      "注意真實訓練圖片不進 Generator，而是直接跟 G 畫的假圖一起進 Discriminator 評審。"
+    ],
+    "memoryHook": "G 從頭到尾「沒看過真實圖片長怎樣」，全靠 D 傳回來的梯度去猜真實世界長怎樣！",
+    "visualCard": {
+      "badge": "系統架構",
+      "headline": "GAN 雙網路連接關係",
+      "bullets": [
+        "z → G → 假圖",
+        "真圖 ＋ 假圖 → D → 判斷 Real/Fake"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 38,
+    "unitId": "u8_4_gan_train",
+    "title": "GAN 損失函數（直覺版 BCE 對抗）",
+    "pageType": "formula",
+    "oneLiner": "D 本質上是二元分類器：真圖想輸出 1、假圖想輸出 0；G 則把假圖故意貼上標籤「1（真）」算 BCE，逼 D(G(z)) → 1！",
+    "visualGuide": [
+      "判別器 D 本質是二元交叉熵（BCE）：真圖標籤=1（希望 D(x)→1），假圖標籤=0（希望 D(G(z))→0）。",
+      "生成器 G 目標相反：希望 D(G(z))→1，做法是把生成圖標籤故意設為 1 再送進 D 算 BCE。",
+      "對照 VAE：VAE 算 MSE 逐像素平均而模糊；GAN 靠 D 評像不像真的，細節銳利。"
+    ],
+    "memoryHook": "考題：「為什麼稱為對抗？用 D(G(z)) 說明」→ 「D 希望 D(G(z))→0，G 希望 D(G(z))→1，目標相反」。",
+    "visualCard": {
+      "badge": "對抗目標",
+      "headline": "D 希望 D(G(z))→0 vs G 希望 D(G(z))→1",
+      "bullets": [
+        "D 任務：二元分類（真=1、假=0）",
+        "G 策略：把假圖標為 1 算 BCE，更新 G"
+      ],
+      "formula": "D: min BCE(D(x),1)+BCE(D(G(z)),0) ｜ G: min BCE(D(G(z)),1)"
+    },
+    "questionIds": [
+      "w11_21",
+      "w11_36",
+      "w11_42"
+    ]
+  },
+  {
+    "page": 39,
+    "unitId": "u8_4_gan_train",
+    "title": "GAN 訓練平衡點與為何不能只看 Loss 停訓",
+    "pageType": "concept",
+    "oneLiner": "GAN 追求的不是把 Loss 壓到 0，而是兩邊勢均力敵的平衡點（D 輸出約 0.5）；因為對手一直在變強，G 的 Loss 上升可能只是 D 變強了！",
+    "visualGuide": [
+      "一般網路 Loss 降就是變好；GAN 每次調一邊權重就改變另一邊的難度。",
+      "理論平衡點：D 完全分不出真假，輸出約 0.5。",
+      "為何不能看 Loss 停訓？G Loss 高不代表畫質差，可能只是 D 變太強。實務改看「生成影像肉眼檢查」或算「FID（越低越好）」。",
+      "若長期 D(真)=0.99、D(假)=0.01 → 代表 D 太強壓倒 G，G 學不到東西！"
+    ],
+    "memoryHook": "考題第 18 題 & 46 題核心：「Loss 取決於對手強弱，不可據此停訓，改看生成圖或 FID；平衡點 0.5；0.99/0.01 代表 D 壓倒 G」。",
+    "visualCard": {
+      "badge": "平衡哲學",
+      "headline": "GAN 平衡點 = 0.5 ｜ 評估改看生成圖或 FID",
+      "bullets": [
+        "Loss 反映雙方相對強弱，非絕對畫質",
+        "FID 衡量生成與真實分布距離（越低越好）"
+      ]
+    },
+    "questionIds": [
+      "w11_46"
+    ]
+  },
+  {
+    "page": 40,
+    "unitId": "u8_4_gan_train",
+    "title": "GAN 訓練流程總圖",
+    "pageType": "diagram",
+    "oneLiner": "看懂老師這張圖：雜訊進 G 產假圖 8，跟上面訓練集真圖 5, 0, 4, 1 一起交給紅色 Discriminator 判別 Real / Fake！",
+    "visualGuide": [
+      "訓練時 D 和 G 不能同時一起改權重，必須照第 41–45 頁的交替循環一步步來。"
+    ],
+    "memoryHook": "接下來五頁拆解「先凍 G 訓 D，再凍 D 訓 G」的標準舞步。",
+    "visualCard": {
+      "badge": "訓練總覽",
+      "headline": "手寫數字 GAN 訓練資料流",
+      "bullets": [
+        "G(noise) 產假數字 vs Training Set 真數字",
+        "送入 D 分辨 Real / Fake"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 41,
+    "unitId": "u8_4_gan_train",
+    "title": "訓練循環 Step 1：隨機產生雜訊向量 z",
+    "pageType": "concept",
+    "oneLiner": "第一動：從常態或均勻分布抽出一批隨機雜訊向量 z，當作畫畫的靈感種子。",
+    "visualGuide": [
+      "每次輸入不同的 z 才能讓生成器畫出不同樣貌的圖。"
+    ],
+    "memoryHook": "接下來 Step 1–4 是在訓練判別器 D（此時 G 不更新）。",
+    "visualCard": {
+      "badge": "Step 1",
+      "headline": "產生隨機雜訊向量 z",
+      "bullets": [
+        "提供多樣化輸入種子給生成器"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 42,
+    "unitId": "u8_4_gan_train",
+    "title": "訓練循環 Step 2：G 生成一批假樣本",
+    "pageType": "concept",
+    "oneLiner": "把雜訊 z 丟進生成器 G，讓它產出一批合成假樣本 G(z)。",
+    "visualGuide": [
+      "此時凍結 G 的權重，只拿這些剛出爐的假圖去考驗判別器 D。"
+    ],
+    "memoryHook": "這批假圖的標準答案標籤全部貼成「0（假）」。",
+    "visualCard": {
+      "badge": "Step 2",
+      "headline": "輸入 G 生成合成假樣本",
+      "bullets": [
+        "G(z) 作為 D 的負樣本（標籤=0）"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 43,
+    "unitId": "u8_4_gan_train",
+    "title": "訓練循環 Step 3：真圖＋假圖混合",
+    "pageType": "concept",
+    "oneLiner": "從真實資料集抽一批真圖（標籤=1），跟剛剛 G 生的假圖（標籤=0）混在一起交給判別器考場。",
+    "visualGuide": [
+      "注意考題第 31 題：「訓練 D 的那一步如何準備資料？」→ 就是 Step 1–3 這三句！"
+    ],
+    "memoryHook": "如果只給 D 看假圖或只看真圖，D 會偷懶全部猜 0 或全猜 1，一定要混合餵給它！",
+    "visualCard": {
+      "badge": "Step 3",
+      "headline": "真樣本（標籤 1）＋ 假樣本（標籤 0）混合",
+      "bullets": [
+        "建立真假對比的二元分類考題"
+      ]
+    },
+    "questionIds": [
+      "w11_31"
+    ]
+  },
+  {
+    "page": 44,
+    "unitId": "u8_4_gan_train",
+    "title": "訓練循環 Step 4：訓練並更新判別器 D 權重",
+    "pageType": "concept",
+    "oneLiner": "讓判別器 D 分類這批混合資料，計算 BCE 損失並只更新 D 的權重（抓出破綻變聰明）。",
+    "visualGuide": [
+      "D 的權重更新了，分辨真假的能力又更上一層樓。"
+    ],
+    "memoryHook": "鑑定專家進修完畢，下一步換偽鈔師進修！",
+    "visualCard": {
+      "badge": "Step 4",
+      "headline": "更新 Discriminator 權重",
+      "bullets": [
+        "D 學會分辨當下 G 的假圖與真圖"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 45,
+    "unitId": "u8_4_gan_train",
+    "title": "訓練循環 Step 5：凍結 D 的權重 → 更新 G！",
+    "pageType": "concept",
+    "oneLiner": "這一步「絕對要凍結 D 的權重」！讓 G 生圖送進 D 並標為「1（真）」算誤差，梯度穿過凍結的 D 回傳更新 G。",
+    "visualGuide": [
+      "為什麼一定要凍結 D？因為這步把假圖標成「真（1）」算損失，若沒凍結 D，D 自己就會學壞把假圖當真圖！",
+      "凍結後 D 扮演什麼角色？它仍負責計算輸出與回傳梯度，當作回饋橋樑指引 G 往哪改進。"
+    ],
+    "memoryHook": "第 11 週第 25 題超高頻考點：答出「不凍結會讓 D 學成把假圖當真，破壞判別力」＋「凍結後 D 提供回饋並傳遞梯度回 G」。",
+    "visualCard": {
+      "badge": "Step 5 關鍵",
+      "headline": "凍結判別器 D，利用 D 的梯度更新 G",
+      "bullets": [
+        "假圖標籤設為 1 算損失",
+        "凍結 D 避免教壞 D，同時保留梯度通道給 G"
+      ]
+    },
+    "questionIds": [
+      "w11_25"
+    ]
+  },
+  {
+    "page": 46,
+    "unitId": "u8_4_gan_train",
+    "title": "GAN 訓練過程中生成品質的演進（階段 1→5）",
+    "pageType": "example",
+    "oneLiner": "隨著 Step 1–5 反覆交替循環，從第 1 階段的純雜訊方塊，一路進化到第 5 階段輪廓清晰的合成影像。",
+    "visualGuide": [
+      "實務上正因 Loss 曲線不能直接反映好壞，工程師常常每幾個 epoch 就存圖肉眼看這個演進變化。"
+    ],
+    "memoryHook": "看生成圖片由糊變清，才是監控 GAN 訓練最踏實的方式。",
+    "visualCard": {
+      "badge": "演進實況",
+      "headline": "訓練早期 (1) → 晚期 (5) 品質躍升",
+      "bullets": [
+        "從雜訊逐步收斂成具結構與細節的影像"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 47,
+    "unitId": "u8_4_gan_train",
+    "title": "GAN 訓練三大挑戰與平均值判讀陷阱",
+    "pageType": "concept",
+    "oneLiner": "震盪不穩定（勿靠 Loss 停訓）、超參數極敏感（學習率失衡一方壓倒另一方）、模式崩潰（Mode Collapse 只畫 1 和 7）。",
+    "visualGuide": [
+      "1. 訓練不穩定：G/D 互相追趕震盪，不可只看 Loss 停訓，改看生成圖或 FID。",
+      "2. 超參數敏感：一方學習率過高就壓垮另一方（如 D 0.99 / G 0.01）。",
+      "3. 模式崩潰（Mode Collapse）：G 找到少數幾種騙過 D 的圖（如只畫 1 和 7）就一直重複畫，喪失多樣性。",
+      "考題陷阱：D 對生成圖平均輸出 0.7 不代表「過半騙過 D」（可能是極端 1 與 0.45 混出的平均，過 0.5 門檻不到一半），仍需看個別輸出或 FID！"
+    ],
+    "memoryHook": "Mode Collapse 口訣：「只會一招鮮，吃遍天下」——失去多樣性！",
+    "visualCard": {
+      "badge": "三大挑戰",
+      "headline": "不穩定 / 超參數敏感 / Mode Collapse",
+      "bullets": [
+        "Mode Collapse：找少數幾款偷懶重複生成",
+        "平均值 0.7 ≠ 多半過 0.5 門檻（小心統計陷阱）"
+      ]
+    },
+    "questionIds": [
+      "w11_1",
+      "w11_18",
+      "w11_37"
+    ]
+  },
+  {
+    "page": 48,
+    "unitId": "u8_4_gan_train",
+    "title": "GAN 的八大實際應用領域總覽",
+    "pageType": "concept",
+    "oneLiner": "從藝術創作、Deepfake、隱私合成資料、醫療資料擴增、手機攝影去雨、視訊壓縮到自動駕駛模擬街景。",
+    "visualGuide": [
+      "以下第 49–55 頁逐一展示各領域真實案例。"
+    ],
+    "memoryHook": "特別留意第 53 頁 NVIDIA Maxine（考題第 38 題直接考它！）。",
+    "visualCard": {
+      "badge": "應用地圖",
+      "headline": "GAN 在各產業的落地應用",
+      "bullets": [
+        "創意、醫療、攝影、視訊壓縮、自駕車"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 49,
+    "unitId": "u8_4_gan_train",
+    "title": "應用案例：創意產業（Logo 生成與 AI 藝術拍賣）",
+    "pageType": "example",
+    "oneLiner": "GAN 能一次批量生成上百種配色風格的 Logo 設計靈感，甚至生成的肖像畫作曾登上佳士得與蘇富比拍賣會！",
+    "visualGuide": [
+      "左圖：依顏色分類生成的 Logo 矩陣；右圖：拍賣成交的知名 GAN 藝術畫作。"
+    ],
+    "memoryHook": "生成式 AI 早在擴散模型前就透過 GAN 踏入藝術創作領域。",
+    "visualCard": {
+      "badge": "創意設計",
+      "headline": "批量生成 Logo 與 AI 拍賣畫作",
+      "bullets": [
+        "輔助設計師產生大量視覺草稿"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 50,
+    "unitId": "u8_4_gan_train",
+    "title": "應用案例：Deepfakes 與風格遷移（ArcaneGAN）",
+    "pageType": "example",
+    "oneLiner": "透過對抗訓練捕捉特定畫風或人臉表情特徵，實現逼真的換臉或動畫風格化轉換。",
+    "visualGuide": [
+      "如 ArcaneGAN 將真人人臉瞬間轉換為動畫影集畫風。"
+    ],
+    "memoryHook": "技術本身中立，但 Deepfake 也引發防偽與資安偵測研究需求。",
+    "visualCard": {
+      "badge": "人臉風格",
+      "headline": "ArcaneGAN 與影像風格轉換",
+      "bullets": [
+        "複製特定人臉特徵或動畫畫風"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 51,
+    "unitId": "u8_4_gan_train",
+    "title": "應用案例：醫療藥物開發與 CT 病灶資料擴增",
+    "pageType": "example",
+    "oneLiner": "稀有醫療影像很難收集；用 GAN 生成額外的肝臟病灶 CT 影像做資料擴增，能實質提高分類器的敏感度與特異度！",
+    "visualGuide": [
+      "文獻實證：敏感度從 78.6% 升至 85.7%，特異度從 88.4% 升至 92.4%。",
+      "同時可生成合成醫療影像保護病人隱私，也能產生候選分子輔助藥物開發。"
+    ],
+    "memoryHook": "當真實罕見樣本太少時，GAN 是非常強大的 Data Augmentation 幫手。",
+    "visualCard": {
+      "badge": "醫療貢獻",
+      "headline": "病灶 CT 資料擴增顯著提升診斷率",
+      "bullets": [
+        "解決醫療樣本稀缺與隱私問題",
+        "敏感度 78.6%→85.7%、特異度 88.4%→92.4%"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 52,
+    "unitId": "u8_4_gan_train",
+    "title": "應用案例：計算攝影（去雨絲與人臉屬性編輯）",
+    "pageType": "example",
+    "oneLiner": "條件式 GAN 能幫雨天照片「擦掉雨絲」，也能單純編輯人臉的髮色、年齡或是否戴眼鏡。",
+    "visualGuide": [
+      "De-raining cGAN：輸入下雨照片，還原乾淨無雨街景。",
+      "Invertible cGAN：精準微調人臉屬性。"
+    ],
+    "memoryHook": "透過條件控制，GAN 能精準修改畫面局部而不破壞原人臉身分。",
+    "visualCard": {
+      "badge": "智慧修圖",
+      "headline": "照片去雨絲（De-raining）與屬性編輯",
+      "bullets": [
+        "去除惡劣天候干擾或修改人臉屬性"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 53,
+    "unitId": "u8_4_gan_train",
+    "title": "應用案例：NVIDIA Maxine 視訊會議壓縮",
+    "pageType": "diagram",
+    "oneLiner": "打視訊電話不用整張高畫質畫面一直傳！只要傳第一張臉照片＋每格少少幾個臉部關鍵點，接收端本地 GPU 用 GAN 即時重建整張動態臉！",
+    "visualGuide": [
+      "傳統視訊傳整張畫面像素；NVIDIA Maxine 每格只傳「臉部關鍵點（Keypoints）」。",
+      "接收端用第一張原圖＋關鍵點，在本地 GPU 透過 GAN 重建後續講話畫面，頻寬省到極致！"
+    ],
+    "memoryHook": "考題第 38 題標準答案：「每一格只傳送臉部關鍵點；接收端的 GAN 利用第一張影像與關鍵點在本地 GPU 重建後續畫面」。",
+    "visualCard": {
+      "badge": "高頻考題",
+      "headline": "NVIDIA Maxine：只傳關鍵點省 10 倍頻寬",
+      "bullets": [
+        "第 1 幀原圖 ＋ 後續臉部關鍵點",
+        "接收端本地 GPU 用 GAN 重建視訊"
+      ]
+    },
+    "questionIds": [
+      "w11_38"
+    ]
+  },
+  {
+    "page": 54,
+    "unitId": "u8_4_gan_train",
+    "title": "應用案例：行銷素材（單張照生成任意姿勢模特兒）",
+    "pageType": "example",
+    "oneLiner": "電商模特兒只要拍一張正面照，就能用 GAN 生成各種擺拍姿勢展示衣服，而且加上判別器 D 才不會模糊！",
+    "visualGuide": [
+      "注意對比圖：只用逐像素損失的第 6~7 欄非常模糊；加上判別器 D 的第 8~9 欄細節就清楚得多！"
+    ],
+    "memoryHook": "這張實驗對比再次驗證了前面第 24 頁「不加 D 會糊、加了 D 就銳利」的鐵律。",
+    "visualCard": {
+      "badge": "電商應用",
+      "headline": "單張人像生成多姿勢（有 D 才清楚）",
+      "bullets": [
+        "第 6–7 欄（僅逐像素 Loss）→ 糊",
+        "第 8–9 欄（加判別器 D）→ 衣服紋理清晰"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 55,
+    "unitId": "u8_4_gan_train",
+    "title": "應用案例：自動駕駛（日間轉夜間／合成轉寫實）",
+    "pageType": "example",
+    "oneLiner": "雪地、暴雨、深夜的事故街景太難拍且太危險；用 GAN 把遊戲引擎合成的街景或白天畫面轉成逼真夜景來訓練自駕車！",
+    "visualGuide": [
+      "Domain Adaptation：把模擬器合成畫面轉為真實街景風格，低成本擴增極端長尾駕駛場景。"
+    ],
+    "memoryHook": "解決了自駕車「罕見極端天氣資料收集困難」的大難題。",
+    "visualCard": {
+      "badge": "自駕擴增",
+      "headline": "白天轉夜晚、合成街景轉寫實風格",
+      "bullets": [
+        "低成本產生大量極端駕駛訓練資料"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 56,
+    "unitId": "u8_5_diffusion",
+    "title": "Part 4：Diffusion Models（擴散模型）",
+    "pageType": "cover",
+    "oneLiner": "集大成者登場：既有不輸 GAN 的超銳利畫質，又有高多樣性且訓練穩定不崩潰，唯一的代價就是生成步數多比較慢！",
+    "visualGuide": [
+      "目前 Stable Diffusion、Midjourney、Sora 等現代生成模型的核心基礎。"
+    ],
+    "memoryHook": "把握最後 7 頁，考題幾乎全部集中在 Forward/Reverse、Time Embedding 與 Latent Diffusion！",
+    "visualCard": {
+      "badge": "Part 4",
+      "headline": "Diffusion Models 擴散模型序幕",
+      "bullets": [
+        "又銳利、又多元、又穩定（唯一缺點：慢）"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 57,
+    "unitId": "u8_5_diffusion",
+    "title": "熱力學擴散靈感：墨水滴入清水",
+    "pageType": "concept",
+    "oneLiner": "一滴墨水滴進清水會自然擴散成整杯混濁（Forward 加噪）；擴散模型訓練神經網路學會「把墨水倒帶收回來變回清晰畫作」（Reverse 去噪）！",
+    "visualGuide": [
+      "Forward / Diffusion Process：清晰圖片逐步加高斯雜訊變成純雜訊。",
+      "Reverse / Denoising Process：訓練網路一步步去除雜訊還原清晰圖片。"
+    ],
+    "memoryHook": "記住物理畫面：墨水擴散＝加雜訊；時光倒流還原墨水＝去雜訊生成。",
+    "visualCard": {
+      "badge": "物理靈感",
+      "headline": "墨水擴散（Forward）vs 時光倒流（Reverse）",
+      "bullets": [
+        "Forward：清晰圖 → 純雜訊",
+        "Reverse：純雜訊 → 清晰圖"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 58,
+    "unitId": "u8_5_diffusion",
+    "title": "Forward Process（前向加噪：固定免訓練）",
+    "pageType": "diagram",
+    "oneLiner": "拿真實圖片 x_0，在 T 個時間步（如 1000 步）裡每步加一點點高斯雜訊，直到 x_T 變成標準常態純雜訊——過程完全固定不用訓練！",
+    "visualGuide": [
+      "起點 x_0：清晰真實圖片；終點 x_T：近似標準常態分布 N(0, I) 的純雜訊。",
+      "Forward Process 是數學固定的加噪排程，不需要任何神經網路訓練！"
+    ],
+    "memoryHook": "考題第 8 題：「Forward 固定加高斯雜訊至純雜訊（不需訓練）；Reverse 逐步去噪還原（需要訓練神經網路）」。",
+    "visualCard": {
+      "badge": "前向過程",
+      "headline": "Forward Process：固定加噪，無需訓練",
+      "bullets": [
+        "x_0 → x_1 → ... → x_T（純高斯雜訊）",
+        "目的：製造一組組「帶雜訊圖 vs 剛加進去的雜訊」訓練題庫"
+      ]
+    },
+    "questionIds": [
+      "w11_8"
+    ]
+  },
+  {
+    "page": 59,
+    "unitId": "u8_5_diffusion",
+    "title": "Reverse Process（反向去噪：預測並減去雜訊）",
+    "pageType": "diagram",
+    "oneLiner": "神經網路不是一步直接吐出原圖，而是看著帶雜訊的 x_t 猜出「裡面被混了什麼雜訊」，減掉一點雜訊變 x_(t-1)，重複千百次回到 x_0！",
+    "visualGuide": [
+      "模型任務是 Noise Prediction（預測被加入的雜訊 ε_θ(x_t, t)），而不是直接從零畫出 x_0。",
+      "把 x_t 減去預測雜訊（簡化直覺）得到稍清晰的 x_(t-1)，循環直到 x_0。"
+    ],
+    "memoryHook": "考題：「U-Net 每步接收什麼、輸出什麼？」→ 「接收帶雜訊的影像 x_t 與時間步 t，輸出預測的雜訊；影像減去該預測雜訊得較清晰 x_(t-1)」。",
+    "visualCard": {
+      "badge": "反向過程",
+      "headline": "Reverse Process：猜出雜訊並減掉它",
+      "bullets": [
+        "訓練神經網路預測圖片裡混入的雜訊",
+        "多步迭代從 x_T 漸漸清晰回 x_0"
+      ]
+    },
+    "questionIds": [
+      "w11_39"
+    ]
+  },
+  {
+    "page": 60,
+    "unitId": "u8_5_diffusion",
+    "title": "Diffusion 架構：U-Net ＋ Time Embedding ＋ CLIP",
+    "pageType": "diagram",
+    "oneLiner": "核心骨幹是第 7 章學過的 U-Net！加上 Time Embedding 告訴它現在第幾步、文字透過 CLIP + Cross-Attention 注入引導方向！",
+    "visualGuide": [
+      "Backbone（U-Net）：輸入 x_t 與 t，輸出同樣大小的預測雜訊。",
+      "Time Embedding：類似 Transformer 的 Positional Encoding；告訴網路現在是第幾步（t 大雜訊多先猜大輪廓、t 小雜訊少精修細節）。",
+      "Conditioning（文字生圖）：先用 CLIP 把文字提示詞轉向量，透過 Cross-Attention 注入 U-Net 引導去噪方向。"
+    ],
+    "memoryHook": "兩個考題直接出在這頁：(1) Time Embedding 類似 Positional Encoding（原因：不同步數雜訊量與去噪處理不同）；(2) CLIP + Cross-Attention 注入提示詞。",
+    "visualCard": {
+      "badge": "網路構造",
+      "headline": "U-Net + Time Embedding + Cross-Attention",
+      "bullets": [
+        "U-Net：x_t + t → 預測雜訊",
+        "Time Embedding ≈ Positional Encoding",
+        "CLIP + Cross-Attention：注入文字 Prompt"
+      ]
+    },
+    "questionIds": [
+      "w11_17",
+      "w11_43"
+    ]
+  },
+  {
+    "page": 61,
+    "unitId": "u8_5_diffusion",
+    "title": "Latent Diffusion Models (LDM / Stable Diffusion)",
+    "pageType": "diagram",
+    "oneLiner": "直接在 512×512×3（約 78 萬個數值）像素空間跑千步太慢了！LDM 請出 VAE 先把圖壓小 48 倍到潛在空間做擴散，最後再用 VAE 放回原圖！",
+    "visualGuide": [
+      "1. Compression：用訓練好的 VAE Encoder 把 512×512×3（~78萬）壓成約 1.6 萬維的潛在空間。",
+      "2. Diffusion：在迷你的潛在空間中跑加噪與 U-Net 去噪，計算量暴降！",
+      "3. Reconstruction：最後用 VAE Decoder 還原成高清圖片（推論生成時不需 Encoder，直接從潛在雜訊開始）。"
+    ],
+    "memoryHook": "考題第 28 題：「LDM 先壓縮到潛在空間擴散最後再重建，大幅降計算量；壓縮與重建用的是前面學過的 VAE」。",
+    "visualCard": {
+      "badge": "計算瘦身",
+      "headline": "LDM (Stable Diffusion)：在 VAE 潛在空間擴散",
+      "bullets": [
+        "像素空間 (78 萬) → VAE 壓縮 (1.6 萬) 省算力",
+        "在潛在空間跑完去噪 → VAE Decoder 放大還原"
+      ]
+    },
+    "questionIds": [
+      "w11_28"
+    ]
+  },
+  {
+    "page": 62,
+    "unitId": "u8_5_diffusion",
+    "title": "三種生成模型終極比較：VAE vs GAN vs Diffusion",
+    "pageType": "comparison",
+    "oneLiner": "VAE 快又穩但模糊；GAN 銳利又快但難訓易 Mode Collapse；Diffusion 最銳利細緻、多樣性高又穩，唯獨多步去噪生成慢！",
+    "visualGuide": [
+      "生成品質：VAE 較模糊；GAN 銳利；Diffusion 銳利且細緻。",
+      "多樣性：VAE 高；GAN 易 Mode Collapse；Diffusion 高。",
+      "生成速度：VAE 快（一次）；GAN 快（一次）；Diffusion 慢（多步去噪）。",
+      "訓練穩定度：VAE 穩定；GAN 不穩定；Diffusion 穩定。"
+    ],
+    "memoryHook": "這張「生成模型不可能三角（品質・多樣性・速度）」總表至少對應 3 題簡答題，一定要徹底理解背後原因！",
+    "visualCard": {
+      "badge": "總結對照",
+      "headline": "VAE vs GAN vs Diffusion 總比較",
+      "bullets": [
+        "VAE：快・穩・高多樣・偏糊",
+        "GAN：快・銳利・不穩・易 Mode Collapse",
+        "Diffusion：最細緻・穩・高多樣・生成慢"
+      ]
+    },
+    "questionIds": [
+      "w11_16",
+      "w11_27"
+    ]
+  }
+]

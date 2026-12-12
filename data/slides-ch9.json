@@ -1,0 +1,1368 @@
+[
+  {
+    "page": 1,
+    "unitId": "u9_1_comp_base",
+    "title": "第 9 章：Network Compression 封面",
+    "pageType": "cover",
+    "oneLiner": "把動輒數 GB 的巨型深度模型成功塞進手機、手錶與自駕車裡，同時幾乎不掉準確率的四大絕技！",
+    "visualGuide": [
+      "四大支柱：剪枝（Pruning）、知識蒸餾（KD）、量化與聚類（Quantization/Clustering）、動態計算（Dynamic Computation）。"
+    ],
+    "memoryHook": "這章計算題很多（FP32→INT8、Clustering bits、群中心梯度、APoZ、T²、對稱量化誤差），每個都要親手算過一次！",
+    "visualCard": {
+      "badge": "章節總覽",
+      "headline": "Network Compression 四大武器",
+      "bullets": [
+        "剪枝（Pruning）：砍冗餘參數/神經元",
+        "蒸餾（KD）：名師帶小徒",
+        "量化（Quantization）：降位元表示",
+        "動態計算：依樣本難度省算力"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 2,
+    "unitId": "u9_1_comp_base",
+    "title": "Network Compression 定義與核心目標",
+    "pageType": "concept",
+    "oneLiner": "在盡量不影響模型表現的前提下，大幅砍掉參數量與計算需求，讓大模型能真正在資源有限裝置落地。",
+    "visualGuide": [
+      "保持準確率（或最小影響）同時降低模型儲存大小、參數量與推論運算需求。"
+    ],
+    "memoryHook": "關鍵平衡：壓縮不是無腦砍小，而是在「表現幾乎不掉」和「資源極大省下」之間找最佳解。",
+    "visualCard": {
+      "badge": "核心定義",
+      "headline": "什麼是 Network Compression？",
+      "bullets": [
+        "維持表現的前提下減少計算與參數量",
+        "提升模型在真實環境的實用性"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 3,
+    "unitId": "u9_1_comp_base",
+    "title": "為什麼需要模型壓縮？（邊緣部署四大痛點）",
+    "pageType": "concept",
+    "oneLiner": "行動裝置空間有限、輔助駕駛等即時系統不能容忍雲端 1 秒網路延遲，加上 RAM 搬運資料比純算術更耗電！",
+    "visualGuide": [
+      "1. 儲存限制：手機 Flash 裝不下數 GB 模型。",
+      "2. 計算效率與延遲：雲端連線不穩，邊緣運算才能保證低延遲（如自駕車）。",
+      "3. 邊緣裝置算力與功耗：減少頻繁 RAM 讀寫可省時又省電。"
+    ],
+    "memoryHook": "考題第 4 題：「降低儲存空間、降低推論延遲、降低記憶體存取需求、節省電力」任選兩項回答！",
+    "visualCard": {
+      "badge": "部署動機",
+      "headline": "為什麼不能全丟雲端算就好？",
+      "bullets": [
+        "空間限制：手機 Flash 容量有限",
+        "低延遲與離線可用（自駕安全）",
+        "省記憶體存取與省電"
+      ]
+    },
+    "questionIds": [
+      "w12_4"
+    ]
+  },
+  {
+    "page": 4,
+    "unitId": "u9_1_comp_base",
+    "title": "為什麼不直接從頭訓練一個小模型？",
+    "pageType": "concept",
+    "oneLiner": "小模型就像走崎嶇山路容易卡在山腰（局部最佳解）；大模型因為過度參數化，走的是平緩寬敞的高速公路，先到大谷底再壓縮比較容易！",
+    "visualGuide": [
+      "小模型雖有足夠容量運作，但直接從頭訓練的最佳化難度極高，易陷局部最佳解。",
+      "過參數化（Overparameterization）大模型創造了更平滑的損失地形，先訓大找好解再壓縮往往勝過直接訓小模型。"
+    ],
+    "memoryHook": "考題第 25 題標準答案：「過參數化大模型有更多可行最佳化路徑，易找到好解；先找到好解再壓縮往往優於直接從頭訓小模型」。",
+    "visualCard": {
+      "badge": "壓縮哲學",
+      "headline": "高速公路（先大再壓）vs 崎嶇山路（直接訓小）",
+      "bullets": [
+        "小模型難訓：易陷局部最佳解",
+        "大模型好訓：路徑多、地形平滑"
+      ]
+    },
+    "questionIds": [
+      "w12_25"
+    ]
+  },
+  {
+    "page": 5,
+    "unitId": "u9_1_comp_base",
+    "title": "同一座山：大模型 vs 小模型的損失地形",
+    "pageType": "diagram",
+    "oneLiner": "大模型和小模型面對同一組資料與任務（同一座山），但大模型身處更高維空間，擁有很多繞過障礙的通路。",
+    "visualGuide": [
+      "用「同一座損失地形」對照兩者搜尋路徑的難易度差異。"
+    ],
+    "memoryHook": "高維度就像多開了好幾條立體交流道，讓你不用死卡在一個局部坑洞裡。",
+    "visualCard": {
+      "badge": "地形比喻",
+      "headline": "相同任務與資料下的高維路徑優勢",
+      "bullets": [
+        "高維空間提供更多繞過局部極小值的路徑"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 6,
+    "unitId": "u9_1_comp_base",
+    "title": "Overparameterization（過參數化）",
+    "pageType": "concept",
+    "oneLiner": "參數量超過訓練樣本數後，高維空間出現平坦寬闊的好解，竟然讓測試集泛化能力反而變更好！",
+    "visualGuide": [
+      "傳統統計認為參數不該多於樣本數，否則必過擬合。",
+      "現代深度學習顯示高度過參數化能讓損失地形更平滑，「平坦的解」通常泛化能力更好。"
+    ],
+    "memoryHook": "平坦極小值（Flat Minima）代表權重微偏一點點也不會讓 Loss 暴衝，因此泛化佳。",
+    "visualCard": {
+      "badge": "打破傳統",
+      "headline": "過參數化反而能提升泛化能力",
+      "bullets": [
+        "高維空間讓損失地形變得平滑",
+        "平坦的解通常具更佳泛化表現"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 7,
+    "unitId": "u9_1_comp_base",
+    "title": "Double Descent（雙重下降現象）",
+    "pageType": "diagram",
+    "oneLiner": "隨參數增多，測試誤差先降、在過擬合臨界點衝高、接著進入高度過參數化後竟然「第二次下降」！",
+    "visualGuide": [
+      "傳統 U 型曲線只看到前面「先降後升」。",
+      "現代發現超過插值門檻後出現 Double Descent，測試誤差再次下降。"
+    ],
+    "memoryHook": "考題第 9 週啟示：「高度過參數化仍可能找到泛化良好的解，因此不能單憑參數量判定模型泛化能力」。",
+    "visualCard": {
+      "badge": "關鍵現象",
+      "headline": "Double Descent（雙重下降）",
+      "bullets": [
+        "測試誤差：下降 → 上升 → 高度過參數化後再次下降",
+        "打破「參數越多必越過擬合」的迷思"
+      ]
+    },
+    "questionIds": [
+      "w12_9"
+    ]
+  },
+  {
+    "page": 8,
+    "unitId": "u9_2_weight_pruning",
+    "title": "Network Pruning（網路剪枝）序幕",
+    "pageType": "cover",
+    "oneLiner": "就像修剪盆栽枯枝：把訓練好模型裡對結果沒貢獻的連接或整顆神經元剪掉！",
+    "visualGuide": [
+      "分為兩大路線：Weight Pruning（剪單條連線）與 Neuron Pruning（剪整顆神經元）。"
+    ],
+    "memoryHook": "後面幾頁的核心對比：Weight Pruning 難加速、Neuron Pruning 才真能加速！",
+    "visualCard": {
+      "badge": "Pruning",
+      "headline": "Network Pruning 兩大路線",
+      "bullets": [
+        "Weight Pruning：非結構化（剪連接）",
+        "Neuron Pruning：結構化（剪神經元）"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 9,
+    "unitId": "u9_2_weight_pruning",
+    "title": "圖解：剪權重（左）vs 剪神經元（右）",
+    "pageType": "diagram",
+    "oneLiner": "左邊只拔掉幾條線（網路外框尺寸沒變、變稀疏）；右邊直接把整顆圓圈連同進出線全拔掉（網路直接瘦一圈）！",
+    "visualGuide": [
+      "Weight Pruning：移除部分連線，矩陣大小不變但內部變零。",
+      "Neuron Pruning：移除整顆神經元，矩陣整行整列直接縮小。"
+    ],
+    "memoryHook": "一眼分出「非結構化」vs「結構化」的視覺差異。",
+    "visualCard": {
+      "badge": "視覺對比",
+      "headline": "Pruning Weights vs Pruning Neurons",
+      "bullets": [
+        "左（Weights）：掏空部分連線，矩陣維度不變",
+        "右（Neurons）：拔除整顆神經元，維度縮小"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 10,
+    "unitId": "u9_2_weight_pruning",
+    "title": "Weight Pruning 基本概念",
+    "pageType": "concept",
+    "oneLiner": "移除神經元之間權重很小的個別連線，大幅減少非零連接數量。",
+    "visualGuide": [
+      "認為接近 0 的權重對輸出幾乎沒有貢獻，可直接歸零移除。"
+    ],
+    "memoryHook": "只移除單條連線而不考慮整體矩陣形狀，屬於非結構化剪枝。",
+    "visualCard": {
+      "badge": "權重剪枝",
+      "headline": "Weight Pruning：移除個別權重連接",
+      "bullets": [
+        "減少非零連接數與冗餘參數"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 11,
+    "unitId": "u9_2_weight_pruning",
+    "title": "Weight Pruning 三步驟流程",
+    "pageType": "concept",
+    "oneLiner": "先正常把完整網路訓好（學連接性）→ 把絕對值小於門檻的權重設為 0 → 對剩下來的稀疏連接微調重訓！",
+    "visualGuide": [
+      "1. 學習連接性：完整訓練模型。",
+      "2. 剪去低權重連接：將 |w| < 門檻者設為 0。",
+      "3. 微調稀疏網路：固定 0 值重新訓練剩下連接以恢復準確率。"
+    ],
+    "memoryHook": "口訣：「完整訓 → 剪小權重（|w|<閾值）→ 微調恢復」。",
+    "visualCard": {
+      "badge": "標準三步",
+      "headline": "Train → Prune (|w| < θ) → Fine-tune",
+      "bullets": [
+        "先建立所有連接，再依權重絕對值剪枝",
+        "剪完必經微調補回表現"
+      ]
+    },
+    "questionIds": [
+      "w12_6"
+    ]
+  },
+  {
+    "page": 12,
+    "unitId": "u9_2_weight_pruning",
+    "title": "Weight Pruning 為何常「檔案不縮小、速度沒變快」？",
+    "pageType": "concept",
+    "oneLiner": "若仍用密集矩陣存檔，0 照樣佔滿空間（需改 CSR/CSC 格式）；若硬體不支援稀疏計算，GPU 照乘 0 甚至因索引跳躍更慢！",
+    "visualGuide": [
+      "1. 非結構化剪枝形成不規則稀疏矩陣。",
+      "2. 檔案沒變小原因：仍使用一般密集矩陣儲存 0 值；解法為改用 CSR / CSC 稀疏格式只存非零值。",
+      "3. 速度沒加速原因：硬體或運算函式庫不支援高效稀疏運算，照常計算 0 值或被額外索引開銷拖慢。"
+    ],
+    "memoryHook": "第 12 週第 1 題標準答案！75% 為 0 卻沒省空間也沒加速的兩大原因務必分開解釋清楚。",
+    "visualCard": {
+      "badge": "實務瓶頸",
+      "headline": "75% 稀疏卻沒縮檔也沒變快的原因",
+      "bullets": [
+        "檔案沒小：仍用密集格式存 0（需改 CSR/CSC）",
+        "速度沒快：硬體不支援稀疏運算或有額外開銷"
+      ]
+    },
+    "questionIds": [
+      "w12_1"
+    ]
+  },
+  {
+    "page": 13,
+    "unitId": "u9_2_weight_pruning",
+    "title": "實測陷阱：剪掉 75% 參數，Speedup 竟小於 1（開倒車）！",
+    "pageType": "example",
+    "oneLiner": "實驗圖表顯示多層卷積就算稀疏率高達 75%，沒有專用硬體時實際加速比只有零點幾，跑得比沒剪還慢！",
+    "visualGuide": [
+      "Sparsity = 0 的比例（約 75%）；Speedup < 1 表示運算反而變慢。",
+      "這就是業界更常採用下一頁「結構化剪枝（Neuron Pruning）」的原因！"
+    ],
+    "memoryHook": "看清圖表：理論省 75% 參數 ≠ 實務有 4 倍加速，甚至可能開倒車。",
+    "visualCard": {
+      "badge": "實驗警訊",
+      "headline": "Sparsity 75% → Speedup < 1",
+      "bullets": [
+        "不規則稀疏破壞 GPU 平行連續記憶體存取",
+        "促成結構化 Neuron Pruning"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 14,
+    "unitId": "u9_3_neuron_pruning",
+    "title": "Neuron Pruning（結構化剪枝）",
+    "pageType": "concept",
+    "oneLiner": "把整顆神經元（與它所有進出連線）直接刪掉，矩陣整列整行縮小，一般 GPU 不用特殊稀疏支援也能真正加速！",
+    "visualGuide": [
+      "屬於「結構化剪枝（Structured Pruning）」。",
+      "優點：硬體極度友好，算力與記憶體真實下降；缺點：一次拿掉整顆，準確率損失較單剪權重大。"
+    ],
+    "memoryHook": "對比記憶：Weight Pruning＝非結構化（不規則、難加速）；Neuron Pruning＝結構化（矩陣變小、硬體友好真加速）。",
+    "visualCard": {
+      "badge": "結構化剪枝",
+      "headline": "Neuron Pruning：整顆移除，真能硬體加速",
+      "bullets": [
+        "直接刪除整顆神經元與相關連接",
+        "矩陣維度真實縮小，一般硬體皆能加速"
+      ]
+    },
+    "questionIds": [
+      "w12_2"
+    ]
+  },
+  {
+    "page": 15,
+    "unitId": "u9_3_neuron_pruning",
+    "title": "Neuron Pruning 三步流程",
+    "pageType": "concept",
+    "oneLiner": "訓練完整網路 → 用重要性指標（如 APoZ）剪掉不重要神經元 → 微調恢復準確率。",
+    "visualGuide": [
+      "如何決定哪顆神經元該剪？不像 Weight Pruning 直接看權重絕對值，必須看整顆神經元的輸出貢獻（見下一頁 APoZ）。"
+    ],
+    "memoryHook": "流程一樣是 Train → Prune → Fine-tune，只差在挑誰剪的標準變成 APoZ！",
+    "visualCard": {
+      "badge": "剪枝流程",
+      "headline": "完整訓練 → 指標評估剪整顆 → 微調",
+      "bullets": [
+        "關鍵在於「如何定義整顆神經元重不重要」"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 16,
+    "unitId": "u9_3_neuron_pruning",
+    "title": "要剪哪顆神經元？APoZ 指標與計算",
+    "pageType": "formula",
+    "oneLiner": "APoZ ＝ 神經元經過 ReLU 後輸出等於 0 的比例！越常輸出 0 代表幾乎都在發呆沒貢獻，APoZ 越高越應該優先剪掉！",
+    "visualGuide": [
+      "APoZ（Average Percentage of Zeros）：統計資料集中，某神經元經 ReLU 後輸出為 0 的次數比例。",
+      "例：1000 張圖有 950 次輸出 0 → APoZ = 95%。",
+      "題庫第 28 題：500 次輸入中 A 有 425 次為 0（APoZ=85%）、B 有 100 次為 0（APoZ=20%）→ 優先剪除 A！"
+    ],
+    "memoryHook": "別搞反方向：APoZ「越高」＝越常輸出 0＝越沒用＝越優先剪除！",
+    "visualCard": {
+      "badge": "重要指標",
+      "headline": "APoZ = ReLU 輸出為 0 的比例（越高越該剪）",
+      "bullets": [
+        "A: 425/500 = 85%（幾乎都在睡覺 → 優先剪）",
+        "B: 100/500 = 20%（常有貢獻 → 保留）"
+      ],
+      "formula": "APoZ = (輸出為 0 的次數) / (總輸入次數)"
+    },
+    "questionIds": [
+      "w12_28"
+    ]
+  },
+  {
+    "page": 17,
+    "unitId": "u9_3_neuron_pruning",
+    "title": "迭代少量剪枝（Iterative Trimming）",
+    "pageType": "diagram",
+    "oneLiner": "一次全剪完會救不回來！每輪只用 APoZ 剪一小部分（例如 10%），沿用剩下權重並微調恢復，再剪下一輪。",
+    "visualGuide": [
+      "1. Prune：剪掉一小部分高 APoZ 神經元。",
+      "2. Weight Initialization：沿用（繼承）剪枝前保留的權重，不可隨意重設。",
+      "3. Retraining：微調恢復表現，再進下一輪。"
+    ],
+    "memoryHook": "考題第 27 題：「一次剪太多準確率會無法恢復，應採多輪少量剪枝，每輪繼承保留的權重並微調恢復再重估」。",
+    "visualCard": {
+      "badge": "安全策略",
+      "headline": "多輪少量剪枝（每輪 10% ＋ 繼承權重微調）",
+      "bullets": [
+        "避免一次砍太重造成不可逆準確率崩跌",
+        "沿用剪枝前權重微調後再評下一輪"
+      ]
+    },
+    "questionIds": [
+      "w12_27"
+    ]
+  },
+  {
+    "page": 18,
+    "unitId": "u9_3_neuron_pruning",
+    "title": "剪枝後該沿用權重還是重新隨機初始化？",
+    "pageType": "comparison",
+    "oneLiner": "實驗證明直接隨機重設權重（從頭訓練）會讓一堆神經元死掉變成全 0，資源利用率差；沿用（繼承）剪枝前權重表現最好！",
+    "visualGuide": [
+      "左圖（繼承權重）：有效神經元多，表現佳。",
+      "右圖（從頭隨機初始化）：大量神經元輸出變 0，有效容量下降。"
+    ],
+    "memoryHook": "這頁給出了「為何要繼承權重」的實驗證據；下一頁則介紹神奇的第三個選項！",
+    "visualCard": {
+      "badge": "實驗對比",
+      "headline": "繼承權重 vs 隨機重新初始化",
+      "bullets": [
+        "隨機重訓容易產生大量死掉（輸出為 0）的神經元"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 19,
+    "unitId": "u9_3_neuron_pruning",
+    "title": "Lottery Ticket Hypothesis（中獎彩券假說）",
+    "pageType": "concept",
+    "oneLiner": "第三種選擇：把剪出來的小網路「倒回訓練開始前的原始初始值」從頭重訓，竟能追上大網路！但換組新的隨機初始值就不行。",
+    "visualGuide": [
+      "核心發現：大網路裡藏著特定「子網路結構＋原始初始值」的 Winning Ticket（中獎彩券）。",
+      "倒回原本初始值單獨訓 → 表現接近原網路；換新隨機初始值重訓 → 表現變差。",
+      "比喻：訓大網路就像一次買很多張彩券；直接訓小模型像只買一張，很難中獎（但後續結構化剪枝研究曾提出不同觀察）。"
+    ],
+    "memoryHook": "考題第 19 題：「結構與原始初始化共同形成 winning ticket；換新隨機初始值不保證保有此優勢」。",
+    "visualCard": {
+      "badge": "經典假說",
+      "headline": "中獎彩券 = 稀疏結構 ＋ 原本的初始值",
+      "bullets": [
+        "還原至訓練前初始值單獨重訓 → 表現優異",
+        "換全新隨機初始值 → 失去優勢"
+      ]
+    },
+    "questionIds": [
+      "w12_19"
+    ]
+  },
+  {
+    "page": 20,
+    "unitId": "u9_4_kd",
+    "title": "Knowledge Distillation（知識蒸餾）序幕",
+    "pageType": "cover",
+    "oneLiner": "換個思路不硬剪大模型：改讓訓練好的「名師大模型」開小灶，手把手把畢生功力傳授給輕巧的「學生小模型」！",
+    "visualGuide": [
+      "不再只從原網路砍參數，而是直接設計一個輕量學生網路去模仿龐大教師網路。"
+    ],
+    "memoryHook": "知識蒸餾重點：溫度係數 T 的意義、Loss 為何乘 T²、以及三種蒸餾（Response / Feature / Relation）。",
+    "visualCard": {
+      "badge": "KD 序幕",
+      "headline": "名師帶高徒：教師教出輕量學生模型",
+      "bullets": [
+        "跨架構可遷移知識（師生結構不須相同）"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 21,
+    "unitId": "u9_4_kd",
+    "title": "學生模型的雙重訓練目標",
+    "pageType": "diagram",
+    "oneLiner": "學生同時向兩邊看齊：一邊對照標準答案（True Label），一邊偷學教師模型輸出的機率分布（Soft Label）！",
+    "visualGuide": [
+      "目標 1：跟真實標準答案之間的 Loss（確保答對）。",
+      "目標 2：跟教師模型輸出之間的 Loss（學習教師對各類別的相似判斷）。"
+    ],
+    "memoryHook": "雙管齊下：既要寫對標準答案，又要學老師的思考脈絡。",
+    "visualCard": {
+      "badge": "雙重目標",
+      "headline": "學生 Loss = 真實標籤 Loss + 教師輸出 Loss",
+      "bullets": [
+        "同時兼顧正確率與老師的泛化直覺"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 22,
+    "unitId": "u9_4_kd",
+    "title": "Knowledge Distillation 基本四步驟",
+    "pageType": "concept",
+    "oneLiner": "先訓好高準確率大老師 → 算出軟標籤 → 設定溫度係數 T 平滑分布 → 聯合訓練學生模型。",
+    "visualGuide": [
+      "1. 訓練 Teacher Model（大型高準確率）。",
+      "2. 準備 Soft Labels（教師的輸出機率分布）。",
+      "3. 定義 Temperature T 平滑分布。",
+      "4. 訓練 Student Model。"
+    ],
+    "memoryHook": "重點在步驟 2 的軟標籤與步驟 3 的溫度 T，接下來三頁詳解！",
+    "visualCard": {
+      "badge": "基本流程",
+      "headline": "訓教師 → 產軟標籤 → 調溫度 T → 訓學生",
+      "bullets": [
+        "教師固定不更新，專心當學生的指導老師"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 23,
+    "unitId": "u9_4_kd",
+    "title": "什麼是 Soft Label（軟標籤）？",
+    "pageType": "concept",
+    "oneLiner": "Hard Label 只寫 [1, 0, 0]（是貓、其他全 0）；Soft Label 保留教師對所有類別的機率強弱，例如 [貓 0.8, 狗 0.15, 狐狸 0.05]，透露「貓有點像狗」！",
+    "visualGuide": [
+      "Hard Label：One-hot 只指出單一正確類別，丟失類別關係。",
+      "Soft Label：教師 Softmax 輸出的完整機率分布，保留了「預測強度」與「類別間相似性」。"
+    ],
+    "memoryHook": "考題第 16 題：「Soft Label 保留各類別預測強度與相似資訊；Hard Label 僅指出單一類別」。",
+    "visualCard": {
+      "badge": "黑暗知識",
+      "headline": "Soft Label [0.8, 0.15, 0.05] vs Hard Label [1, 0, 0]",
+      "bullets": [
+        "軟標籤教學生「誰跟誰比較像」",
+        "這是教師強大泛化能力的來源"
+      ]
+    },
+    "questionIds": [
+      "w12_16"
+    ]
+  },
+  {
+    "page": 24,
+    "unitId": "u9_4_kd",
+    "title": "Softmax Temperature（溫度係數 T）公式",
+    "pageType": "formula",
+    "oneLiner": "在 Softmax 指數裡把分數除以 T：T=1 是標準 Softmax；T 調大時大家差距縮小，機率分布變平緩！",
+    "visualGuide": [
+      "q_i = exp(z_i / T) / Σ_j exp(z_j / T)。",
+      "T 越大 → 分布越平滑（Soft）；T 越小 → 分布越尖銳（Sharp）。"
+    ],
+    "memoryHook": "記住除數 T 越大，所有 logits 被拉近，小機率尾巴就能浮出水面。",
+    "visualCard": {
+      "badge": "平滑控制",
+      "headline": "Softmax(z / T)：溫度 T 控制平緩度",
+      "bullets": [
+        "T = 1：標準 Softmax",
+        "T > 1：壓平差距、凸顯小機率類別關係"
+      ],
+      "formula": "p_i = exp(z_i / T) / Σ exp(z_j / T)"
+    },
+    "questionIds": []
+  },
+  {
+    "page": 25,
+    "unitId": "u9_4_kd",
+    "title": "Temperature 效果實例（T=1 vs T=5）",
+    "pageType": "example",
+    "oneLiner": "老師 logits=[5, 2, 0] 在 T=1 時貓=0.946 幾乎獨霸、狗跟狐狸幾乎學不到；調成 T=5 後變成 [0.52, 0.29, 0.19]，類別關係立刻浮現！",
+    "visualGuide": [
+      "T=1 時：貓 0.946、狗 0.047、狐狸 0.006（過於尖銳）。",
+      "T=5 時：貓 0.52、狗 0.29、狐狸 0.19（平滑分布，學生能看出狗比狐狸更像貓）。",
+      "注意：T 只用在訓練時學生學老師的那一項，推論上線時固定用 T = 1！"
+    ],
+    "memoryHook": "考題第 14 題：「提高 T 使分布更平滑，降低最高類相對優勢，讓其他類別相對機率更容易被學生學到」。",
+    "visualCard": {
+      "badge": "數值實例",
+      "headline": "T = 1 [0.95, 0.05, 0.006] → T = 5 [0.52, 0.29, 0.19]",
+      "bullets": [
+        "推論時依然使用 T = 1",
+        "訓練時高 T 專門用來「打開」小類別資訊"
+      ]
+    },
+    "questionIds": [
+      "w12_14"
+    ],
+    "interactiveKey": "kd_temp"
+  },
+  {
+    "page": 26,
+    "unitId": "u9_4_kd",
+    "title": "Knowledge Distillation 完整 Loss 與為何乘 T²？",
+    "pageType": "formula",
+    "oneLiner": "L = α · CE(y, softmax(z_s)) + (1 − α) · T² · KL(softmax(z_t/T) ∥ softmax(z_s/T))；前面一定要乘 T² 補償高溫造成梯度變小！",
+    "visualGuide": [
+      "第一項 L_hard：學生 (T=1) 與真實標籤 y 的 Cross-Entropy。",
+      "第二項 L_soft：師生在相同溫度 T 下的 KL Divergence。",
+      "為何乘 T²？因 logits 除以 T 會使蒸餾項的梯度縮小約 1/T² 倍，乘回 T² 才不會讓軟標籤訊號被第一項淹沒！"
+    ],
+    "memoryHook": "第 12 週第 17 題必考公式與原因：L_hard (T=1 CE)、L_soft (同 T 之 KL)、乘 T² 補償溫度升高造成梯度縮小！",
+    "visualCard": {
+      "badge": "必考公式",
+      "headline": "Loss = α·L_hard + (1−α)·T²·L_soft",
+      "bullets": [
+        "L_hard：T=1 與真標籤之 Cross-Entropy",
+        "L_soft：同溫度 T 下師生機率之 KL 散度",
+        "乘 T²：補償 logits/T 造成的 1/T² 梯度縮水"
+      ],
+      "formula": "L = α·CE + (1−α)·T²·KL"
+    },
+    "questionIds": [
+      "w12_17"
+    ],
+    "interactiveKey": "kd_temp"
+  },
+  {
+    "page": 27,
+    "unitId": "u9_4_kd",
+    "title": "知識蒸餾特點（1/2）：跨資料泛化力",
+    "pageType": "concept",
+    "oneLiner": "就算學生沒看過某些冷門類別樣本，因為它學會了教師腦中「各類別的相似地圖」，依然有機會推斷出沒看過的樣本！",
+    "visualGuide": [
+      "學習的不是死背標籤，而是類別之間的結構關係。",
+      "舉例：沒看過特定品種的狗，但知道它跟一般狗很像、跟車不像。"
+    ],
+    "memoryHook": "軟標籤傳遞的是「老師的世界觀（泛化能力）」。",
+    "visualCard": {
+      "badge": "泛化遷移",
+      "headline": "沒看過的資料也有機會推對",
+      "bullets": [
+        "學到類別間相似結構，超越硬標籤限制"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 28,
+    "unitId": "u9_4_kd",
+    "title": "知識蒸餾特點（2/2）：架構不限但需重訓",
+    "pageType": "concept",
+    "oneLiner": "老師可以是巨大的 ResNet-152、學生可以是輕量 MobileNet 甚至不同族網路（不限架構），但蒸餾過程一樣要拿大量資料耗時訓練。",
+    "visualGuide": [
+      "老師與學生網路架構可以完全不同（不像剪枝必須基於原網路）。",
+      "代價是仍需要完整訓練資料與較長訓練時間（先訓大老師，再蒸餾訓學生）。"
+    ],
+    "memoryHook": "下面第 29–33 頁將蒸餾細分為三大類型：Response / Feature / Relation！",
+    "visualCard": {
+      "badge": "架構自由",
+      "headline": "師生架構可不同，但仍需資料與時間訓練",
+      "bullets": [
+        "不限定師生同架構",
+        "仍是完整訓練過程，需要足夠訓練資料"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 29,
+    "unitId": "u9_4_kd",
+    "title": "蒸餾類型 1：Response-Based KD（學最後輸出）",
+    "pageType": "diagram",
+    "oneLiner": "只模仿老師最後一層的 Soft Label 機率輸出，實作最簡單、計算最省，但若師生深度差太多，小學生只學結果不懂中間過程。",
+    "visualGuide": [
+      "學習目標：最後輸出的軟標籤分布。",
+      "優點：實作最簡單、不需管中間層長怎樣、計算成本最低。",
+      "缺點：沒學中間過程，若師生深度差異過大，學生難以體會老師如何推論。"
+    ],
+    "memoryHook": "三種蒸餾比喻：Response-Based＝只對老師的「最終考卷答案分布」。",
+    "visualCard": {
+      "badge": "KD 類型 1",
+      "headline": "Response-Based：只模仿最後輸出機率",
+      "bullets": [
+        "優點：實作簡、成本低",
+        "缺點：沒學中間過程，極小學生較難學精"
+      ]
+    },
+    "questionIds": [
+      "w12_22"
+    ]
+  },
+  {
+    "page": 30,
+    "unitId": "u9_4_kd",
+    "title": "蒸餾類型 2：Feature-Based KD（學中間層特徵圖）",
+    "pageType": "diagram",
+    "oneLiner": "不只對答案，連老師「中間層算出來的特徵圖」都要學生長得像！若師生通道數不同（如 512 vs 128），就在學生後加 1×1 Conv 對齊維度！",
+    "visualGuide": [
+      "學習目標：中間層特徵圖（常用 MSE 拉近距離）。",
+      "通道不齊問題：老師通道多（如 512 或 1024）、學生通道少（如 128 或 256）。",
+      "標準解法：在學生特徵圖後接一個「輸入 128 → 輸出 512 的 1×1 Convolution」投影對齊後再算 MSE。"
+    ],
+    "memoryHook": "考題第 21 題：「通道數 512 vs 128 怎麼算 MSE？」→ 「在學生特徵圖後加入輸入 128、輸出 512 的 1×1 Convolution 投影至相同維度」！",
+    "visualCard": {
+      "badge": "KD 類型 2",
+      "headline": "Feature-Based：學中間特徵（1×1 Conv 對齊）",
+      "bullets": [
+        "逼迫學生中間層特徵圖逼近老師",
+        "通道數不同 → 加 1×1 Conv 投影對齊再算 MSE"
+      ]
+    },
+    "questionIds": [
+      "w12_21"
+    ]
+  },
+  {
+    "page": 31,
+    "unitId": "u9_4_kd",
+    "title": "Feature-Based KD 的優缺點",
+    "pageType": "concept",
+    "oneLiner": "效果通常比只學最終輸出更好（尤其學生模型極小時），但多了中間層 Loss 計算且得煩惱哪一層要對齊哪一層。",
+    "visualGuide": [
+      "優點：效果常優於 Response-Based，特別適合極小學生模型。",
+      "缺點：訓練計算量變大，且需人工挑選師生對應層（Layer Mapping）。"
+    ],
+    "memoryHook": "想跳過「維度對不齊、要選哪層對齊」的麻煩？看下一頁的 Relation-Based！",
+    "visualCard": {
+      "badge": "KD 類型 2 評析",
+      "headline": "Feature-Based 優缺點",
+      "bullets": [
+        "優：學到解題過程，極小模型效果更好",
+        "缺：計算量增、需挑選對應層與轉接頭"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 32,
+    "unitId": "u9_4_kd",
+    "title": "蒸餾類型 3：Relation-Based KD（學樣本幾何關係）",
+    "pageType": "diagram",
+    "oneLiner": "不管單張圖的特徵數字是多少，只在乎「在 Batch 裡，A 跟 B 距離近、A 跟 C 距離遠」的幾何相對關係！",
+    "visualGuide": [
+      "作法：一次餵一個 Batch（如 A, B, C），老師算「A-B 距離」與「A-C 距離」，學生也要讓自己的空間裡 A-B 近、A-C 遠。",
+      "維護整個特徵空間的幾何結構，特別適合人臉辨識與以圖搜圖！"
+    ],
+    "memoryHook": "考題第 20 題：人臉辨識要保留人臉間相似關係且師生維度不同 → 選 Relation-Based KD！",
+    "visualCard": {
+      "badge": "KD 類型 3",
+      "headline": "Relation-Based：學樣本間距離與幾何結構",
+      "bullets": [
+        "重點不在單圖特徵，而在樣本彼此相似距離",
+        "極適合人臉辨識與影像檢索"
+      ]
+    },
+    "questionIds": [
+      "w12_20"
+    ]
+  },
+  {
+    "page": 33,
+    "unitId": "u9_4_kd",
+    "title": "Relation-Based KD 的優點與 O(N²) 成本",
+    "pageType": "concept",
+    "oneLiner": "因為「兩點距離」算出來都只是一個純量數字，師生特徵維度不同也完全免轉接頭！但要算 Batch 內成對距離，成本隨 Batch Size 呈 O(N²) 暴增。",
+    "visualGuide": [
+      "優點：不需 1×1 轉接頭（無論幾維特徵，距離皆為純量可直接比）、適合人臉辨識與檢索。",
+      "缺點：高度依賴 Batch Size N，計算所有成對關係的複雜度達 O(N²)。"
+    ],
+    "memoryHook": "記牢兩個關鍵字：免對齊維度（距離皆純量）＋ 計算隨 Batch N 呈 O(N²)。",
+    "visualCard": {
+      "badge": "KD 類型 3 評析",
+      "headline": "免維度對齊，但成本隨 Batch 呈 O(N²)",
+      "bullets": [
+        "優：不同維度直接比距離，免轉接頭",
+        "缺：Batch Size N 大時，成對計算 O(N²) 飆升"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 34,
+    "unitId": "u9_5_quant_base",
+    "title": "Quantization（模型量化）序幕",
+    "pageType": "cover",
+    "oneLiner": "不改網路長相、也不刪神經元，直接把每個參數原本佔 32 bits 的高精度浮點數，壓成只要 8 bits 的整數！",
+    "visualGuide": [
+      "從儲存空間與硬體整數乘法雙重加速。"
+    ],
+    "memoryHook": "量化單元是必出計算題的大本營：空間省 75%、對稱 S/Q/誤差計算、QAT + STE！",
+    "visualCard": {
+      "badge": "Quantization",
+      "headline": "Quantization 模型量化序幕",
+      "bullets": [
+        "降低位元精度：FP32 (32-bit) → INT8 (8-bit)"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 35,
+    "unitId": "u9_5_quant_base",
+    "title": "什麼是 Quantization？FP32 → INT8 空間變 1/4",
+    "pageType": "concept",
+    "oneLiner": "用更少位元儲存權重與運算中的激活值：例如從 32-bit (4 Byte) 降成 8-bit (1 Byte)，儲存空間直接變成 1/4（省下 75%）！",
+    "visualGuide": [
+      "範例：1 億參數模型從 FP32（381.47 MB）壓成 INT8（95.37 MB），整整縮小 4 倍。"
+    ],
+    "memoryHook": "考題第 8 題：「FP32 改為 INT8，在參數數量不變下，權重儲存空間變成原本的 1/4，減少 75%」。",
+    "visualCard": {
+      "badge": "量化效益",
+      "headline": "32-bit → 8-bit：空間變 1/4（省 75%）",
+      "bullets": [
+        "同時可用整數運算單元加速、降低功耗",
+        "不僅量化權重，也可量化運算中的激活值"
+      ]
+    },
+    "questionIds": [
+      "w12_8"
+    ]
+  },
+  {
+    "page": 36,
+    "unitId": "u9_5_quant_base",
+    "title": "對稱量化（Symmetric）— 較適用於權重",
+    "pageType": "diagram",
+    "oneLiner": "把浮點數的 0 正好對齊整數的 0（Zero Point Z = 0），左右正負範圍對稱切分，最適合正負分布大致對稱的模型權重！",
+    "visualGuide": [
+      "因為權重通常分布在正負對稱的零附近，對稱量化不必多存一個不對稱偏移量 Z（Z=0），硬體乘法也最簡潔。"
+    ],
+    "memoryHook": "口訣：「權重用對稱（Z=0）；激活值用非對稱（Z≠0）」。",
+    "visualCard": {
+      "badge": "對稱量化",
+      "headline": "對稱量化：以 0 為中心，適合權重",
+      "bullets": [
+        "Z = 0，正負範圍取 max(|x_min|, |x_max|)"
+      ]
+    },
+    "questionIds": [
+      "w12_24"
+    ]
+  },
+  {
+    "page": 37,
+    "unitId": "u9_5_quant_base",
+    "title": "對稱量化公式與誤差計算實例",
+    "pageType": "formula",
+    "oneLiner": "S = max(|x_min|, |x_max|) / (2^(b-1) − 1)，量化 Q = round(x / S)，反量化 x ≈ S × Q(x)！",
+    "visualGuide": [
+      "8-bit 有號整數常用對稱範圍 [-127, 127]，分母 2^(8-1) − 1 = 127。",
+      "考題第 26 題實算：max|x|=12.7 → S = 12.7/127 = 0.1；x=2.34 → Q = round(2.34/0.1) = 23；反量化 x̂ = 23×0.1 = 2.3；誤差 = |2.34−2.3| = 0.04。"
+    ],
+    "memoryHook": "這個算例親自按計算機算過一遍，考場遇到任何數字都能 10 秒拿滿分！",
+    "visualCard": {
+      "badge": "必考計算",
+      "headline": "Symmetric Quantization 公式",
+      "bullets": [
+        "S = max(|x_min|, |x_max|) / (2^(b−1) − 1)",
+        "Q(x) = round(x / S) ｜ x ≈ S × Q(x)"
+      ],
+      "formula": "S = max|x| / 127 ｜ Q = round(x/S)"
+    },
+    "questionIds": [
+      "w12_26"
+    ],
+    "interactiveKey": "quantization"
+  },
+  {
+    "page": 38,
+    "unitId": "u9_5_quant_base",
+    "title": "非對稱量化（Asymmetric）— 較適用於激活值",
+    "pageType": "diagram",
+    "oneLiner": "經過 ReLU 後的激活值幾乎全部大於等於 0！如果硬用對稱量化會浪費一半負數格子；改用非對稱量化，直接把刻度貼齊 [x_min, x_max]！",
+    "visualGuide": [
+      "依實際最小值與最大值設定非對稱範圍，Zero Point Z 通常不為 0。",
+      "讓有限的 256 格（8-bit）全部精準用在真正有數值出現的區間（如 [0, 6.0]）。"
+    ],
+    "memoryHook": "為何激活值要用非對稱？因為 ReLU 把負數都砍成 0 了，數據全偏在正半軸，不對齊 [min, max] 太浪費精度！",
+    "visualCard": {
+      "badge": "非對稱量化",
+      "headline": "非對稱量化：貼齊 [x_min, x_max]，適合激活值",
+      "bullets": [
+        "依實際分布設定範圍，Z 不一定為 0",
+        "避免 ReLU 後負半邊刻度全數浪費"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 39,
+    "unitId": "u9_5_quant_base",
+    "title": "非對稱量化公式（Scale Factor & Zero Point）",
+    "pageType": "formula",
+    "oneLiner": "S = (x_max − x_min) / (2^b − 1)，Z = round(Q_min − x_min / S)，量化 Q = round(x/S + Z)，反量化 x ≈ S × (Q − Z)！",
+    "visualGuide": [
+      "分母用全寬度 2^b − 1（例如 8-bit 為 255）。",
+      "Zero Point Z 把浮點 0 點映射到整數格子上，確保實數 0 能精準被整數表達（Padding 不出錯）。"
+    ],
+    "memoryHook": "分清楚兩個公式分母與 Z：對稱 Z=0、分母 2^(b-1)−1；非對稱 Z≠0、分母 2^b−1，反量化要記得減回 Z！",
+    "visualCard": {
+      "badge": "完整公式",
+      "headline": "Asymmetric Quantization 公式",
+      "bullets": [
+        "S = (x_max − x_min) / (2^b − 1)",
+        "Z = round(Q_min − x_min / S)",
+        "Q = round(x/S + Z) ｜ x ≈ S × (Q − Z)"
+      ],
+      "formula": "Q = round(x/S + Z), x̂ = S(Q−Z)"
+    },
+    "questionIds": [],
+    "interactiveKey": "quantization"
+  },
+  {
+    "page": 40,
+    "unitId": "u9_6_ptq_qat",
+    "title": "PTQ（Post-Training Quantization）與 Calibration Set",
+    "pageType": "concept",
+    "oneLiner": "模型訓練完直接量化免重訓叫 PTQ！權重範圍已經知道，但激活值隨圖片改變，所以得拿一小批 Calibration Set 統計各層 S 與 Z。",
+    "visualGuide": [
+      "PTQ 時機：模型訓練完畢後直接量化，不需要重新訓練。",
+      "Calibration Set 用途：拿代表性輸入跑過網路，統計各層激活值的最大/最小值，估計最佳 S 與 Z。",
+      "優點：極快免重訓；缺點：極低位元（如 INT4）或敏感模型（如 MobileNet）容易掉準確率。"
+    ],
+    "memoryHook": "考題第 5 題標準答案：「激活值範圍會隨輸入改變，不能只從權重得知；Calibration Set 用來統計激活值範圍以估計 S 與 Z」。",
+    "visualCard": {
+      "badge": "訓後量化",
+      "headline": "PTQ：免重訓，靠 Calibration Set 估 S 與 Z",
+      "bullets": [
+        "權重範圍已知，激活值範圍需靠校正資料統計",
+        "快但低位元易掉點"
+      ]
+    },
+    "questionIds": [
+      "w12_5"
+    ]
+  },
+  {
+    "page": 41,
+    "unitId": "u9_6_ptq_qat",
+    "title": "QAT（Quantization Aware Training）動機與作法",
+    "pageType": "concept",
+    "oneLiner": "做 PTQ 掉點太慘怎麼辦？乾脆在訓練／微調過程中就模擬量化誤差（Fake Quant），讓模型自己調整權重去適應這些雜訊！",
+    "visualGuide": [
+      "Forward Pass：透過 Fake Quantization 模擬量化帶來的階梯誤差，計算 Loss。",
+      "Backward Pass：透過 STE（Straight-Through Estimator）繞過 round() 零梯度問題來更新權重。"
+    ],
+    "memoryHook": "考題第 10 題：PTQ（訓後、免訓練）vs QAT（訓中或微調模擬誤差、需訓練）。",
+    "visualCard": {
+      "badge": "量化感知訓練",
+      "headline": "QAT：訓中模擬量化誤差（Fake Quant + STE）",
+      "bullets": [
+        "前向：Fake Quant 帶入量化誤差",
+        "反向：STE 讓梯度回傳微調權重"
+      ]
+    },
+    "questionIds": [
+      "w12_10"
+    ]
+  },
+  {
+    "page": 42,
+    "unitId": "u9_6_ptq_qat",
+    "title": "QAT 的定位與優缺點",
+    "pageType": "comparison",
+    "oneLiner": "QAT 可以從頭加在訓練裡，也可當作 PTQ 後的微調救援；準確率最高（近乎無損），但需要訓練資料與額外訓練成本。",
+    "visualGuide": [
+      "在 QAT 中，Scale Factor 也常設為可學習參數。",
+      "優點：準確率最高，幾乎追平 FP32 原版。",
+      "缺點：需要取得訓練資料且重新訓練／微調，耗時耗資源。"
+    ],
+    "memoryHook": "如果客戶要求無損精度且手邊有訓練集 → 選 QAT；沒訓練集只要快 → 選 PTQ。",
+    "visualCard": {
+      "badge": "QAT 評析",
+      "headline": "幾乎無損精度，代價是需資料與訓練時間",
+      "bullets": [
+        "可作為 PTQ 後的微調修復手段",
+        "準確率最高但開發成本高"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 43,
+    "unitId": "u9_6_ptq_qat",
+    "title": "Fake Quantization 兩步驟：Quant → Dequant",
+    "pageType": "formula",
+    "oneLiner": "x_fake = Dequant(Quant(x))！輸入 3.14159 → 除以 0.1 四捨五入變 31 → 再乘回 0.1 變 3.1，故意把小數誤差演出來！",
+    "visualGuide": [
+      "步驟 1 Quant：round(3.14159 / 0.1) = 31。",
+      "步驟 2 Dequant：31 × 0.1 = 3.1。",
+      "結果：數值型態還是 FP32，但內容已被強迫變成 0.1 的整數倍（帶入 0.04159 的量化誤差）。"
+    ],
+    "memoryHook": "先把數值壓扁再放回浮點格式，就像在練習賽穿上負重沙袋！",
+    "visualCard": {
+      "badge": "模擬誤差",
+      "headline": "Fake Quant = Quantize → Dequantize",
+      "bullets": [
+        "3.14159 → round(31.4159)=31 → 3.1",
+        "保留浮點格式同時模擬精度損失"
+      ],
+      "formula": "x_fake = Dequant(Quant(x))"
+    },
+    "questionIds": []
+  },
+  {
+    "page": 44,
+    "unitId": "u9_6_ptq_qat",
+    "title": "為什麼 Fake Quant 能教會模型抗誤差？",
+    "pageType": "concept",
+    "oneLiner": "因為 x_fake 只允許落在 s 的整數倍上，比 s 更細的誤差在算 Loss 時就被顯現出來，迫使模型找一組「就算被四捨五入也一樣準」的權重。",
+    "visualGuide": [
+      "模型在計算 Loss 時真實感受到量化雜訊（Quantization Noise）。",
+      "透過梯度下降自動把權重調整到比較不敏感的區間。"
+    ],
+    "memoryHook": "還沒正式上線成 INT8 前，就在模擬考裡提早適應誤差！",
+    "visualCard": {
+      "badge": "誤差適應",
+      "headline": "讓 Loss 看見量化雜訊並微調權重",
+      "bullets": [
+        "磨練出對捨入誤差穩健的權重分佈"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 45,
+    "unitId": "u9_6_ptq_qat",
+    "title": "為什麼訓練時一定要用「Fake」而非「True」INT8？",
+    "pageType": "concept",
+    "oneLiner": "現代 GPU 訓練靠的是每次 0.0001 的微小浮點梯度更新；如果權重真變成整數，每次微調不到 0.5 就會被截斷永遠動不了！",
+    "visualGuide": [
+      "真正量化成 INT8 後，權重只能跳整數格，微小的學習率梯度根本無法更新權重。",
+      "因此訓練階段必須維持 FP32 格式（Fake），直到真正部署推論才轉成真 INT8。"
+    ],
+    "memoryHook": "考題第 15 題：「先量化再反量化可在維持浮點數格式的同時模擬量化誤差」。",
+    "visualCard": {
+      "badge": "核心原因",
+      "headline": "為什麼訓練時要「Fake」保留 FP32？",
+      "bullets": [
+        "維持浮點數格式才能承接微小梯度更新",
+        "同時已真實模擬出整數捨入誤差"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 46,
+    "unitId": "u9_6_ptq_qat",
+    "title": "Straight-Through Estimator (STE) 解決零梯度！",
+    "pageType": "diagram",
+    "oneLiner": "round() 函數圖形像階梯，每一階都是平的（斜率=0），一做反向傳播梯度就變 0！STE 前向照走階梯，反向假裝它是 y = x 直線直接把梯度傳過去！",
+    "visualGuide": [
+      "問題：round() 的導數幾乎處處為 0，依連鎖律梯度傳到這裡就歸零，前面權重學不到東西。",
+      "解法（STE）：Forward 照常走階梯做四捨五入，Backward 假裝它是恆等函數 y = x（斜率=1），讓梯度原封不動通過。",
+      "合理性：x_fake 和 x 頂多差半格（s/2），方向趨勢一致。"
+    ],
+    "memoryHook": "考題第 15 題必背關鍵句：「round() 梯度幾乎處處為零使梯度難回傳；STE 在反向傳播以近似恆等函數的梯度讓梯度直接通過」。",
+    "visualCard": {
+      "badge": "破解死局",
+      "headline": "STE：Forward 走階梯，Backward 假裝 y = x",
+      "bullets": [
+        "round() 梯度處處為 0 → 斷掉反向傳播",
+        "STE 反向時直接把梯度「直通」傳給權重"
+      ]
+    },
+    "questionIds": [
+      "w12_15"
+    ]
+  },
+  {
+    "page": 47,
+    "unitId": "u9_6_ptq_qat",
+    "title": "QAT 一層的完整前向＋反向流程圖",
+    "pageType": "diagram",
+    "oneLiner": "Forward（綠線）權重與輸入各自過 Fake Quant 再做 W·x+b；Backward（紅虛線）靠 STE 繞過 Fake Quant 直接更新 FP32 權重；推論時拿掉 Fake 換真 INT8！",
+    "visualGuide": [
+      "訓練期 Forward：FP32 權重 W 與輸入 x 都先經過 Fake Quant 帶入誤差再運算。",
+      "訓練期 Backward：紅線靠 STE 直接穿透 Fake Quant 更新背後的 FP32 權重。",
+      "推論期（部署）：直接把權重存成 INT8，拿掉 Fake Quant 換成真實整數運算。"
+    ],
+    "memoryHook": "這張圖把 Fake Quant、STE、FP32 權重更新與最終 INT8 部署串成一條完整的線！",
+    "visualCard": {
+      "badge": "全流程圖",
+      "headline": "一層網路的 QAT 前向與反向圖解",
+      "bullets": [
+        "綠實線（Forward）：維持 FP32 但帶量化誤差",
+        "紅虛線（Backward）：STE 直通更新 FP32 權重"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 48,
+    "unitId": "u9_7_clustering",
+    "title": "Weight Clustering（權重聚類 / 非均勻量化）",
+    "pageType": "diagram",
+    "oneLiner": "如果權重分布不平均，何必等距切格子？直接把相近權重分 K 群共用群中心（Codebook），每個權重只需存短索引！",
+    "visualGuide": [
+      "對照均勻量化：格子等距；聚類（非均勻量化）讓代表值跟著權重實際聚集的位置走。",
+      "儲存結構：1 個 Codebook（K 個 FP32 群中心）＋ N 個權重的群索引（每索引 ⌈log₂K⌉ bits）。",
+      "必考算例（第 12 題）：1000 個權重分 4 群（每索引 2 bits）＝ 1000×2 + 4×32 = 2128 bits！"
+    ],
+    "memoryHook": "記住計算公式：Total bits = N × ⌈log₂K⌉ + K × 32（記得加上 K 個群中心本身的 32 bits！）。",
+    "visualCard": {
+      "badge": "非均勻壓縮",
+      "headline": "Weight Clustering：共用 Codebook ＋ 群索引",
+      "bullets": [
+        "把數值相近權重分成 K 群共用中心值",
+        "總空間 = N·⌈log₂K⌉ + K·32 bits"
+      ],
+      "formula": "1000 權重分 4 群 → 2000 + 128 = 2128 bits"
+    },
+    "questionIds": [
+      "w12_3",
+      "w12_12"
+    ]
+  },
+  {
+    "page": 49,
+    "unitId": "u9_7_clustering",
+    "title": "Weight Clustering 微調：同群權重梯度直接加總！",
+    "pageType": "diagram",
+    "oneLiner": "分群後每個權重屬於哪一群固定不變，微調時只更新群中心——因為同群權重共用同一顆中心值，直接把它們的梯度全部加總起來更新中心！",
+    "visualGuide": [
+      "步驟：固定分群歸屬 → 計算共用同中心的所有權重梯度 → 梯度「全部加總」用來更新該群中心值。",
+      "考題第 13 題實算：三權重梯度 0.2, -0.1, 0.4 共用中心 0.8，lr=0.1 → 中心梯度 = 0.2 - 0.1 + 0.4 = 0.5 → 新中心 = 0.8 - 0.1×0.5 = 0.75！"
+    ],
+    "memoryHook": "千萬別取平均！是把同群梯度「直接加總（Sum）」，因為依照連鎖律多個變數共用同一參數時導數就是相加。",
+    "visualCard": {
+      "badge": "必考計算",
+      "headline": "群中心更新：同群所有權重梯度「加總」",
+      "bullets": [
+        "群成員固定，只更新 K 個群中心",
+        "例：0.8 − 0.1 × (0.2 − 0.1 + 0.4) = 0.75"
+      ]
+    },
+    "questionIds": [
+      "w12_13"
+    ]
+  },
+  {
+    "page": 50,
+    "unitId": "u9_7_clustering",
+    "title": "Weight Clustering 特點與結合正則化",
+    "pageType": "concept",
+    "oneLiner": "群數 K 越小壓縮率越高；還可以在訓練 Loss 加一項聚類懲罰，逼權重在分群前就先自己靠攏！",
+    "visualGuide": [
+      "調整群數 K 可實現極高壓縮率。",
+      "加上聚類損失項可減少分群誤差（見下一頁）。",
+      "聚類完之後，Codebook 與激活值還可以再結合 PTQ 進一步壓縮！"
+    ],
+    "memoryHook": "推論時因為要去查 Codebook 表，所以主要省「儲存空間」，對運算速度未必變快（表見第 61 頁）。",
+    "visualCard": {
+      "badge": "優缺分析",
+      "headline": "可調整 K 達高壓縮率，可疊加 PTQ",
+      "bullets": [
+        "省儲存極佳，但查表不會自動加速運算"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 51,
+    "unitId": "u9_7_clustering",
+    "title": "分群前先用 Loss 逼權重自動站隊",
+    "pageType": "diagram",
+    "oneLiner": "訓練階段加上 λ × L_cluster：權重離最近群中心越遠懲罰越大，訓練完權重自己就已經站成幾堆，這時切分群誤差幾乎為零！",
+    "visualGuide": [
+      "公式：Loss = 原本 Loss + λ × L_cluster（懲罰權重與最近中心距離）。",
+      "右圖顯示加入此項後，權重自然聚成幾群明顯的尖峰，聚類損失大幅降低。"
+    ],
+    "memoryHook": "先用 Loss 誘導權重「自主報隊」，再做分群替換就不會掉準確率。",
+    "visualCard": {
+      "badge": "誘導聚類",
+      "headline": "Loss = L_orig + λ · L_cluster",
+      "bullets": [
+        "懲罰權重遠離群中心 → 自然形成明顯群聚"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 52,
+    "unitId": "u9_8_dynamic",
+    "title": "Dynamic Computation（動態計算）序幕",
+    "pageType": "cover",
+    "oneLiner": "前面的方法都把模型「寫死縮小」；動態計算讓模型尺寸不變，但在推論時懂得看圖片難易程度「自動決定省力少算幾層」！",
+    "visualGuide": [
+      "三大技術：Early Exiting、Layer Skipping、Dynamic Width。"
+    ],
+    "memoryHook": "注意觀念：動態計算模型檔案沒縮小（嚴格不算壓縮），但目標相同——省推論算力與時間！",
+    "visualCard": {
+      "badge": "動態計算",
+      "headline": "Dynamic Computation 序幕",
+      "bullets": [
+        "看菜吃飯：簡單圖少算一點、難圖才全力算"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 53,
+    "unitId": "u9_8_dynamic",
+    "title": "為什麼需要動態計算？並非所有樣本都一樣難",
+    "pageType": "concept",
+    "oneLiner": "照片裡只有一隻大貓跟在夜市找 20 個重疊行人，根本不需要一樣的計算量！依輸入難度或裝置資源動態調整算力。",
+    "visualGuide": [
+      "模型檔案尺寸不一定變小，嚴格說不是壓縮，但同樣能降低平均推論計算成本與延遲。"
+    ],
+    "memoryHook": "簡單圖片讓淺層就交卷，省下來的算力留給真正困難的圖片！",
+    "visualCard": {
+      "badge": "核心精神",
+      "headline": "依樣本難度／裝置資源動態調算力",
+      "bullets": [
+        "目的同為降低推論成本",
+        "不會所有圖片都傻傻跑完最深層"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 54,
+    "unitId": "u9_8_dynamic",
+    "title": "Dynamic Depth（動態深度）：Early Exiting vs Layer Skipping",
+    "pageType": "concept",
+    "oneLiner": "固定深度網路每張圖都必走完全程；動態深度有兩招：Early Exiting（半路信心夠就直接交卷）與 Layer Skipping（遇到簡單層直接跳過）。",
+    "visualGuide": [
+      "Early Exiting：簡單樣本在中途出口提前輸出（特別注意：這是推論加速的 Early Exiting，不是防止訓練過擬合的 Early Stopping！）。",
+      "Layer Skipping：用輕量 Gating Network 判斷當下要不要跳過某個 Residual Block。"
+    ],
+    "memoryHook": "考場千萬別寫錯詞：推論早退叫「Early Exiting」，訓練提早停叫「Early Stopping」！",
+    "visualCard": {
+      "badge": "名詞辨析",
+      "headline": "Dynamic Depth 兩大分支",
+      "bullets": [
+        "Early Exiting：評估信心度夠高即提早輸出",
+        "Layer Skipping：用 Gate 決定跳過特定 Block"
+      ]
+    },
+    "questionIds": [
+      "w12_18"
+    ]
+  },
+  {
+    "page": 55,
+    "unitId": "u9_8_dynamic",
+    "title": "Early Exiting 門檻設定與早退點數量取捨",
+    "pageType": "concept",
+    "oneLiner": "早退門檻設太低雖快但容易猜錯；設太多早退點反而多了許多分類頭的額外計算開銷，不保證更省時間！",
+    "visualGuide": [
+      "信心度指標：Softmax 最高機率（Top-1）或機率熵值（Entropy）。",
+      "例題：門檻 0.85 → 樣本 A (0.90) 在當前早退點直接輸出；樣本 B (0.70) 繼續往深層算。",
+      "調參影響：降低門檻 → 更多樣本早退（省算力、但錯率上升）；增加早退點 → 更多出口機會（但增加額外分類器開銷與訓練難度，未必加速）。"
+    ],
+    "memoryHook": "考題第 11、23 題就在考這兩段分析：信心度 ≥ 門檻就早退、降門檻與增早退點的雙面影響！",
+    "visualCard": {
+      "badge": "雙面權衡",
+      "headline": "早退門檻高低 & 早退點數量的取捨",
+      "bullets": [
+        "降門檻：平均運算↓，但誤判風險↑",
+        "增早退點：機會多，但額外分類頭增開銷"
+      ]
+    },
+    "questionIds": [
+      "w12_11",
+      "w12_23"
+    ]
+  },
+  {
+    "page": 56,
+    "unitId": "u9_8_dynamic",
+    "title": "Early-Exit 網路架構圖（BranchyNet 等）",
+    "pageType": "diagram",
+    "oneLiner": "主幹網路在中途幾個關卡接出旁路小分類器，信心分數達標就走旁路提前畢業，沒達標才繼續進下一關。",
+    "visualGuide": [
+      "左側較淺分支處理簡單樣本；右側最深主幹只留給最難判定的樣本。"
+    ],
+    "memoryHook": "越早的出口成本越低，確保大部分日常簡單圖都能快速通過。",
+    "visualCard": {
+      "badge": "早退架構",
+      "headline": "主幹旁掛多個早退分類出口",
+      "bullets": [
+        "每個出口先算信心分數，達門檻即輸出"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 57,
+    "unitId": "u9_8_dynamic",
+    "title": "為什麼 Early Exiting 在真實資料上這麼有效？",
+    "pageType": "diagram",
+    "oneLiner": "決策邊界圖顯示：真正模糊難分（落在兩條綠線之間邊界地帶）的樣本只佔少數！絕大多數樣本早在淺層就分得清清楚楚。",
+    "visualGuide": [
+      "大多數樣本離分類邊界很遠，淺層特徵就足以做出高信心正確預測。",
+      "沒必要為了那少數灰色地帶難題，讓全部簡單圖片陪跑 100 層！"
+    ],
+    "memoryHook": "二八法則：80% 簡單圖在淺層就能高信心答對。",
+    "visualCard": {
+      "badge": "有效原因",
+      "headline": "真正需要深層運算的樣本只佔少數",
+      "bullets": [
+        "兩條綠線間的模糊難樣本才需走完整網路"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 58,
+    "unitId": "u9_8_dynamic",
+    "title": "Layer Skipping（Gating 決定跳層）",
+    "pageType": "diagram",
+    "oneLiner": "在每個 Residual Block 前面放一個超輕量 1 層 FC 小閘門（Gate），看一眼輸入決定輸出 0（直接跳過 x）還是 1（執行卷積 F(x)+x）！",
+    "visualGuide": [
+      "Gating：每個 Block 前加極輕量小網路（如 1 層 FC）。",
+      "Binary Decision：0 (Skip) 直接輸出 x；1 (Execute) 執行卷積輸出 F(x)+x。",
+      "結果：每張圖片動態走出一條最適合自己的專屬執行路徑。"
+    ],
+    "memoryHook": "對比記憶：Early Exiting 是「中途直接交卷結束」；Layer Skipping 是「挑著跳過幾題，但還是會走到終點」。",
+    "visualCard": {
+      "badge": "動態跳層",
+      "headline": "Layer Skipping：Gate 輸出 0(跳) 或 1(算)",
+      "bullets": [
+        "每個 Block 前掛輕量門控判斷是否執行",
+        "每筆輸入擁有獨特 Routing 路徑"
+      ]
+    },
+    "questionIds": [
+      "w12_7"
+    ]
+  },
+  {
+    "page": 59,
+    "unitId": "u9_8_dynamic",
+    "title": "SkipNet 實例（Wang et al., 2018）",
+    "pageType": "example",
+    "oneLiner": "SkipNet 利用閘門網路在大型 ResNet 上動態跳過冗餘區塊，在幾乎維持準確率下大幅削減推論 FLOPs。",
+    "visualGuide": [
+      "代表性 Layer Skipping 論文，結合強化學習或可微門控訓練跳層策略。"
+    ],
+    "memoryHook": "遇到問「Layer Skipping 是調整什麼」：答「動態決定是否執行特定網路層或 Residual Block」。",
+    "visualCard": {
+      "badge": "經典論文",
+      "headline": "SkipNet：動態跳過 Residual Blocks",
+      "bullets": [
+        "簡單樣本自動繞過多數卷積塊"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 60,
+    "unitId": "u9_8_dynamic",
+    "title": "Dynamic Width（動態寬度：Slimmable Networks）",
+    "pageType": "diagram",
+    "oneLiner": "依裝置電量或輸入難度，推論時動態開關每一層的通道數（例如 0.25x、0.5x、1.0x 寬度），一個模型頂四個模型用！",
+    "visualGuide": [
+      "推論時動態調整每層啟用的通道或神經元數量（例如手機省電模式只開 25% 通道）。",
+      "Slimmable Networks 訓練時把所有不同寬度子網路的 Loss 加權一起最小化。"
+    ],
+    "memoryHook": "考題第 7 題對比：Layer Skipping 調「是否執行特定層（深度）」；Dynamic Width 調「各層啟用的通道數量（寬度）」。",
+    "visualCard": {
+      "badge": "動態寬度",
+      "headline": "Dynamic Width：動態啟用部分通道",
+      "bullets": [
+        "代表：Slimmable Networks",
+        "省電或資源少時只開部分通道運算"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 61,
+    "unitId": "u9_8_dynamic",
+    "title": "所有壓縮技術全方位比較總表",
+    "pageType": "comparison",
+    "oneLiner": "一張表貫通整章六種方法：誰能真加速（結構化剪枝／量化／KD／動態）、誰最省空間（Clustering）、誰需要訓資料（QAT/KD）。",
+    "visualGuide": [
+      "Network Pruning：結構化才能真正硬體加速。",
+      "Knowledge Distillation：維持表現減參數量，但需訓練大老師。",
+      "PTQ vs QAT：PTQ 快但極低位元掉準度；QAT 近乎無損但需重訓。",
+      "Weight Clustering：超省空間但推論需查表，運算不會變快。",
+      "Dynamic Computation：檔案不變小但推論省算力。"
+    ],
+    "memoryHook": "考前務必掃一遍這張比較表，清楚分辨每種技術的優缺點與適用場景！",
+    "visualCard": {
+      "badge": "全章總結",
+      "headline": "六大壓縮與加速方法優缺總覽",
+      "bullets": [
+        "加速：結構化剪枝 / 量化 / KD / 動態計算",
+        "省空間極致：Weight Clustering（但查表不加速）"
+      ]
+    },
+    "questionIds": []
+  },
+  {
+    "page": 62,
+    "unitId": "u9_8_dynamic",
+    "title": "實務必勝組合技（Pruning + KD + Quantization）",
+    "pageType": "concept",
+    "oneLiner": "實戰從不單打獨鬥！先剪枝瘦身 → 用大老師做知識蒸餾補回掉的準確率 → 最後做 INT8 量化或 Clustering＋PTQ，把壓縮率與速度衝到極限！",
+    "visualGuide": [
+      "1. Pruning + KD：剪枝後微調階段用原始大模型當 Teacher 做蒸餾，比只用標籤微調更能救回準確率。",
+      "2. Clustering + Quantization：權重聚類存索引，Codebook 與激活值再量化成 INT8 用整數運算加速。",
+      "3. 終極三連擊：Pruning → KD 恢復表現 → Quantization 部署！"
+    ],
+    "memoryHook": "記住三步驟終極順序：「先剪枝（Pruning）→ 再蒸餾補血（KD）→ 最後量化上線（Quantization）」！",
+    "visualCard": {
+      "badge": "組合技",
+      "headline": "實務連招：Pruning → KD → Quantization",
+      "bullets": [
+        "Pruning 瘦身，KD 當修復教練補回準度",
+        "Clustering 搭 Quantization 兼顧空間與整數加速"
+      ]
+    },
+    "questionIds": []
+  }
+]

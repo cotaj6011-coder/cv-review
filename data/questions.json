@@ -1,0 +1,2533 @@
+[
+  {
+    "id": "w9_1",
+    "week": "w9",
+    "num": 1,
+    "q": "R-CNN 偵測物件的四個主要步驟是什麼？",
+    "a": "產生候選區域、使用 CNN 擷取特徵、使用 SVM 判斷類別，以及使用回歸器修正邊界框。",
+    "unitId": "u6_4_rcnn",
+    "primarySlide": {
+      "chapterId": "ch6_pt1",
+      "page": 23
+    },
+    "keywords": [
+      "候選區域",
+      "CNN 特徵",
+      "SVM",
+      "邊界框回歸"
+    ]
+  },
+  {
+    "id": "w9_2",
+    "week": "w9",
+    "num": 2,
+    "q": "比較 Classification、Detection、Segmentation三種任務的輸出，說明它們能提供的物件位置資訊有何不同。",
+    "a": "影像分類不提供個別物件的位置；物件偵測以邊界框指出各物件的大致範圍；分割以像素層級的分類表示物件區域。",
+    "unitId": "u6_1_tasks",
+    "primarySlide": {
+      "chapterId": "ch6_pt1",
+      "page": 7
+    },
+    "keywords": [
+      "不提供位置",
+      "邊界框",
+      "像素層級"
+    ]
+  },
+  {
+    "id": "w9_3",
+    "week": "w9",
+    "num": 3,
+    "q": "R-CNN 的邊界框回歸器預測哪四種調整量？它們分別控制邊界框的什麼部分？",
+    "a": "預測四個轉換參數：其中兩個控制中心點的平移，另外兩個控制寬與高的縮放。",
+    "unitId": "u6_4_rcnn",
+    "primarySlide": {
+      "chapterId": "ch6_pt1",
+      "page": 27
+    },
+    "keywords": [
+      "中心點平移",
+      "寬高縮放"
+    ]
+  },
+  {
+    "id": "w9_4",
+    "week": "w9",
+    "num": 4,
+    "q": "Fast R-CNN 與 R-CNN 在使用 CNN 擷取影像特徵的方式上，有何主要差異？",
+    "a": "R-CNN 將每個候選區域分別送入 CNN；Fast R-CNN 讓整張影像只通過 CNN 一次，產生可供各候選區域共用的特徵圖。",
+    "unitId": "u6_5_fast_rcnn",
+    "primarySlide": {
+      "chapterId": "ch6_pt1",
+      "page": 29
+    },
+    "keywords": [
+      "各別通過 CNN",
+      "整張只過一次",
+      "共用特徵圖"
+    ]
+  },
+  {
+    "id": "w9_5",
+    "week": "w9",
+    "num": 5,
+    "q": "YOLOv3 為什麼要在不同大小的特徵圖上進行預測？",
+    "a": "深層、解析度較低的特徵圖有較豐富的語意資訊，適合較大的物件；解析度較高的特徵圖保留較多空間資訊，有助於偵測小物件。",
+    "unitId": "u6_10_yolov3",
+    "primarySlide": {
+      "chapterId": "ch6_pt2",
+      "page": 35
+    },
+    "keywords": [
+      "語意資訊",
+      "大物件",
+      "空間資訊",
+      "小物件"
+    ]
+  },
+  {
+    "id": "w9_6",
+    "week": "w9",
+    "num": 6,
+    "q": "為什麼 NMS 在移除與最高分框重複的框後，還需要對剩餘候選框重複相同流程，而不能直接結束？",
+    "a": "因為剩餘候選框可能對應其他物件，也可能彼此形成另一組重複偵測。第一輪只處理了與當輪最高分框高度重疊的框，必須繼續篩選，直到候選清單清空。",
+    "unitId": "u6_2_iou_nms",
+    "primarySlide": {
+      "chapterId": "ch6_pt1",
+      "page": 14
+    },
+    "keywords": [
+      "其他物件",
+      "重複偵測",
+      "清空"
+    ]
+  },
+  {
+    "id": "w9_7",
+    "week": "w9",
+    "num": 7,
+    "q": "DETR 有哪三項主要優點？",
+    "a": "端到端訓練：不需要 NMS 等人工設計的後處理。不依賴 Anchor：不必預先設計 Anchor 的大小與長寬比。全域注意力：Self-Attention 能利用整張影像的資訊，理解物件之間的關係。",
+    "unitId": "u6_13_detr",
+    "primarySlide": {
+      "chapterId": "ch6_pt2",
+      "page": 70
+    },
+    "keywords": [
+      "端到端訓練",
+      "不依賴 Anchor",
+      "全域注意力"
+    ]
+  },
+  {
+    "id": "w9_8",
+    "week": "w9",
+    "num": 8,
+    "q": "YOLOv3 相較於 YOLO v1 有哪三項主要改進？",
+    "a": "多尺度預測、使用 Darknet-53 作為骨幹網路，以及採用 Anchor Box 與 Multi-Label Classification。",
+    "unitId": "u6_10_yolov3",
+    "primarySlide": {
+      "chapterId": "ch6_pt2",
+      "page": 34
+    },
+    "keywords": [
+      "多尺度預測",
+      "Darknet-53",
+      "Anchor Box",
+      "Multi-Label"
+    ]
+  },
+  {
+    "id": "w9_9",
+    "week": "w9",
+    "num": 9,
+    "q": "YOLOv3 如何決定 Anchor Box 的大小與形狀，又如何分配給不同的預測尺度？",
+    "a": "對資料集中真實框的寬與高進行 k-means 聚類，取得 9 種常見的大小與形狀，再依大小分配至三個尺度，每個尺度使用 3 個 Anchor。",
+    "unitId": "u6_10_yolov3",
+    "primarySlide": {
+      "chapterId": "ch6_pt2",
+      "page": 39
+    },
+    "keywords": [
+      "k-means",
+      "9 種",
+      "三個尺度",
+      "3 個 Anchor"
+    ]
+  },
+  {
+    "id": "w9_10",
+    "week": "w9",
+    "num": 10,
+    "q": "候選區域送入 CNN 前需要做什麼處理？",
+    "a": "將不同大小的候選區域縮放成固定尺寸。",
+    "unitId": "u6_4_rcnn",
+    "primarySlide": {
+      "chapterId": "ch6_pt1",
+      "page": 25
+    },
+    "keywords": [
+      "縮放",
+      "固定尺寸"
+    ]
+  },
+  {
+    "id": "w9_11",
+    "week": "w9",
+    "num": 11,
+    "q": "為什麼 EfficientDet 的 FLOPs 較低，不代表它在 GPU 上一定具有相同比例的速度優勢？",
+    "a": "Depthwise 卷積可能花較多時間搬運資料，而 BiFPN 包含許多需依序執行的小型融合步驟及啟動開銷；因此運算量降低，不一定會等比例轉換成實際速度提升。",
+    "unitId": "u6_11_efficientdet",
+    "primarySlide": {
+      "chapterId": "ch6_pt2",
+      "page": 54
+    },
+    "keywords": [
+      "Depthwise 搬運",
+      "BiFPN 依序融合",
+      "啟動開銷"
+    ]
+  },
+  {
+    "id": "w9_12",
+    "week": "w9",
+    "num": 12,
+    "q": "相較於使用局部卷積的 CNN，ViT 使用 Self-Attention 有什麼優點？",
+    "a": "Self-Attention 讓模型可以關注非局部的特徵，使不同位置的 Patch 能直接互動。",
+    "unitId": "u6_12_vit",
+    "primarySlide": {
+      "chapterId": "ch6_pt2",
+      "page": 63
+    },
+    "keywords": [
+      "非局部特徵",
+      "Patch 直接互動"
+    ]
+  },
+  {
+    "id": "w9_13",
+    "week": "w9",
+    "num": 13,
+    "q": "物件偵測需要同時完成哪兩項任務？這兩項任務分別解決什麼問題？",
+    "a": "需要完成定位與物件分類。定位回答物件「在哪裡」，分類回答該物件「是什麼」。",
+    "unitId": "u6_1_tasks",
+    "primarySlide": {
+      "chapterId": "ch6_pt1",
+      "page": 4
+    },
+    "keywords": [
+      "定位",
+      "分類"
+    ]
+  },
+  {
+    "id": "w9_14",
+    "week": "w9",
+    "num": 14,
+    "q": "若 TP 與 FN 都不變，只有 FP 增加，Precision 和 Recall 會如何變化？請根據公式說明。",
+    "a": "Precision 會下降，因為 (TP/(TP+FP)) 的分母增加；Recall 不變，因為 (TP/(TP+FN)) 中的數值都沒有改變。",
+    "unitId": "u6_3_pr_map",
+    "primarySlide": {
+      "chapterId": "ch6_pt1",
+      "page": 17
+    },
+    "keywords": [
+      "Precision 下降",
+      "Recall 不變"
+    ]
+  },
+  {
+    "id": "w9_15",
+    "week": "w9",
+    "num": 15,
+    "q": "NMS 的 IoU 門檻調高或調低，對「移除重疊框」的嚴格程度各有什麼影響？",
+    "a": "門檻調高時，框必須高度重疊才會被移除，因此較多框可能留下；門檻調低時，較容易將框視為重複並移除，因此留下的框可能較少。",
+    "unitId": "u6_2_iou_nms",
+    "primarySlide": {
+      "chapterId": "ch6_pt1",
+      "page": 14
+    },
+    "keywords": [
+      "門檻調高留較多",
+      "門檻調低留較少"
+    ]
+  },
+  {
+    "id": "w9_16",
+    "week": "w9",
+    "num": 16,
+    "q": "若每個 Cell 預測(B) 個框、共有 (C) 個類別，YOLO v1 的輸出維度為何？每個框的 5 個數值是什麼？",
+    "a": "輸出維度為 (S *  S * (B * 5 + C))。每個框包含中心座標 (x,y)、寬高 (w,h) 與 Confidence。",
+    "unitId": "u6_7_yolo_v1_arch",
+    "primarySlide": {
+      "chapterId": "ch6_pt2",
+      "page": 8
+    },
+    "keywords": [
+      "S × S × (B × 5 + C)",
+      "x, y, w, h, Confidence"
+    ]
+  },
+  {
+    "id": "w9_17",
+    "week": "w9",
+    "num": 17,
+    "q": "為什麼影像分類結果正確，仍不能據此判定模型具備物件偵測能力？",
+    "a": "正確的影像分類只表示模型判斷出整張影像的內容；它沒有指出個別物件的位置，也沒有對每個物件分別輸出類別，因此無法證明模型能完成定位與個別分類。",
+    "unitId": "u6_1_tasks",
+    "primarySlide": {
+      "chapterId": "ch6_pt1",
+      "page": 2
+    },
+    "keywords": [
+      "整張影像內容",
+      "無個別位置與類別"
+    ]
+  },
+  {
+    "id": "w9_18",
+    "week": "w9",
+    "num": 18,
+    "q": "R-CNN 的邊界框回歸器為什麼預測「如何調整候選框」，而不是直接預測物件在整張影像中的新座標？",
+    "a": "CNN 處理的是候選框內的影像內容，不知道該框在整張影像中的原始位置；因此回歸器預測中心點平移及寬高縮放，再將這些調整套用到候選框的原始座標。",
+    "unitId": "u6_4_rcnn",
+    "primarySlide": {
+      "chapterId": "ch6_pt1",
+      "page": 27
+    },
+    "keywords": [
+      "不知原圖位置",
+      "相對調整量"
+    ]
+  },
+  {
+    "id": "w9_19",
+    "week": "w9",
+    "num": 19,
+    "q": "ViT 如何將影像轉換成 Transformer 可以處理的輸入？",
+    "a": "將影像切成多個 Patch，攤平每個 Patch，再經線性投影形成 Patch Embedding，作為輸入序列。",
+    "unitId": "u6_12_vit",
+    "primarySlide": {
+      "chapterId": "ch6_pt2",
+      "page": 61
+    },
+    "keywords": [
+      "切 Patch",
+      "攤平",
+      "線性投影"
+    ]
+  },
+  {
+    "id": "w9_20",
+    "week": "w9",
+    "num": 20,
+    "q": "DETR 將物件偵測視為什麼問題？主要由哪兩部分組成？",
+    "a": "DETR 將物件偵測視為集合預測問題；架構主要由 CNN 骨幹網路與 Transformer Encoder–Decoder 組成。",
+    "unitId": "u6_13_detr",
+    "primarySlide": {
+      "chapterId": "ch6_pt2",
+      "page": 65
+    },
+    "keywords": [
+      "集合預測",
+      "CNN 骨幹",
+      "Transformer Encoder-Decoder"
+    ]
+  },
+  {
+    "id": "w9_21",
+    "week": "w9",
+    "num": 21,
+    "q": "物件偵測與分割都能表示物件位置，兩者如何表示？",
+    "a": "物件偵測使用邊界框標示位置；分割則對像素進行分類，以表示物件區域。",
+    "unitId": "u6_1_tasks",
+    "primarySlide": {
+      "chapterId": "ch6_pt1",
+      "page": 6
+    },
+    "keywords": [
+      "邊界框",
+      "像素分類"
+    ]
+  },
+  {
+    "id": "w9_22",
+    "week": "w9",
+    "num": 22,
+    "q": "BiFPN 在特徵傳遞方向與特徵合併方式上，各有什麼設計？",
+    "a": "它使用雙向的特徵傳遞，並為不同來源的特徵設定可學習權重，再加權相加。",
+    "unitId": "u6_11_efficientdet",
+    "primarySlide": {
+      "chapterId": "ch6_pt2",
+      "page": 46
+    },
+    "keywords": [
+      "雙向傳遞",
+      "可學習權重加權相加"
+    ]
+  },
+  {
+    "id": "w9_23",
+    "week": "w9",
+    "num": 23,
+    "q": "SSD 的 Default Box 是模型直接產生的預測框嗎？它與最終邊界框有什麼關係？",
+    "a": "不是。Default Box 是事先設定的固定框；模型預測相對於它的位置修正值，再依修正值調整 Default Box，得到預測邊界框。",
+    "unitId": "u6_9_ssd",
+    "primarySlide": {
+      "chapterId": "ch6_pt2",
+      "page": 25
+    },
+    "keywords": [
+      "預先固定框",
+      "位置修正偏移量"
+    ]
+  },
+  {
+    "id": "w9_24",
+    "week": "w9",
+    "num": 24,
+    "q": "YOLOv3 借用類似 FPN 的設計，主要想改善什麼問題？",
+    "a": "融合不同尺度的特徵，讓模型在保有語意資訊的同時，也利用較高解析度的特徵改善小物件偵測。",
+    "unitId": "u6_10_yolov3",
+    "primarySlide": {
+      "chapterId": "ch6_pt2",
+      "page": 38
+    },
+    "keywords": [
+      "融合多尺度",
+      "語意",
+      "小物件高解析度"
+    ]
+  },
+  {
+    "id": "w9_25",
+    "week": "w9",
+    "num": 25,
+    "q": "EfficientDet 的 Prediction Net 分成哪兩個預測頭？各自輸出什麼？",
+    "a": "Class Prediction Head 輸出每個 Anchor 的類別預測；Box Regression Head 輸出每個 Anchor 的四個座標偏移量。",
+    "unitId": "u6_11_efficientdet",
+    "primarySlide": {
+      "chapterId": "ch6_pt2",
+      "page": 50
+    },
+    "keywords": [
+      "Class Prediction Head",
+      "Box Regression Head"
+    ]
+  },
+  {
+    "id": "w9_26",
+    "week": "w9",
+    "num": 26,
+    "q": "SSD 為什麼在不同大小的特徵圖上進行預測？",
+    "a": "不同大小的特徵圖搭配不同尺度的 Default Box：較大的特徵圖用於偵測較小的物件，較小的特徵圖用於偵測較大的物件。",
+    "unitId": "u6_9_ssd",
+    "primarySlide": {
+      "chapterId": "ch6_pt2",
+      "page": 24
+    },
+    "keywords": [
+      "大特徵圖抓小物件",
+      "小特徵圖抓大物件"
+    ]
+  },
+  {
+    "id": "w9_27",
+    "week": "w9",
+    "num": 27,
+    "q": "降低信心分數門檻時，Recall 為什麼可能提高，而 Precision 可能下降？",
+    "a": "降低門檻會讓更多預測框被輸出，原本漏掉的物件可能因此被找到，使 Recall 提高；但也可能增加錯誤框，使 FP 增加、Precision 下降。",
+    "unitId": "u6_3_pr_map",
+    "primarySlide": {
+      "chapterId": "ch6_pt1",
+      "page": 19
+    },
+    "keywords": [
+      "輸出框變多",
+      "Recall 提高",
+      "FP 增加 Precision 下降"
+    ]
+  },
+  {
+    "id": "w9_28",
+    "week": "w9",
+    "num": 28,
+    "q": "SSD 已使用較大的特徵圖偵測小物體，為什麼對小物體偵測不理想？",
+    "a": "負責小物體的特徵圖雖然解析度較高，但位於網路較淺層，語意資訊不足，因此仍可能難以辨識小物體。",
+    "unitId": "u6_9_ssd",
+    "primarySlide": {
+      "chapterId": "ch6_pt2",
+      "page": 33
+    },
+    "keywords": [
+      "淺層語意資訊不足"
+    ]
+  },
+  {
+    "id": "w9_29",
+    "week": "w9",
+    "num": 29,
+    "q": "ROI Pooling 為什麼能讓大小不同的 ROI 特徵送入相同的全連接層？",
+    "a": "它將 ROI 在特徵圖上的範圍切成固定數量的格子，對每格進行 Max Pooling，使不同大小的 ROI 都輸出固定尺寸的特徵。",
+    "unitId": "u6_5_fast_rcnn",
+    "primarySlide": {
+      "chapterId": "ch6_pt1",
+      "page": 31
+    },
+    "keywords": [
+      "固定格子",
+      "Max Pooling",
+      "固定尺寸"
+    ]
+  },
+  {
+    "id": "w9_30",
+    "week": "w9",
+    "num": 30,
+    "q": "比較 SSD 與 YOLO v1 在類別預測、背景判斷及邊界框定位方式上的差異。",
+    "a": "類別預測：SSD 每個 Default Box 各有一組類別機率；YOLO v1 每個 Cell 只有一組類別機率。背景判斷：SSD 將背景列為一個類別，不另設 Confidence；YOLO v1 則預測框的 Confidence。邊界框定位：SSD 預測相對於 Default Box 的偏移量；YOLO v1 直接預測框的座標與大小。",
+    "unitId": "u6_9_ssd",
+    "primarySlide": {
+      "chapterId": "ch6_pt2",
+      "page": 28
+    },
+    "keywords": [
+      "各自類別機率",
+      "背景為一類",
+      "相對偏移量"
+    ]
+  },
+  {
+    "id": "w9_31",
+    "week": "w9",
+    "num": 31,
+    "q": "NMS 的 IoU 門檻設為 0.5。若某候選框與已保留框的 IoU 為 0.7，該候選框會如何處理？",
+    "a": "會被移除，因為 0.7 超過門檻 0.5",
+    "unitId": "u6_2_iou_nms",
+    "primarySlide": {
+      "chapterId": "ch6_pt1",
+      "page": 14
+    },
+    "keywords": [
+      "0.7 > 0.5",
+      "移除"
+    ]
+  },
+  {
+    "id": "w9_32",
+    "week": "w9",
+    "num": 32,
+    "q": "YOLO v1 如何決定由哪個 Cell 負責學習一個物件？",
+    "a": "將影像切成 (S * S) 網格，真實框的中心點落在哪個 Cell，就由該 Cell 負責該物件。",
+    "unitId": "u6_7_yolo_v1_arch",
+    "primarySlide": {
+      "chapterId": "ch6_pt2",
+      "page": 3
+    },
+    "keywords": [
+      "中心點所在 Cell"
+    ]
+  },
+  {
+    "id": "w9_33",
+    "week": "w9",
+    "num": 33,
+    "q": "YOLOv3 為什麼能改善 YOLO v1 在同一個 Cell 中難以預測不同類別物件的限制？請從類別預測的配置說明。",
+    "a": "YOLO v1 每個 Cell 只有一組類別機率；YOLOv3 則讓每個 Anchor 各自預測類別。因此，同一個 Cell 的不同 Anchor 可以預測不同類別的物件。",
+    "unitId": "u6_10_yolov3",
+    "primarySlide": {
+      "chapterId": "ch6_pt2",
+      "page": 41
+    },
+    "keywords": [
+      "每個 Anchor 各自預測類別"
+    ]
+  },
+  {
+    "id": "w9_34",
+    "week": "w9",
+    "num": 34,
+    "q": "影像分類與物件偵測都會判斷類別，兩者的判斷對象與輸出結果有何不同？",
+    "a": "影像分類針對整張影像判斷其內容；物件偵測則針對影像中的個別物件，輸出各物件的類別、邊界框與信心分數。",
+    "unitId": "u6_1_tasks",
+    "primarySlide": {
+      "chapterId": "ch6_pt1",
+      "page": 5
+    },
+    "keywords": [
+      "整張影像",
+      "個別物件類別與框"
+    ]
+  },
+  {
+    "id": "w9_35",
+    "week": "w9",
+    "num": 35,
+    "q": "PR 曲線如何產生？曲線上的每一點代表什麼？",
+    "a": "逐步調整信心分數門檻，計算各門檻下的 Precision 與 Recall。曲線上的每一點代表一組門檻所得到的 Precision、Recall 結果。",
+    "unitId": "u6_3_pr_map",
+    "primarySlide": {
+      "chapterId": "ch6_pt1",
+      "page": 19
+    },
+    "keywords": [
+      "調整信心門檻",
+      "Precision 與 Recall"
+    ]
+  },
+  {
+    "id": "w9_36",
+    "week": "w9",
+    "num": 36,
+    "q": "EfficientDet 使用什麼網路作為骨幹網路？使用什麼結構融合多尺度特徵？",
+    "a": "使用 EfficientNet 作為骨幹網路，並使用 BiFPN 融合多尺度特徵。",
+    "unitId": "u6_11_efficientdet",
+    "primarySlide": {
+      "chapterId": "ch6_pt2",
+      "page": 49
+    },
+    "keywords": [
+      "EfficientNet",
+      "BiFPN"
+    ]
+  },
+  {
+    "id": "w9_37",
+    "week": "w9",
+    "num": 37,
+    "q": "NMS 在物件偵測中的主要目的是什麼？",
+    "a": "去除對同一物件的重複偵測，讓重疊的預測框中只保留適當的框。",
+    "unitId": "u6_2_iou_nms",
+    "primarySlide": {
+      "chapterId": "ch6_pt1",
+      "page": 13
+    },
+    "keywords": [
+      "去除重複偵測"
+    ]
+  },
+  {
+    "id": "w9_38",
+    "week": "w9",
+    "num": 38,
+    "q": "為什麼 DETR 收斂較慢？請說明兩項原因。",
+    "a": "一對一配對使每張影像的正樣本較少、訓練訊號稀疏，而且訓練初期的配對不穩定；此外，Attention 起初分散在整張特徵圖上，需要較長時間才能學會聚焦物件。",
+    "unitId": "u6_13_detr",
+    "primarySlide": {
+      "chapterId": "ch6_pt2",
+      "page": 71
+    },
+    "keywords": [
+      "正樣本稀疏",
+      "配對不穩定",
+      "Attention 分散"
+    ]
+  },
+  {
+    "id": "w9_39",
+    "week": "w9",
+    "num": 39,
+    "q": "請依序說明 NMS 完成一輪篩選的主要步驟。",
+    "a": "從候選清單選出信心分數最高的框並保留；計算其餘候選框與該框的 IoU；移除 IoU 超過門檻的框。之後對剩餘候選框重複此流程。",
+    "unitId": "u6_2_iou_nms",
+    "primarySlide": {
+      "chapterId": "ch6_pt1",
+      "page": 14
+    },
+    "keywords": [
+      "最高分保留",
+      "算 IoU",
+      "移除超門檻"
+    ]
+  },
+  {
+    "id": "w9_40",
+    "week": "w9",
+    "num": 40,
+    "q": "為什麼 ViT 通常比 CNN 更需要大量訓練資料？",
+    "a": "CNN 的局部性與平移不變性提供了有助於處理影像的先天假設；ViT 沒有這些假設，必須從資料中學習，因此通常需要更多訓練資料。",
+    "unitId": "u6_12_vit",
+    "primarySlide": {
+      "chapterId": "ch6_pt2",
+      "page": 64
+    },
+    "keywords": [
+      "局部性",
+      "平移不變性",
+      "無先天假設"
+    ]
+  },
+  {
+    "id": "w9_41",
+    "week": "w9",
+    "num": 41,
+    "q": "YOLO v1 為什麼較容易漏偵測密集的小物件？請從每個 Cell 的輸出設計說明。",
+    "a": "每個 Cell 只有一組類別機率，且只能預測有限數量的框。若多個物件的中心落在同一格，這些輸出便難以分別表示所有物件，因此容易漏偵測。",
+    "unitId": "u6_7_yolo_v1_arch",
+    "primarySlide": {
+      "chapterId": "ch6_pt2",
+      "page": 6
+    },
+    "keywords": [
+      "每 Cell 一組類別機率",
+      "有限框數"
+    ]
+  },
+  {
+    "id": "w9_42",
+    "week": "w9",
+    "num": 42,
+    "q": "Selective Search 如何從影像產生候選區域？",
+    "a": "先將影像分成小區塊，再依顏色、紋理、大小與形狀等相似度逐步合併相鄰區塊；合併過程中出現的區域都可形成候選框。",
+    "unitId": "u6_4_rcnn",
+    "primarySlide": {
+      "chapterId": "ch6_pt1",
+      "page": 24
+    },
+    "keywords": [
+      "分小區塊",
+      "依相似度合併"
+    ]
+  },
+  {
+    "id": "w9_43",
+    "week": "w9",
+    "num": 43,
+    "q": "相較於 R-CNN，Fast R-CNN 的主要優點與仍未解決的缺點各是什麼？",
+    "a": "優點：整張影像只需通過 CNN 一次，減少重複運算；分類與邊界框回歸也能一起訓練。缺點：仍依賴速度較慢的 Selective Search 產生候選區域。",
+    "unitId": "u6_5_fast_rcnn",
+    "primarySlide": {
+      "chapterId": "ch6_pt1",
+      "page": 32
+    },
+    "keywords": [
+      "只過一次 CNN",
+      "聯合訓練",
+      "Selective Search 瓶頸"
+    ]
+  },
+  {
+    "id": "w9_44",
+    "week": "w9",
+    "num": 44,
+    "q": "YOLO v1 為什麼被稱為 One-Stage Detector？",
+    "a": "它在一次前向傳遞中直接預測物件的位置與類別，不需要先產生候選區域再逐一分類",
+    "unitId": "u6_7_yolo_v1_arch",
+    "primarySlide": {
+      "chapterId": "ch6_pt2",
+      "page": 1
+    },
+    "keywords": [
+      "一次前向傳遞",
+      "免候選區域"
+    ]
+  },
+  {
+    "id": "w9_45",
+    "week": "w9",
+    "num": 45,
+    "q": "AP 與 mAP 的關係是什麼？",
+    "a": "AP 是單一類別的 Precision–Recall 曲線下面積；mAP 是各類別 AP 的平均值。",
+    "unitId": "u6_3_pr_map",
+    "primarySlide": {
+      "chapterId": "ch6_pt1",
+      "page": 20
+    },
+    "keywords": [
+      "單類 PR 面積",
+      "各類平均"
+    ]
+  },
+  {
+    "id": "w9_46",
+    "week": "w9",
+    "num": 46,
+    "q": "為什麼 Fast R-CNN 即使大幅減少 CNN 的重複運算，完整的偵測流程仍有速度瓶頸？",
+    "a": "它仍使用 Selective Search 產生候選區域，而這個步驟速度較慢；共享 CNN 特徵圖並沒有消除候選區域生成的時間成本。",
+    "unitId": "u6_5_fast_rcnn",
+    "primarySlide": {
+      "chapterId": "ch6_pt1",
+      "page": 32
+    },
+    "keywords": [
+      "Selective Search 慢"
+    ]
+  },
+  {
+    "id": "w9_47",
+    "week": "w9",
+    "num": 47,
+    "q": "YOLO v1 的 Loss 由哪三個部分組成？各自學習什麼？",
+    "a": "Localization Loss 學習負責框的位置與大小；Confidence Loss 學習框的信心分數；Classification Loss 學習負責物件的 Cell 的類別機率。",
+    "unitId": "u6_8_yolo_v1_train",
+    "primarySlide": {
+      "chapterId": "ch6_pt2",
+      "page": 17
+    },
+    "keywords": [
+      "Localization",
+      "Confidence",
+      "Classification"
+    ]
+  },
+  {
+    "id": "w9_48",
+    "week": "w9",
+    "num": 48,
+    "q": "FPN 直接相加不同尺度的特徵，BiFPN 改為加權相加。這項改動想解決什麼問題？",
+    "a": "不同解析度的特徵對輸出的貢獻可能不同；直接相加沒有區分其重要性。BiFPN 讓網路學習各來源的權重，再進行融合。",
+    "unitId": "u6_11_efficientdet",
+    "primarySlide": {
+      "chapterId": "ch6_pt2",
+      "page": 45
+    },
+    "keywords": [
+      "不同尺度貢獻不同",
+      "學習權重"
+    ]
+  },
+  {
+    "id": "w9_49",
+    "week": "w9",
+    "num": 49,
+    "q": "Precision 與 Recall 的計算公式分別是什麼？",
+    "a": "Precision＝TP／(TP＋FP)；Recall＝TP／(TP＋FN)。",
+    "unitId": "u6_3_pr_map",
+    "primarySlide": {
+      "chapterId": "ch6_pt1",
+      "page": 17
+    },
+    "keywords": [
+      "TP/(TP+FP)",
+      "TP/(TP+FN)"
+    ]
+  },
+  {
+    "id": "w9_50",
+    "week": "w9",
+    "num": 50,
+    "q": "SSD 的網路主要由哪兩個部分組成？",
+    "a": "特徵擷取網路，以及額外的卷積層與偵測頭；後者在不同大小的特徵圖上輸出預測。",
+    "unitId": "u6_9_ssd",
+    "primarySlide": {
+      "chapterId": "ch6_pt2",
+      "page": 22
+    },
+    "keywords": [
+      "特徵擷取網路",
+      "額外卷積層與偵測頭"
+    ]
+  },
+  {
+    "id": "w10_1",
+    "week": "w10",
+    "num": 1,
+    "q": "與 U-Net 相比，SegNet 為什麼較省記憶體，但可能較難保留精細邊界？",
+    "a": "SegNet 主要傳遞 pooling 的位置索引，不必像 U-Net 一樣保留整張 encoder 特徵圖供串接，因此較省記憶體；但 decoder 沒有取得同樣完整的淺層特徵內容，細節可能較少。",
+    "unitId": "u7_4_segnet",
+    "primarySlide": {
+      "chapterId": "ch7",
+      "page": 27
+    },
+    "keywords": [
+      "只傳 Pooling 索引",
+      "省記憶體",
+      "缺完整淺層細節"
+    ]
+  },
+  {
+    "id": "w10_2",
+    "week": "w10",
+    "num": 2,
+    "q": "若使用 kernel size = 3、stride = 2 的 transposed convolution 出現棋盤格紋路，你會如何修改升採樣設計？請說明原因。",
+    "a": "可改用 kernel size = 4、stride = 2，減少重疊不均；也可改成先以固定規則放大、再接一般卷積，避免直接由 transposed convolution 的不均勻疊加產生紋路",
+    "unitId": "u7_2_fcn",
+    "primarySlide": {
+      "chapterId": "ch7",
+      "page": 15
+    },
+    "keywords": [
+      "kernel=4, stride=2",
+      "先固定放大再卷積"
+    ]
+  },
+  {
+    "id": "w10_3",
+    "week": "w10",
+    "num": 3,
+    "q": "為什麼 Pixel Accuracy 可能無法充分反映小物體的分割表現？",
+    "a": "小物體只占少數像素，即使全部預測錯誤，對整體正確像素比例的影響仍可能很小。",
+    "unitId": "u7_6_seg_metrics",
+    "primarySlide": {
+      "chapterId": "ch7",
+      "page": 37
+    },
+    "keywords": [
+      "小物體像素少",
+      "整體比例影響小"
+    ]
+  },
+  {
+    "id": "w10_4",
+    "week": "w10",
+    "num": 4,
+    "q": "三個類別的 IoU 分別為 0.9、0.6、0.3，mIoU 是多少？若第一個類別的像素最多，它在這個平均值中會占比較高權重嗎？",
+    "a": "mIoU 為 ((0.9+0.6+0.3)/3=0.6)。不會；三個類別在此平均值中的權重相同。",
+    "unitId": "u7_6_seg_metrics",
+    "primarySlide": {
+      "chapterId": "ch7",
+      "page": 39
+    },
+    "keywords": [
+      "0.6",
+      "等權重"
+    ]
+  },
+  {
+    "id": "w10_5",
+    "week": "w10",
+    "num": 5,
+    "q": "為什麼病灶等前景面積很小的分割任務，常使用 Dice 評估或設計 Dice loss？",
+    "a": "Dice 著重前景預測與真實前景的重疊，不會因為大量背景像素預測正確，就掩蓋前景分割不佳的問題。",
+    "unitId": "u7_6_seg_metrics",
+    "primarySlide": {
+      "chapterId": "ch7",
+      "page": 40
+    },
+    "keywords": [
+      "著重前景重疊",
+      "不被大量背景掩蓋"
+    ]
+  },
+  {
+    "id": "w10_6",
+    "week": "w10",
+    "num": 6,
+    "q": "FCN 的 skip connection 為什麼要引入 encoder 較淺層的特徵圖？",
+    "a": "較淺層特徵圖保留較多位置與邊界細節，可補充深層特徵圖在降採樣過程中遺失的資訊。",
+    "unitId": "u7_2_fcn",
+    "primarySlide": {
+      "chapterId": "ch7",
+      "page": 17
+    },
+    "keywords": [
+      "位置與邊界細節",
+      "補充降採樣遺失"
+    ]
+  },
+  {
+    "id": "w10_7",
+    "week": "w10",
+    "num": 7,
+    "q": "Transposed convolution 在 FCN 中的主要用途是什麼？",
+    "a": "對低解析度特徵圖進行升採樣，使輸出逐步恢復到影像大小。",
+    "unitId": "u7_2_fcn",
+    "primarySlide": {
+      "chapterId": "ch7",
+      "page": 12
+    },
+    "keywords": [
+      "升採樣",
+      "恢復原圖大小"
+    ]
+  },
+  {
+    "id": "w10_8",
+    "week": "w10",
+    "num": 8,
+    "q": "Decoder 的主要工作是什麼？",
+    "a": "逐步提高特徵圖的空間解析度，產生像素層級的分割預測。",
+    "unitId": "u7_1_seg_base",
+    "primarySlide": {
+      "chapterId": "ch7",
+      "page": 7
+    },
+    "keywords": [
+      "提高空間解析度",
+      "像素層級預測"
+    ]
+  },
+  {
+    "id": "w10_9",
+    "week": "w10",
+    "num": 9,
+    "q": "U-Net 的 skip connection 如何結合 encoder 與 decoder 的特徵？",
+    "a": "將對應解析度的 encoder 特徵圖與 decoder 特徵圖進行串接（concatenate）。",
+    "unitId": "u7_3_unet",
+    "primarySlide": {
+      "chapterId": "ch7",
+      "page": 21
+    },
+    "keywords": [
+      "串接 Concatenate"
+    ]
+  },
+  {
+    "id": "w10_10",
+    "week": "w10",
+    "num": 10,
+    "q": "在分割模型中，encoder 的主要工作是什麼？",
+    "a": "逐步擷取影像特徵，通常降低特徵圖的空間解析度，以取得較豐富的語意資訊",
+    "unitId": "u7_1_seg_base",
+    "primarySlide": {
+      "chapterId": "ch7",
+      "page": 7
+    },
+    "keywords": [
+      "降解析度",
+      "擷取語意資訊"
+    ]
+  },
+  {
+    "id": "w10_11",
+    "week": "w10",
+    "num": 11,
+    "q": "IoU 的分子與分母分別是什麼？",
+    "a": "分子是預測區域與真實區域的交集；分母是兩者的聯集。",
+    "unitId": "u7_6_seg_metrics",
+    "primarySlide": {
+      "chapterId": "ch7",
+      "page": 38
+    },
+    "keywords": [
+      "交集",
+      "聯集"
+    ]
+  },
+  {
+    "id": "w10_12",
+    "week": "w10",
+    "num": 12,
+    "q": "Dice Coefficient 衡量預測區域與真實區域的什麼關係？",
+    "a": "衡量兩個區域的重疊程度。",
+    "unitId": "u7_6_seg_metrics",
+    "primarySlide": {
+      "chapterId": "ch7",
+      "page": 40
+    },
+    "keywords": [
+      "區域重疊程度"
+    ]
+  },
+  {
+    "id": "w10_13",
+    "week": "w10",
+    "num": 13,
+    "q": "FCN 與 U-Net 在 skip connection 融合方式有何不同？",
+    "a": "FCN 使用逐元素相加；U-Net 使用特徵圖串接",
+    "unitId": "u7_3_unet",
+    "primarySlide": {
+      "chapterId": "ch7",
+      "page": 22
+    },
+    "keywords": [
+      "FCN 相加",
+      "U-Net 串接"
+    ]
+  },
+  {
+    "id": "w10_14",
+    "week": "w10",
+    "num": 14,
+    "q": "一張影像中有兩輛車。若模型把兩輛車的像素都標為「車」，卻無法區分哪個像素屬於哪一輛，它完成了哪一種分割？還缺少什麼？",
+    "a": "完成了語意分割；若要完成實例分割，還須區分兩輛車並分別產生 mask。",
+    "unitId": "u7_1_seg_base",
+    "primarySlide": {
+      "chapterId": "ch7",
+      "page": 9
+    },
+    "keywords": [
+      "語意分割",
+      "實例分割須區分個體 Mask"
+    ]
+  },
+  {
+    "id": "w10_15",
+    "week": "w10",
+    "num": 15,
+    "q": "為什麼 SegNet 在 unpooling 後還需要卷積層？",
+    "a": "Unpooling 後的特徵圖很稀疏，許多位置為 0；後續卷積用來產生並整合這些位置的特徵。",
+    "unitId": "u7_4_segnet",
+    "primarySlide": {
+      "chapterId": "ch7",
+      "page": 26
+    },
+    "keywords": [
+      "稀疏多為 0",
+      "卷積填補整合特徵"
+    ]
+  },
+  {
+    "id": "w10_16",
+    "week": "w10",
+    "num": 16,
+    "q": "某模型的前景 IoU 為 0.5。利用教材中的換算關係，計算其 Dice；同一組預測的 Dice 與 IoU，哪個數值較高？",
+    "a": "Dice = 2(0.5) / (1 + 0.5) = 2/3 ≈ 0.667，因此 Dice 數值較高。",
+    "unitId": "u7_6_seg_metrics",
+    "primarySlide": {
+      "chapterId": "ch7",
+      "page": 40
+    },
+    "keywords": [
+      "2/3 ≈ 0.667",
+      "Dice 較高"
+    ]
+  },
+  {
+    "id": "w10_17",
+    "week": "w10",
+    "num": 17,
+    "q": "RoIAlign 如何改善 RoIPool 的位置偏移問題？",
+    "a": "RoIAlign 保留座標的小數部分，不進行造成位置偏移的四捨五入，並利用 bilinear interpolation 計算取樣位置的數值。",
+    "unitId": "u7_5_mask_rcnn",
+    "primarySlide": {
+      "chapterId": "ch7",
+      "page": 30
+    },
+    "keywords": [
+      "保留小數",
+      "Bilinear Interpolation"
+    ]
+  },
+  {
+    "id": "w10_18",
+    "week": "w10",
+    "num": 18,
+    "q": "SegNet 的 encoder 在 max pooling 時，除了最大值還會記錄什麼？",
+    "a": "最大值原本所在的位置，也就是 max pooling index。",
+    "unitId": "u7_4_segnet",
+    "primarySlide": {
+      "chapterId": "ch7",
+      "page": 25
+    },
+    "keywords": [
+      "Max Pooling Index"
+    ]
+  },
+  {
+    "id": "w10_19",
+    "week": "w10",
+    "num": 19,
+    "q": "RoIPool 的取樣方式為什麼可能對 mask 預測造成問題？",
+    "a": "RoIPool 的四捨五入會造成位置偏移；mask 預測需要較精確的像素位置，因此可能影響分割品質。",
+    "unitId": "u7_5_mask_rcnn",
+    "primarySlide": {
+      "chapterId": "ch7",
+      "page": 30
+    },
+    "keywords": [
+      "四捨五入位置偏移",
+      "Mask 需像素精確"
+    ]
+  },
+  {
+    "id": "w10_20",
+    "week": "w10",
+    "num": 20,
+    "q": "FCN 對傳統分類 CNN 的全連接層做了什麼改動？",
+    "a": "將全連接層改為卷積層，保留輸出的空間位置資訊。",
+    "unitId": "u7_2_fcn",
+    "primarySlide": {
+      "chapterId": "ch7",
+      "page": 10
+    },
+    "keywords": [
+      "改為卷積層",
+      "保留空間資訊"
+    ]
+  },
+  {
+    "id": "w10_21",
+    "week": "w10",
+    "num": 21,
+    "q": "使用 transposed convolution 時，為什麼可能產生棋盤格紋路？",
+    "a": "不同輸出位置可能受到不同次數的 kernel 疊加；當 kernel size 無法被 stride 整除時，這種重疊不均的情況特別容易發生。",
+    "unitId": "u7_2_fcn",
+    "primarySlide": {
+      "chapterId": "ch7",
+      "page": 14
+    },
+    "keywords": [
+      "kernel 無法被 stride 整除",
+      "重疊不均"
+    ]
+  },
+  {
+    "id": "w10_22",
+    "week": "w10",
+    "num": 22,
+    "q": "在語意分割中，為什麼可以用 one-hot 向量表示每個像素的真實類別？",
+    "a": "模型會為每個像素輸出 (C) 個類別分數；one-hot 向量也有 (C) 個位置，能明確指出該像素的正確類別，方便與預測機率比較並理解 cross-entropy loss。",
+    "unitId": "u7_2_fcn",
+    "primarySlide": {
+      "chapterId": "ch7",
+      "page": 19
+    },
+    "keywords": [
+      "C 維度對齊",
+      "Cross-Entropy Loss"
+    ]
+  },
+  {
+    "id": "w10_23",
+    "week": "w10",
+    "num": 23,
+    "q": "Pixel Accuracy 如何計算？",
+    "a": "預測類別正確的像素數，除以所有像素數。",
+    "unitId": "u7_6_seg_metrics",
+    "primarySlide": {
+      "chapterId": "ch7",
+      "page": 37
+    },
+    "keywords": [
+      "正確像素數 / 總像素數"
+    ]
+  },
+  {
+    "id": "w10_24",
+    "week": "w10",
+    "num": 24,
+    "q": "為什麼分割模型通常先降採樣，再升採樣，而不是所有層都維持原圖大小？",
+    "a": "所有層都維持高解析度會使計算量過大；先降採樣有助於有效擷取整體脈絡，再升採樣以產生分割圖。",
+    "unitId": "u7_1_seg_base",
+    "primarySlide": {
+      "chapterId": "ch7",
+      "page": 6
+    },
+    "keywords": [
+      "計算量過大",
+      "降採樣取脈絡再升採樣"
+    ]
+  },
+  {
+    "id": "w10_25",
+    "week": "w10",
+    "num": 25,
+    "q": "mIoU 如何由各類別的 IoU 得到？",
+    "a": "計算各類別的 IoU，再取平均；納入平均的各類別權重相同。",
+    "unitId": "u7_6_seg_metrics",
+    "primarySlide": {
+      "chapterId": "ch7",
+      "page": 39
+    },
+    "keywords": [
+      "各類 IoU 等權平均"
+    ]
+  },
+  {
+    "id": "w10_26",
+    "week": "w10",
+    "num": 26,
+    "q": "若類別順序為「背景、貓、狗」，屬於「貓」的像素，其 one-hot 標籤是什麼？",
+    "a": "[0,1,0]",
+    "unitId": "u7_2_fcn",
+    "primarySlide": {
+      "chapterId": "ch7",
+      "page": 19
+    },
+    "keywords": [
+      "[0, 1, 0]"
+    ]
+  },
+  {
+    "id": "w10_27",
+    "week": "w10",
+    "num": 27,
+    "q": "語意分割與實例分割的輸出有什麼主要差異？",
+    "a": "語意分割標示每個像素所屬的類別；實例分割還要區分同類別的不同物體，為各物體產生個別的 mask。",
+    "unitId": "u7_1_seg_base",
+    "primarySlide": {
+      "chapterId": "ch7",
+      "page": 9
+    },
+    "keywords": [
+      "語意標類別",
+      "實例區分同類個體"
+    ]
+  },
+  {
+    "id": "w10_28",
+    "week": "w10",
+    "num": 28,
+    "q": "U-Net 使用每一層的 skip connection 串接 encoder 與 decoder 特徵。這項設計帶來什麼優點與代價？",
+    "a": "**優點：**保留較多空間與邊界細節，有助於產生精細的分割結果。**代價：**需要保留 encoder 的特徵圖，串接後 channel 數也會增加，因此較耗記憶體。",
+    "unitId": "u7_3_unet",
+    "primarySlide": {
+      "chapterId": "ch7",
+      "page": 23
+    },
+    "keywords": [
+      "保留邊界細節",
+      "保留特徵圖＋Channel 增耗記憶體"
+    ]
+  },
+  {
+    "id": "w10_29",
+    "week": "w10",
+    "num": 29,
+    "q": "請依序簡述 RoIAlign 從候選區域取得固定大小特徵圖的主要步驟。",
+    "a": "1.保留候選區域座標的小數部分；2.將區域劃分為固定大小的格子；3.在各格取樣，並以 bilinear interpolation 計算非整數位置的特徵值；4.彙整各格的取樣值，形成固定大小的特徵圖。",
+    "unitId": "u7_5_mask_rcnn",
+    "primarySlide": {
+      "chapterId": "ch7",
+      "page": 31
+    },
+    "keywords": [
+      "保留小數",
+      "劃分格子",
+      "Bilinear Interpolation",
+      "彙整輸出"
+    ]
+  },
+  {
+    "id": "w11_1",
+    "week": "w11",
+    "num": 1,
+    "q": "某批資料中，GAN 判別器對真實影像的平均輸出為 0.8，對生成影像的平均輸出為 0.7。這些平均值能說明什麼？能否據此斷定生成器多半騙過了判別器？",
+    "a": "判別器對生成影像的平均輸出也偏高，表示它整體上沒有把生成影像明確評為假，對真假兩者的區分不明顯。但平均值不等於判錯比例：例如 11 張生成影像中 5 張輸出 1、6 張輸出 0.45，平均仍為 0.7，若以 0.5 為門檻，被判為真的還不到一半。因此不能斷定生成器多半騙過判別器，還需檢查個別輸出、生成影像或 FID 等指標。",
+    "unitId": "u8_4_gan_train",
+    "primarySlide": {
+      "chapterId": "ch8",
+      "page": 47
+    },
+    "keywords": [
+      "真假區分不明顯",
+      "平均≠過半騙過",
+      "需看個別或 FID"
+    ]
+  },
+  {
+    "id": "w11_2",
+    "week": "w11",
+    "num": 2,
+    "q": "VAE 的兩項損失常被形容為在「拔河」。請說明雙方各把模型往哪個方向拉。",
+    "a": "重建損失希望輸出與輸入越像越好，會讓 σ 趨近 0，使模型退化回一般 AE。KL 散度則把潛在分布拉向標準常態分布，使資料點排列得緊密均勻、消除資料之間的斷層。兩者互相牽制。",
+    "unitId": "u8_2_vae",
+    "primarySlide": {
+      "chapterId": "ch8",
+      "page": 20
+    },
+    "keywords": [
+      "重建拉小 σ 退回 AE",
+      "KL 拉向標準常態消斷層"
+    ]
+  },
+  {
+    "id": "w11_3",
+    "week": "w11",
+    "num": 3,
+    "q": "用 AE 做去雜訊與影像修補時，訓練資料的設定有什麼共同點？",
+    "a": "兩者都把輸入故意弄壞：去雜訊是加入雜訊，影像修補是挖掉一塊；重建目標則都是乾淨、完整的原圖。",
+    "unitId": "u8_1_ae",
+    "primarySlide": {
+      "chapterId": "ch8",
+      "page": 4
+    },
+    "keywords": [
+      "輸入故意損壞",
+      "目標為乾淨原圖"
+    ]
+  },
+  {
+    "id": "w11_4",
+    "week": "w11",
+    "num": 4,
+    "q": "瓶頸層的維度設得過大或過小，各可能造成什麼問題？",
+    "a": "過大：限制不足，模型可能直接複製輸入，學不到精簡而有用的特徵。過小：能通過的資訊太少，重建誤差變大，細節容易流失。",
+    "unitId": "u8_1_ae",
+    "primarySlide": {
+      "chapterId": "ch8",
+      "page": 6
+    },
+    "keywords": [
+      "過大直接複製",
+      "過小資訊不足流失細節"
+    ]
+  },
+  {
+    "id": "w11_5",
+    "week": "w11",
+    "num": 5,
+    "q": "寫出 VAE 重參數化技巧中計算潛在向量 z 的式子，並說明式中各符號的意義。",
+    "a": "z = μ + σ ⊙ ε。μ 為平均值向量，σ 為標準差向量，⊙ 為逐元素相乘，ε 為從標準常態分布隨機抽出的雜訊。",
+    "unitId": "u8_2_vae",
+    "primarySlide": {
+      "chapterId": "ch8",
+      "page": 18
+    },
+    "keywords": [
+      "z = μ + σ ⊙ ε",
+      "標準常態雜訊 ε"
+    ]
+  },
+  {
+    "id": "w11_6",
+    "week": "w11",
+    "num": 6,
+    "q": "為什麼 AE 被歸類為非監督式學習？",
+    "a": "訓練時以輸入資料本身作為重建目標，不需要人工標註的類別標籤。",
+    "unitId": "u8_1_ae",
+    "primarySlide": {
+      "chapterId": "ch8",
+      "page": 3
+    },
+    "keywords": [
+      "輸入即重建目標",
+      "免人工標籤"
+    ]
+  },
+  {
+    "id": "w11_7",
+    "week": "w11",
+    "num": 7,
+    "q": "請說明 Image-to-Image、Text-to-Image 與 Semantic-to-Photo 的輸入與輸出，並各舉一個應用例子。",
+    "a": "Image-to-Image：輸入影像、輸出另一種影像，例如將白天街景轉成夜景（pix2pix）。Text-to-Image：輸入文字描述、輸出影像，例如依描述產生鳥類照片（StackGAN）。Semantic-to-Photo：輸入語意圖、輸出照片，例如由語意圖產生城市街景照片；它的輸入也是影像，可視為 Image-to-Image 的一種。其他符合輸入、輸出關係的例子亦可，不要求寫出模型名稱。",
+    "unitId": "u8_3_gan_intro",
+    "primarySlide": {
+      "chapterId": "ch8",
+      "page": 27
+    },
+    "keywords": [
+      "Image-to-Image",
+      "Text-to-Image",
+      "Semantic-to-Photo"
+    ]
+  },
+  {
+    "id": "w11_8",
+    "week": "w11",
+    "num": 8,
+    "q": "擴散模型的 Forward Process 與 Reverse Process 各在做什麼？哪一個需要訓練？",
+    "a": "Forward Process：在多個時間步中逐步對影像加入高斯雜訊，直到成為純雜訊，是固定的過程，不需要訓練。Reverse Process：從雜訊開始逐步去除雜訊、還原清晰影像，需要訓練神經網路。",
+    "unitId": "u8_5_diffusion",
+    "primarySlide": {
+      "chapterId": "ch8",
+      "page": 58
+    },
+    "keywords": [
+      "Forward 固定加噪",
+      "Reverse 訓練去噪"
+    ]
+  },
+  {
+    "id": "w11_9",
+    "week": "w11",
+    "num": 9,
+    "q": "以二元交叉熵（BCE）作為 AE 的損失函數時，影像要先做什麼處理？為什麼？",
+    "a": "須先將像素值正規化到 [0, 1]，因為 BCE 的目標值必須介於 0 與 1 之間。",
+    "unitId": "u8_1_ae",
+    "primarySlide": {
+      "chapterId": "ch8",
+      "page": 8
+    },
+    "keywords": [
+      "正規化至 [0, 1]"
+    ]
+  },
+  {
+    "id": "w11_10",
+    "week": "w11",
+    "num": 10,
+    "q": "AE 有哪兩項主要限制？請各舉一個可能造成的影響。",
+    "a": "有損壓縮：解碼後的品質比原始資料差，不適合要求完全還原的用途。資料特定性：只能學到訓練資料領域的表徵，例如以手寫數字訓練的 AE 無法良好重建手寫字母。",
+    "unitId": "u8_1_ae",
+    "primarySlide": {
+      "chapterId": "ch8",
+      "page": 10
+    },
+    "keywords": [
+      "有損壓縮",
+      "資料特定性"
+    ]
+  },
+  {
+    "id": "w11_11",
+    "week": "w11",
+    "num": 11,
+    "q": "為什麼輸入特徵彼此相關時，AE 的壓縮效果特別好？",
+    "a": "相關的特徵含有重複或共同的資訊，編碼器可用較少的數值表示它們；若特徵彼此獨立，就沒有共同資訊可利用，難以有效壓縮。",
+    "unitId": "u8_1_ae",
+    "primarySlide": {
+      "chapterId": "ch8",
+      "page": 5
+    },
+    "keywords": [
+      "重複共同資訊",
+      "較少數值表示"
+    ]
+  },
+  {
+    "id": "w11_12",
+    "week": "w11",
+    "num": 12,
+    "q": "請用偽鈔製造者與鑑定專家的比喻，說明 GAN 的兩個網路及其互動。",
+    "a": "偽鈔製造者是生成器，負責產生假樣本；鑑定專家是判別器，負責分辨真假。一開始偽鈔做得很差，雙方在互相較勁中逐漸進步，生成器也越來越能產生逼真的樣本。",
+    "unitId": "u8_3_gan_intro",
+    "primarySlide": {
+      "chapterId": "ch8",
+      "page": 31
+    },
+    "keywords": [
+      "偽鈔師 G",
+      "鑑定師 D",
+      "互相較勁進步"
+    ]
+  },
+  {
+    "id": "w11_13",
+    "week": "w11",
+    "num": 13,
+    "q": "VAE 為什麼需要重參數化技巧？若直接從分布中抽出 z，會有什麼問題？",
+    "a": "直接抽樣時，z 是亂數產生器產生的數字，與 μ、σ 之間沒有算式，算不出「μ 改一點，loss 怎麼變」，梯度無法傳回編碼器。把隨機性移到 ε 並固定這次抽到的值後，z 成為 μ、σ 的可微分算式，便能以反向傳播訓練。",
+    "unitId": "u8_2_vae",
+    "primarySlide": {
+      "chapterId": "ch8",
+      "page": 19
+    },
+    "keywords": [
+      "直接抽樣無算式無法微調",
+      "隨機性移至 ε"
+    ]
+  },
+  {
+    "id": "w11_14",
+    "week": "w11",
+    "num": 14,
+    "q": "某 AE 只用良品訓練，並以重建誤差篩選疑似異常；良品的重建誤差多落在 0.01～0.03。待測品甲、乙、丙的重建誤差分別為 0.02、0.12、0.008，哪些應列為疑似異常？未被列出的樣本能否確定沒有瑕疵？",
+    "a": "只有乙應列為疑似異常，它的重建誤差明顯高於良品範圍。這個方法只標記誤差偏大的樣本：甲落在良品範圍內，丙的誤差更低、重建得很好，兩者都不會被標記。但低重建誤差不保證樣本正常，有些瑕疵也可能被良好重建，因此不能據此確定甲、丙沒有瑕疵。",
+    "unitId": "u8_1_ae",
+    "primarySlide": {
+      "chapterId": "ch8",
+      "page": 4
+    },
+    "keywords": [
+      "僅乙異常",
+      "低誤差不保證無瑕疵"
+    ]
+  },
+  {
+    "id": "w11_15",
+    "week": "w11",
+    "num": 15,
+    "q": "與以 MSE 訓練的 VAE 相比，GAN 生成影像的細節有何差異？為什麼？",
+    "a": "GAN 的細節較銳利。GAN 不逐像素比對，而是由判別器判斷影像像不像真的；平均出來的模糊影像很容易被識破，所以生成器只能挑一個清楚的版本產生。",
+    "unitId": "u8_3_gan_intro",
+    "primarySlide": {
+      "chapterId": "ch8",
+      "page": 24
+    },
+    "keywords": [
+      "GAN 細節較銳利",
+      "不逐像素平均"
+    ]
+  },
+  {
+    "id": "w11_16",
+    "week": "w11",
+    "num": 16,
+    "q": "請比較 GAN 與 Diffusion 在多樣性、生成速度與訓練穩定度上的差異，並說明原因。",
+    "a": "多樣性：GAN 容易發生 mode collapse，因為生成器只要騙過判別器即可，不在乎多樣性；Diffusion 的多樣性高。生成速度：GAN 一次產生，速度快；Diffusion 要多步去噪，速度慢。訓練穩定度：GAN 兩個網路互相追趕，訓練不穩定；Diffusion 訓練穩定。",
+    "unitId": "u8_5_diffusion",
+    "primarySlide": {
+      "chapterId": "ch8",
+      "page": 62
+    },
+    "keywords": [
+      "多樣性",
+      "生成速度",
+      "訓練穩定度"
+    ]
+  },
+  {
+    "id": "w11_17",
+    "week": "w11",
+    "num": 17,
+    "q": "文字條件式擴散模型如何讓生成結果符合使用者輸入的提示詞？",
+    "a": "先用 CLIP 等模型把文字轉成向量，再透過 Cross-Attention 機制注入 U-Net，在去噪過程中引導去噪方向。",
+    "unitId": "u8_5_diffusion",
+    "primarySlide": {
+      "chapterId": "ch8",
+      "page": 60
+    },
+    "keywords": [
+      "CLIP 轉向量",
+      "Cross-Attention 注入 U-Net"
+    ]
+  },
+  {
+    "id": "w11_18",
+    "week": "w11",
+    "num": 18,
+    "q": "為什麼不能只看 GAN 的 loss 決定何時停止訓練？實務上會改用什麼方式判斷？",
+    "a": "GAN 的 loss 是兩個網路互相比較的結果。生成器 loss 的高低取決於當下判別器有多強，loss 上升可能只是判別器變強，不會隨品質穩定下降。實務上會定期看生成的影像，或用 FID 判斷；FID 衡量生成影像與真實影像的差距，越低越好。",
+    "unitId": "u8_4_gan_train",
+    "primarySlide": {
+      "chapterId": "ch8",
+      "page": 47
+    },
+    "keywords": [
+      "Loss 取決於對手強弱",
+      "看生成圖或 FID"
+    ]
+  },
+  {
+    "id": "w11_19",
+    "week": "w11",
+    "num": 19,
+    "q": "VAE 訓練完成後，要產生一張全新的影像，通常如何進行？",
+    "a": "從標準常態分布抽出潛在向量 z，直接送入解碼器產生影像，不需要經過編碼器。",
+    "unitId": "u8_2_vae",
+    "primarySlide": {
+      "chapterId": "ch8",
+      "page": 18
+    },
+    "keywords": [
+      "標準常態抽 z",
+      "直接進 Decoder"
+    ]
+  },
+  {
+    "id": "w11_20",
+    "week": "w11",
+    "num": 20,
+    "q": "GAN 中生成器與判別器的輸入與輸出各是什麼？",
+    "a": "生成器：輸入隨機雜訊向量 z，輸出一筆合成樣本。判別器：輸入真實樣本或生成樣本，輸出該樣本為真實資料的機率。",
+    "unitId": "u8_3_gan_intro",
+    "primarySlide": {
+      "chapterId": "ch8",
+      "page": 36
+    },
+    "keywords": [
+      "G: 雜訊→假樣本",
+      "D: 樣本→真機率"
+    ]
+  },
+  {
+    "id": "w11_21",
+    "week": "w11",
+    "num": 21,
+    "q": "判別器的訓練本質上是哪一種任務？訓練時真實影像與生成影像的標籤各是什麼？",
+    "a": "二元分類，使用二元交叉熵（BCE）。真實影像的標籤為 1（真），生成影像的標籤為 0（假）。",
+    "unitId": "u8_4_gan_train",
+    "primarySlide": {
+      "chapterId": "ch8",
+      "page": 38
+    },
+    "keywords": [
+      "二元分類 BCE",
+      "真=1 假=0"
+    ]
+  },
+  {
+    "id": "w11_22",
+    "week": "w11",
+    "num": 22,
+    "q": "為什麼 AE 的輸入與輸出維度相同？",
+    "a": "因為 AE 要重建的就是輸入本身；損失函數須比較輸出與輸入的差異，兩者維度相同才能逐一比對。",
+    "unitId": "u8_1_ae",
+    "primarySlide": {
+      "chapterId": "ch8",
+      "page": 7
+    },
+    "keywords": [
+      "重建輸入本身",
+      "逐一比對"
+    ]
+  },
+  {
+    "id": "w11_23",
+    "week": "w11",
+    "num": 23,
+    "q": "影像任務的 AE 通常改用卷積層。Encoder 與 Decoder 分別如何改變特徵圖的空間尺寸？",
+    "a": "Encoder 以卷積等運算逐步縮小特徵圖的空間尺寸，取得壓縮表徵；Decoder 以上採樣逐步放大，還原到與輸入相同的尺寸。",
+    "unitId": "u8_1_ae",
+    "primarySlide": {
+      "chapterId": "ch8",
+      "page": 7
+    },
+    "keywords": [
+      "Encoder 縮小尺寸",
+      "Decoder 上採樣放大"
+    ]
+  },
+  {
+    "id": "w11_24",
+    "week": "w11",
+    "num": 24,
+    "q": "VAE 某一維的 σ 變大或變小時，從該維抽出的 z 值分布會如何變化？",
+    "a": "σ 變大時，z 值分布較分散；σ 變小時，z 值較集中在 μ 附近。σ 趨近 0 時，z 幾乎就等於 μ。",
+    "unitId": "u8_2_vae",
+    "primarySlide": {
+      "chapterId": "ch8",
+      "page": 18
+    },
+    "keywords": [
+      "σ 大分散",
+      "σ 小集中於 μ"
+    ]
+  },
+  {
+    "id": "w11_25",
+    "week": "w11",
+    "num": 25,
+    "q": "更新生成器時，為什麼要凍結判別器的權重？凍結後，判別器在這一步扮演什麼角色？",
+    "a": "這一步會把生成影像標成「真」來計算損失；若同時更新判別器，會讓它學成把假圖當成真圖，破壞它的判別能力。凍結後，判別器仍提供回饋，梯度經由它傳回生成器，用來更新生成器的權重。",
+    "unitId": "u8_4_gan_train",
+    "primarySlide": {
+      "chapterId": "ch8",
+      "page": 45
+    },
+    "keywords": [
+      "避免 D 把假當真",
+      "傳遞梯度給 G"
+    ]
+  },
+  {
+    "id": "w11_26",
+    "week": "w11",
+    "num": 26,
+    "q": "用 AE 做相似影像檢索時，比較編碼後的向量，相較於直接比較原圖像素，有哪些優點？",
+    "a": "瓶頸層的向量保留了對重建最重要的特徵，內容相似的影像向量通常也較接近，因此比較的是特徵而不是逐一比對像素；而且向量維度小，儲存與比對都較快。",
+    "unitId": "u8_1_ae",
+    "primarySlide": {
+      "chapterId": "ch8",
+      "page": 4
+    },
+    "keywords": [
+      "比較重要特徵",
+      "維度小比對快"
+    ]
+  },
+  {
+    "id": "w11_27",
+    "week": "w11",
+    "num": 27,
+    "q": "與 GAN、Diffusion 相比，VAE 在生成速度、多樣性與訓練穩定度上通常有何特點？請簡述原因。",
+    "a": "生成速度快：解碼器一次即可產生影像，不需要多步去噪。多樣性高：從連續的潛在空間抽樣，較不會只產生少數幾種樣本。訓練穩定：損失函數固定，不需要兩個網路互相對抗。",
+    "unitId": "u8_5_diffusion",
+    "primarySlide": {
+      "chapterId": "ch8",
+      "page": 62
+    },
+    "keywords": [
+      "一次生成快",
+      "連續空間多樣性高",
+      "無對抗訓練穩定"
+    ]
+  },
+  {
+    "id": "w11_28",
+    "week": "w11",
+    "num": 28,
+    "q": "Latent Diffusion Model（LDM）如何降低擴散模型的計算量？其中用到前面教過的哪一種模型？",
+    "a": "早期擴散模型直接在像素空間操作，要處理大量像素。LDM 先把影像壓縮到潛在空間（Compression），在潛在空間中進行擴散（Diffusion），最後再重建回影像（Reconstruction），每一步處理的數值少得多。壓縮與重建用的是 VAE。",
+    "unitId": "u8_5_diffusion",
+    "primarySlide": {
+      "chapterId": "ch8",
+      "page": 61
+    },
+    "keywords": [
+      "潛在空間擴散降算力",
+      "使用 VAE 壓縮重建"
+    ]
+  },
+  {
+    "id": "w11_29",
+    "week": "w11",
+    "num": 29,
+    "q": "VAE 的哪些設計，使兩群資料之間的位置也較可能解碼出合理結果？請說明各自的作用。",
+    "a": "一、從潛在分布中抽樣：每張影像佔據一個範圍而非一個點，範圍內各處抽到的點都要能重建影像，解碼器因此也學會解讀鄰近的位置。二、KL 散度：約束各潛在分布接近標準常態分布，使資料點排列得緊密均勻，消除資料之間的斷層。兩者使潛在空間較連續平滑，但不保證每個中間位置都能解碼出合理影像。",
+    "unitId": "u8_2_vae",
+    "primarySlide": {
+      "chapterId": "ch8",
+      "page": 17
+    },
+    "keywords": [
+      "分布抽樣重疊",
+      "KL 消除斷層"
+    ]
+  },
+  {
+    "id": "w11_30",
+    "week": "w11",
+    "num": 30,
+    "q": "VAE 的損失函數由哪兩項組成？各自的目的是什麼？",
+    "a": "重建損失：希望輸出與輸入越像越好。KL 散度：作為正則化，強迫潛在分布接近標準常態分布（平均值 0、標準差 1）。",
+    "unitId": "u8_2_vae",
+    "primarySlide": {
+      "chapterId": "ch8",
+      "page": 20
+    },
+    "keywords": [
+      "重建損失",
+      "KL 散度正則化"
+    ]
+  },
+  {
+    "id": "w11_31",
+    "week": "w11",
+    "num": 31,
+    "q": "GAN 訓練判別器的那一步，要如何準備訓練資料？",
+    "a": "先隨機產生雜訊向量，送入生成器產生樣本；再從真實資料取一些樣本，與生成的資料混在一起，讓判別器分類這個混合資料集並更新權重。",
+    "unitId": "u8_4_gan_train",
+    "primarySlide": {
+      "chapterId": "ch8",
+      "page": 43
+    },
+    "keywords": [
+      "G 生假樣本與真樣本混合分類"
+    ]
+  },
+  {
+    "id": "w11_32",
+    "week": "w11",
+    "num": 32,
+    "q": "VAE 的編碼器會輸出哪兩個向量？各代表什麼？",
+    "a": "平均值向量 μ，代表特徵的中心位置；標準差向量 σ，代表特徵的變異範圍。",
+    "unitId": "u8_2_vae",
+    "primarySlide": {
+      "chapterId": "ch8",
+      "page": 18
+    },
+    "keywords": [
+      "平均值 μ",
+      "標準差 σ"
+    ]
+  },
+  {
+    "id": "w11_33",
+    "week": "w11",
+    "num": 33,
+    "q": "AE 的損失函數懲罰的是什麼？",
+    "a": "重建誤差，也就是輸出（重建結果）與原始輸入之間的差異；常用 MSE 或二元交叉熵（BCE）計算。",
+    "unitId": "u8_1_ae",
+    "primarySlide": {
+      "chapterId": "ch8",
+      "page": 7
+    },
+    "keywords": [
+      "重建誤差",
+      "MSE / BCE"
+    ]
+  },
+  {
+    "id": "w11_34",
+    "week": "w11",
+    "num": 34,
+    "q": "為什麼一般 AE 難以憑空產生像樣的新影像？",
+    "a": "AE 潛在空間中的點彼此不連續，點與點之間的位置在訓練時沒有學過；若隨意選一個位置解碼，常會得到無意義的雜訊。",
+    "unitId": "u8_2_vae",
+    "primarySlide": {
+      "chapterId": "ch8",
+      "page": 12
+    },
+    "keywords": [
+      "點彼此不連續",
+      "空白處解碼為雜訊"
+    ]
+  },
+  {
+    "id": "w11_35",
+    "week": "w11",
+    "num": 35,
+    "q": "為什麼 VAE 訓練時，同一張影像每次送入解碼器的 z 都略有不同？這帶來什麼效果？",
+    "a": "因為每次都會重新隨機抽取雜訊 ε。z 每次不同，但重建目標相同，迫使解碼器學會解讀一個區域的特徵，而不是死記某個座標。",
+    "unitId": "u8_2_vae",
+    "primarySlide": {
+      "chapterId": "ch8",
+      "page": 18
+    },
+    "keywords": [
+      "重抽 ε",
+      "迫使 Decoder 學會解讀整個區域"
+    ]
+  },
+  {
+    "id": "w11_36",
+    "week": "w11",
+    "num": 36,
+    "q": "GAN 為什麼稱為「對抗」？請用 D(G(z)) 說明。",
+    "a": "D(G(z)) 是判別器認為生成影像為真的機率。判別器希望 D(G(z)) 趨近 0，生成器希望它趨近 1，雙方目標相反，所以稱為對抗。",
+    "unitId": "u8_4_gan_train",
+    "primarySlide": {
+      "chapterId": "ch8",
+      "page": 38
+    },
+    "keywords": [
+      "D 希望 D(G(z))→0",
+      "G 希望 D(G(z))→1"
+    ]
+  },
+  {
+    "id": "w11_37",
+    "week": "w11",
+    "num": 37,
+    "q": "什麼是模式崩潰（Mode Collapse）？為什麼會發生？",
+    "a": "生成結果缺乏多樣性，例如訓練 MNIST 時只會畫出 1 和 7。原因是生成器找到少數幾種騙得過判別器的輸出後，就一直產生這些。",
+    "unitId": "u8_4_gan_train",
+    "primarySlide": {
+      "chapterId": "ch8",
+      "page": 47
+    },
+    "keywords": [
+      "缺乏多樣性",
+      "只生少數騙過 D 的樣本"
+    ]
+  },
+  {
+    "id": "w11_38",
+    "week": "w11",
+    "num": 38,
+    "q": "NVIDIA Maxine 如何利用 GAN 減少視訊通話需要傳輸的資料量？",
+    "a": "每一格畫面只傳送臉部關鍵點；接收端的 GAN 利用第一張影像與這些關鍵點，在本地 GPU 上重建後續畫面。",
+    "unitId": "u8_4_gan_train",
+    "primarySlide": {
+      "chapterId": "ch8",
+      "page": 53
+    },
+    "keywords": [
+      "只傳臉部關鍵點",
+      "本地 GPU 重建"
+    ]
+  },
+  {
+    "id": "w11_39",
+    "week": "w11",
+    "num": 39,
+    "q": "擴散模型生成影像時，U-Net 在每一步接收什麼、輸出什麼？如何由輸出得到下一步的影像？",
+    "a": "接收帶雜訊的影像 x_t 與目前的時間步 t，輸出預測的雜訊；將影像減去這個預測雜訊（簡化說法），得到稍微清晰的 x_(t−1)，重複直到得到 x_0。",
+    "unitId": "u8_5_diffusion",
+    "primarySlide": {
+      "chapterId": "ch8",
+      "page": 59
+    },
+    "keywords": [
+      "接收 x_t 與 t",
+      "輸出預測雜訊",
+      "減去雜訊"
+    ]
+  },
+  {
+    "id": "w11_40",
+    "week": "w11",
+    "num": 40,
+    "q": "某工廠只用良品照片訓練 AE，再以重建誤差篩選疑似瑕疵品，不需要蒐集瑕疵樣本。這利用了 AE 的哪項特性？請說明判斷方式與限制。",
+    "a": "利用資料特定性：AE 主要學到良品的表徵，通常較能重建與良品相似的影像。若某張照片的重建誤差明顯偏大，就列為疑似瑕疵品。限制是 AE 也可能把部分瑕疵重建得不錯，因此不保證所有瑕疵品都會產生高誤差。",
+    "unitId": "u8_1_ae",
+    "primarySlide": {
+      "chapterId": "ch8",
+      "page": 10
+    },
+    "keywords": [
+      "資料特定性",
+      "高誤差列異常",
+      "部分瑕疵仍可能重建好"
+    ]
+  },
+  {
+    "id": "w11_41",
+    "week": "w11",
+    "num": 41,
+    "q": "VAE 某次訓練得到 μ = [1, −2]、σ = [0.2, 1.5]，並抽到 ε = [0.5, −2]。依重參數化技巧，z 為多少？",
+    "a": "z = [1 + 0.2 × 0.5, −2 + 1.5 × (−2)] = [1.1, −5]。",
+    "unitId": "u8_2_vae",
+    "primarySlide": {
+      "chapterId": "ch8",
+      "page": 18
+    },
+    "keywords": [
+      "[1.1, -5]"
+    ]
+  },
+  {
+    "id": "w11_42",
+    "week": "w11",
+    "num": 42,
+    "q": "訓練生成器時，生成影像要給什麼標籤來計算損失？為什麼這樣設定？",
+    "a": "把生成影像的標籤設成「真」（1），再以判別器的輸出計算 BCE。這表示希望判別器把生成影像當成真的，也就是讓 D(G(z)) 趨近 1，損失越小代表越能騙過判別器。",
+    "unitId": "u8_4_gan_train",
+    "primarySlide": {
+      "chapterId": "ch8",
+      "page": 38
+    },
+    "keywords": [
+      "設為真 (1)",
+      "讓 D(G(z))→1"
+    ]
+  },
+  {
+    "id": "w11_43",
+    "week": "w11",
+    "num": 43,
+    "q": "擴散模型為什麼需要 Time Embedding？它類似 Transformer 中的哪一種設計？",
+    "a": "不同時間步的雜訊量不同，例如第 1 步只有微量雜訊、第 999 步有大量雜訊，去噪的處理方式也不同，模型需要知道目前所在的時間步。它類似 Transformer 的 Positional Encoding。",
+    "unitId": "u8_5_diffusion",
+    "primarySlide": {
+      "chapterId": "ch8",
+      "page": 60
+    },
+    "keywords": [
+      "不同步數雜訊量不同",
+      "Positional Encoding"
+    ]
+  },
+  {
+    "id": "w11_44",
+    "week": "w11",
+    "num": 44,
+    "q": "某 AE 的輸入為 28 × 28 的灰階影像，瓶頸層為 32 維向量。瓶頸層的數值個數約為輸入的百分之幾？",
+    "a": "輸入有 28 × 28 = 784 個數值，32 ÷ 784 ≈ 4.1%。",
+    "unitId": "u8_1_ae",
+    "primarySlide": {
+      "chapterId": "ch8",
+      "page": 6
+    },
+    "keywords": [
+      "32 / 784 ≈ 4.1%"
+    ]
+  },
+  {
+    "id": "w11_45",
+    "week": "w11",
+    "num": 45,
+    "q": "AE 中瓶頸層（Bottleneck）的作用是什麼？",
+    "a": "限制能通過整個網路的資訊量，迫使模型學出輸入資料的壓縮表徵。",
+    "unitId": "u8_1_ae",
+    "primarySlide": {
+      "chapterId": "ch8",
+      "page": 6
+    },
+    "keywords": [
+      "限制資訊量",
+      "迫使學出壓縮表徵"
+    ]
+  },
+  {
+    "id": "w11_46",
+    "week": "w11",
+    "num": 46,
+    "q": "若判別器對真實影像與生成影像的輸出長期分別約為 0.99 與 0.01，代表什麼問題？理論上的平衡點應約為多少？",
+    "a": "代表判別器太強、壓倒了生成器，生成器幾乎學不到東西；GAN 對超參數很敏感，兩邊學習率稍微失衡就可能如此。理論上的平衡點是判別器完全分不出真假，輸出約 0.5。",
+    "unitId": "u8_4_gan_train",
+    "primarySlide": {
+      "chapterId": "ch8",
+      "page": 39
+    },
+    "keywords": [
+      "D 太強壓倒 G",
+      "理論平衡 0.5"
+    ]
+  },
+  {
+    "id": "w11_47",
+    "week": "w11",
+    "num": 47,
+    "q": "某一維的潛在空間中，影像甲為 μ = 0、σ = 1，影像乙為 μ = 0.5、σ = 1，影像丙為 μ = 6、σ = 0.5。若抽到 z = 0.2，它較可能來自哪些影像的分布？這反映了 VAE 潛在空間的什麼特性？",
+    "a": "較可能來自甲或乙：z 與甲相距 0.2 個標準差，與乙相距 0.3 個標準差；與丙則相距 (6 − 0.2) ÷ 0.5 = 11.6 個標準差，幾乎不可能。這反映不同影像的潛在範圍會互相重疊，使潛在空間連續。",
+    "unitId": "u8_2_vae",
+    "primarySlide": {
+      "chapterId": "ch8",
+      "page": 17
+    },
+    "keywords": [
+      "來自甲或乙",
+      "潛在範圍重疊連續"
+    ]
+  },
+  {
+    "id": "w11_48",
+    "week": "w11",
+    "num": 48,
+    "q": "VAE 生成的影像有什麼常見缺點？請說明原因。",
+    "a": "影像通常較模糊。VAE 把每張影像壓成一個範圍，不同影像的範圍會重疊，同一個 z 可能對應好幾種影像；以 MSE 訓練時，最佳解是取這些影像的平均。例如頭髮有的偏左、有的偏右，輸出就像兩張照片半透明疊在一起。",
+    "unitId": "u8_2_vae",
+    "primarySlide": {
+      "chapterId": "ch8",
+      "page": 22
+    },
+    "keywords": [
+      "較模糊",
+      "MSE 對重疊對應取平均"
+    ]
+  },
+  {
+    "id": "w11_49",
+    "week": "w11",
+    "num": 49,
+    "q": "VAE 與一般 AE 對一張影像的編碼方式有何根本差異？這使 VAE 的潛在空間具有什麼性質？",
+    "a": "一般 AE 將影像編碼成潛在空間中的一個固定點；VAE 則編碼成一個機率分布（一個範圍）。這使 VAE 的潛在空間變得連續且平滑。",
+    "unitId": "u8_2_vae",
+    "primarySlide": {
+      "chapterId": "ch8",
+      "page": 12
+    },
+    "keywords": [
+      "固定點 vs 機率分布",
+      "空間連續平滑"
+    ]
+  },
+  {
+    "id": "w11_50",
+    "week": "w11",
+    "num": 50,
+    "q": "NVIDIA 的 DLSS 以卷積自編碼器處理遊戲畫面。它屬於哪一類影像任務？為什麼能降低渲染負擔？",
+    "a": "屬於超解析度。遊戲先以較低解析度原生渲染，所需運算較少，再由卷積 AE 將影像放大到較高解析度（如 4K）顯示。",
+    "unitId": "u8_1_ae",
+    "primarySlide": {
+      "chapterId": "ch8",
+      "page": 9
+    },
+    "keywords": [
+      "超解析度",
+      "低解析渲染後放大"
+    ]
+  },
+  {
+    "id": "w12_1",
+    "week": "w12",
+    "num": 1,
+    "q": "某模型經過 Weight Pruning 後有 75% 的權重為零，但模型檔案大小與推論時間幾乎沒有改善。請分別解釋這兩種情況可能發生的原因。",
+    "a": "若仍以原本的密集矩陣格式儲存，零值仍占空間，因此檔案未必縮小；可採用 CSR 或 CSC 等稀疏格式改善。若硬體或運算函式不支援有效的稀疏運算，仍可能對零值執行運算，或因稀疏運算額外開銷而無法加速。",
+    "unitId": "u9_2_weight_pruning",
+    "primarySlide": {
+      "chapterId": "ch9",
+      "page": 12
+    },
+    "keywords": [
+      "密集格式儲存需改 CSR/CSC",
+      "硬體不支援稀疏或額外開銷"
+    ]
+  },
+  {
+    "id": "w12_2",
+    "week": "w12",
+    "num": 2,
+    "q": "什麼是 Neuron Pruning？它與只移除個別權重的 Weight Pruning 有何不同？",
+    "a": "Neuron Pruning 移除整個神經元及其相關連接，屬於結構化剪枝；Weight Pruning 則可只移除個別權重，通常形成不規則的稀疏結構。",
+    "unitId": "u9_3_neuron_pruning",
+    "primarySlide": {
+      "chapterId": "ch9",
+      "page": 14
+    },
+    "keywords": [
+      "結構化剪整顆神經元",
+      "Weight 為非結構化剪個別權重"
+    ]
+  },
+  {
+    "id": "w12_3",
+    "week": "w12",
+    "num": 3,
+    "q": "請說明 Weight Clustering 如何利用權重分群與權重共享來減少模型的儲存需求。",
+    "a": "將數值相近的權重分成若干群，同一群共用一個代表值（通常為群中心）。儲存時只需保留中心值映射表（Codebook）與每個權重的群索引，而不必逐一儲存原始浮點值。",
+    "unitId": "u9_7_clustering",
+    "primarySlide": {
+      "chapterId": "ch9",
+      "page": 48
+    },
+    "keywords": [
+      "相近權重分群共用中心",
+      "存 Codebook 與群索引"
+    ]
+  },
+  {
+    "id": "w12_4",
+    "week": "w12",
+    "num": 4,
+    "q": "請說明 Network Compression 的主要目標，並列出兩項在邊緣裝置部署模型時的好處。",
+    "a": "在盡量維持模型表現的前提下，降低模型的儲存或計算需求。好處例如減少模型儲存空間、降低推論延遲、降低記憶體存取需求或節省電力，任答兩項即可。",
+    "unitId": "u9_1_comp_base",
+    "primarySlide": {
+      "chapterId": "ch9",
+      "page": 3
+    },
+    "keywords": [
+      "維持表現降算力與儲存",
+      "省空間・低延遲・省電"
+    ]
+  },
+  {
+    "id": "w12_5",
+    "week": "w12",
+    "num": 5,
+    "q": "在進行激活值的 PTQ 時，為什麼通常需要 Calibration Set？這些資料主要用來估計哪些量化參數？",
+    "a": "激活值範圍會隨輸入改變，不能只由模型權重得知。Calibration Set 用來統計具代表性的輸入所產生的激活值範圍，據此估計 Scale Factor（S）及 Zero Point（Z）等量化參數。",
+    "unitId": "u9_6_ptq_qat",
+    "primarySlide": {
+      "chapterId": "ch9",
+      "page": 40
+    },
+    "keywords": [
+      "統計代表性輸入激活範圍",
+      "估計 S 與 Z"
+    ]
+  },
+  {
+    "id": "w12_6",
+    "week": "w12",
+    "num": 6,
+    "q": "請說明 Weight Pruning 移除的是什麼，以及依權重絕對值進行剪枝時的基本判斷方式。",
+    "a": "Weight Pruning 移除神經元之間的個別權重連接。通常將絕對值低於指定閾值的權重設為零，再對保留的權重進行微調。",
+    "unitId": "u9_2_weight_pruning",
+    "primarySlide": {
+      "chapterId": "ch9",
+      "page": 11
+    },
+    "keywords": [
+      "移除個別權重連接",
+      "絕對值低於閾值設 0"
+    ]
+  },
+  {
+    "id": "w12_7",
+    "week": "w12",
+    "num": 7,
+    "q": "請說明 Layer Skipping 與 Dynamic Width 在推論過程中分別調整神經網路的哪一個部分。",
+    "a": "Layer Skipping 動態決定是否執行特定網路層或 Residual Block；Dynamic Width 則動態調整各層啟用的通道數量，以減少運算需求。",
+    "unitId": "u9_8_dynamic",
+    "primarySlide": {
+      "chapterId": "ch9",
+      "page": 58
+    },
+    "keywords": [
+      "動態決定執行哪些層/Block",
+      "動態調整啟用通道數"
+    ]
+  },
+  {
+    "id": "w12_8",
+    "week": "w12",
+    "num": 8,
+    "q": "什麼是 Quantization？若模型權重由 FP32 改為 INT8，在參數數量不變且忽略額外資訊時，權重儲存空間會變成原本的多少？",
+    "a": "Quantization 使用較低位元精度表示權重或激活值。FP32 每個值使用 32 bits，INT8 使用 8 bits，因此權重儲存空間變成原本的 1/4，減少 75%。",
+    "unitId": "u9_5_quant_base",
+    "primarySlide": {
+      "chapterId": "ch9",
+      "page": 35
+    },
+    "keywords": [
+      "低位元表示",
+      "1/4（減少 75%）"
+    ]
+  },
+  {
+    "id": "w12_9",
+    "week": "w12",
+    "num": 9,
+    "q": "在模型容量增加的過程中，若測試誤差先下降、接著上升，並在高度過參數化時再次下降，這是什麼現象？它對直接以參數量判斷泛化能力有何啟示？",
+    "a": "這是 Double Descent（雙重下降）現象。參數量增加不一定使測試誤差持續上升；高度過參數化的模型仍可能找到泛化表現良好的解，因此不能單憑參數量判定泛化能力。",
+    "unitId": "u9_1_comp_base",
+    "primarySlide": {
+      "chapterId": "ch9",
+      "page": 7
+    },
+    "keywords": [
+      "Double Descent",
+      "高過參數化仍可泛化"
+    ]
+  },
+  {
+    "id": "w12_10",
+    "week": "w12",
+    "num": 10,
+    "q": "請說明 PTQ 與 QAT 在進行量化的時機，以及是否需要額外訓練上的主要差異。",
+    "a": "PTQ（Post-Training Quantization）在模型訓練完成後進行量化，不需要重新訓練。QAT（Quantization Aware Training）在訓練或微調過程中模擬量化誤差，使模型學習適應低精度表示，因此需要訓練。",
+    "unitId": "u9_6_ptq_qat",
+    "primarySlide": {
+      "chapterId": "ch9",
+      "page": 41
+    },
+    "keywords": [
+      "PTQ 訓後免重訓",
+      "QAT 訓中模擬誤差需訓練"
+    ]
+  },
+  {
+    "id": "w12_11",
+    "week": "w12",
+    "num": 11,
+    "q": "某 Early Exiting 模型以 Softmax 的最高類別機率作為信心度，當信心度大於或等於 0.85 時提前輸出。若樣本 A 的信心度為 0.90，樣本 B 為 0.70，請說明兩者會如何處理。",
+    "a": "樣本 A 的信心度 0.90 達到門檻，因此在當前早退點直接輸出預測；樣本 B 的信心度 0.70 未達門檻，應繼續執行後續網路層。",
+    "unitId": "u9_8_dynamic",
+    "primarySlide": {
+      "chapterId": "ch9",
+      "page": 55
+    },
+    "keywords": [
+      "A=0.90 達門檻早退",
+      "B=0.70 繼續往下算"
+    ]
+  },
+  {
+    "id": "w12_12",
+    "week": "w12",
+    "num": 12,
+    "q": "假設模型有 1000 個 FP32 權重，經 Weight Clustering 分為 4 群。若群中心仍為 FP32，每個權重索引固定使用最少所需的位元且緊密打包，忽略其他資訊，請計算壓縮後的總位元數。",
+    "a": "4 個群需要每個索引 2 bits，索引共 1000 × 2 = 2000 bits。4 個 FP32 群中心需要 4 × 32 = 128 bits，總共 2128 bits。",
+    "unitId": "u9_7_clustering",
+    "primarySlide": {
+      "chapterId": "ch9",
+      "page": 48
+    },
+    "keywords": [
+      "2000 + 128 = 2128 bits"
+    ]
+  },
+  {
+    "id": "w12_13",
+    "week": "w12",
+    "num": 13,
+    "q": "在 Weight Clustering 完成後進行微調，若三個權重共用同一個群中心，其梯度分別為 0.2、-0.1、0.4。群成員固定且使用 SGD（無動量及權重衰減），學習率為 0.1，原群中心為 0.8。請計算更新後的中心值，並說明梯度的處理方式。",
+    "a": "共享同一中心的權重梯度應加總，因此中心梯度為 0.2 − 0.1 + 0.4 = 0.5。更新後中心值為 0.8 − 0.1 × 0.5 = 0.75；這三個權重仍共用更新後的中心值。",
+    "unitId": "u9_7_clustering",
+    "primarySlide": {
+      "chapterId": "ch9",
+      "page": 49
+    },
+    "keywords": [
+      "同群梯度加總 = 0.5",
+      "新中心 0.75"
+    ]
+  },
+  {
+    "id": "w12_14",
+    "week": "w12",
+    "num": 14,
+    "q": "在 Response-Based Knowledge Distillation 中，將 Softmax 的 Temperature T 從 1 提高，通常會如何改變機率分布？為什麼這樣有助於學生模型學習？",
+    "a": "提高 T 會使機率分布更平滑，降低最高機率類別的相對優勢，使其他類別的相對機率較容易被學生模型學習，從而提供類別之間的關係資訊。",
+    "unitId": "u9_4_kd",
+    "primarySlide": {
+      "chapterId": "ch9",
+      "page": 25
+    },
+    "keywords": [
+      "分布更平滑",
+      "浮現類別間相對關係"
+    ]
+  },
+  {
+    "id": "w12_15",
+    "week": "w12",
+    "num": 15,
+    "q": "在 QAT 中，Fake Quantization 為什麼要先量化再反量化？其中 round() 對反向傳播造成什麼問題，而 Straight-Through Estimator（STE）如何處理？",
+    "a": "先量化再反量化可在維持浮點數格式的同時模擬量化誤差。round() 的梯度幾乎處處為零，使梯度難以傳到前面的權重。STE 在反向傳播時以近似恆等函數的梯度讓梯度通過，以便更新權重。",
+    "unitId": "u9_6_ptq_qat",
+    "primarySlide": {
+      "chapterId": "ch9",
+      "page": 46
+    },
+    "keywords": [
+      "維持浮點模擬誤差",
+      "round() 梯度為 0",
+      "STE 反向直通"
+    ]
+  },
+  {
+    "id": "w12_16",
+    "week": "w12",
+    "num": 16,
+    "q": "在分類任務的 Knowledge Distillation 中，Teacher Model 提供的 Soft Label 與一般 Hard Label 有何不同？",
+    "a": "Soft Label 是教師模型對各類別輸出的機率分布，保留各類別的預測強度；Hard Label 通常只指出單一類別，例如以 one-hot 表示正確類別，不保留其他類別的相對機率資訊。",
+    "unitId": "u9_4_kd",
+    "primarySlide": {
+      "chapterId": "ch9",
+      "page": 23
+    },
+    "keywords": [
+      "Soft Label 保留機率分布強度",
+      "Hard Label 僅單一類別"
+    ]
+  },
+  {
+    "id": "w12_17",
+    "week": "w12",
+    "num": 17,
+    "q": "在蒸餾損失 L = α × L_hard + (1 − α) × T² × L_soft 中，請說明 L_hard、L_soft 分別衡量什麼，以及為什麼 L_soft 前需要乘上 T²。",
+    "a": "L_hard 衡量學生模型在 T = 1 時的預測與真實標籤之間的差距，通常使用 Cross-Entropy；L_soft 衡量教師與學生在相同溫度 T 下的機率分布差距，通常使用 KL Divergence。T² 用於補償溫度升高造成蒸餾梯度縮小的影響，以免軟標籤損失的梯度相對過小。",
+    "unitId": "u9_4_kd",
+    "primarySlide": {
+      "chapterId": "ch9",
+      "page": 26
+    },
+    "keywords": [
+      "L_hard 對真標籤 CE",
+      "L_soft 對軟標籤 KL",
+      "T² 補償梯度縮小"
+    ]
+  },
+  {
+    "id": "w12_18",
+    "week": "w12",
+    "num": 18,
+    "q": "請說明 Dynamic Depth 與固定深度神經網路在推論時的主要差異。",
+    "a": "固定深度神經網路對每個輸入執行相同深度的運算；Dynamic Depth 可依輸入的複雜程度調整執行的層數，例如對容易處理的樣本提前輸出，以降低推論成本。",
+    "unitId": "u9_8_dynamic",
+    "primarySlide": {
+      "chapterId": "ch9",
+      "page": 54
+    },
+    "keywords": [
+      "固定深度皆算完",
+      "動態依難度調整層數"
+    ]
+  },
+  {
+    "id": "w12_19",
+    "week": "w12",
+    "num": 19,
+    "q": "依 Lottery Ticket Hypothesis，從大型網路找出一個稀疏子網路後，為什麼將保留權重還原至原始訓練開始前的初始值，可能比換一組新的隨機初始值重新訓練更有效？",
+    "a": "此假說指出，大型網路中可能存在由特定子網路結構及其原始初始化共同形成的 winning ticket。還原原始初始值後，該子網路單獨訓練可能接近原網路的表現；換成新的隨機初始值則不保證保有此優勢。",
+    "unitId": "u9_3_neuron_pruning",
+    "primarySlide": {
+      "chapterId": "ch9",
+      "page": 19
+    },
+    "keywords": [
+      "Winning Ticket",
+      "結構與原始初始值共同決定"
+    ]
+  },
+  {
+    "id": "w12_20",
+    "week": "w12",
+    "num": 20,
+    "q": "某人臉辨識模型要透過蒸餾保留不同人臉之間的相似關係，但教師與學生的特徵維度不同。請選擇 Feature-Based 或 Relation-Based KD，說明選擇理由，並指出 Batch Size 增加時可能出現的運算成本問題。",
+    "a": "適合採用 Relation-Based KD，因為人臉辨識重視樣本間的相似關係，且兩模型可分別計算樣本間距離，不必讓特徵維度相同。若計算 Batch 內所有成對關係，運算成本會隨 Batch Size N 約以 O(N²) 增長。",
+    "unitId": "u9_4_kd",
+    "primarySlide": {
+      "chapterId": "ch9",
+      "page": 32
+    },
+    "keywords": [
+      "Relation-Based KD",
+      "免同維度",
+      "O(N²) 成本"
+    ]
+  },
+  {
+    "id": "w12_21",
+    "week": "w12",
+    "num": 21,
+    "q": "在 Feature-Based Knowledge Distillation 中，教師與學生的特徵圖空間尺寸相同，但通道數分別是 512 和 128。若要計算兩者的 MSE，應如何處理通道數不一致的問題？",
+    "a": "可在學生特徵圖後加入輸入通道為 128、輸出通道為 512 的 1×1 Convolution，將學生特徵投影至與教師相同的維度，再計算 MSE。",
+    "unitId": "u9_4_kd",
+    "primarySlide": {
+      "chapterId": "ch9",
+      "page": 30
+    },
+    "keywords": [
+      "加入 1×1 Convolution 投影對齊通道"
+    ]
+  },
+  {
+    "id": "w12_22",
+    "week": "w12",
+    "num": 22,
+    "q": "請說明 Feature-Based Knowledge Distillation 與 Relation-Based Knowledge Distillation 各自主要讓學生模型學習什麼資訊。",
+    "a": "Feature-Based KD 主要讓學生學習教師模型的中間層特徵；Relation-Based KD 則讓學生學習樣本之間的距離、相似程度等關係，以保留特徵空間的幾何結構。",
+    "unitId": "u9_4_kd",
+    "primarySlide": {
+      "chapterId": "ch9",
+      "page": 29
+    },
+    "keywords": [
+      "中間層特徵圖",
+      "樣本間距離與幾何關係"
+    ]
+  },
+  {
+    "id": "w12_23",
+    "week": "w12",
+    "num": 23,
+    "q": "某 Early Exiting 模型為了降低延遲，計畫降低以最高類別機率衡量的早退門檻，並增加早退點數量。請分別說明這兩項調整對模型表現或計算成本可能造成的影響。",
+    "a": "降低早退門檻通常使更多樣本提前輸出，可能降低平均運算量與延遲，但也增加錯誤預測的風險。增加早退點可提供更多提前輸出的機會，但會增加額外分類器的運算開銷、模型結構複雜度及訓練難度，不保證一定加速。",
+    "unitId": "u9_8_dynamic",
+    "primarySlide": {
+      "chapterId": "ch9",
+      "page": 55
+    },
+    "keywords": [
+      "降門檻省算力但增錯率",
+      "多早退點增分類器開銷"
+    ]
+  },
+  {
+    "id": "w12_24",
+    "week": "w12",
+    "num": 24,
+    "q": "請說明對稱量化與非對稱量化在數值範圍及 Zero Point 設定上的主要差異。",
+    "a": "對稱量化使用以零為中心的對稱範圍，在有號整數的對稱量化設定下 Zero Point 為 0；非對稱量化可依實際最小值和最大值設定不對稱範圍，Zero Point 不一定為 0。",
+    "unitId": "u9_5_quant_base",
+    "primarySlide": {
+      "chapterId": "ch9",
+      "page": 36
+    },
+    "keywords": [
+      "對稱零為中心 Z=0",
+      "非對稱依 min/max Z≠0"
+    ]
+  },
+  {
+    "id": "w12_25",
+    "week": "w12",
+    "num": 25,
+    "q": "為什麼先訓練一個具有大量參數的神經網路，再將它壓縮成小模型，有時比直接從頭訓練小模型更有效？",
+    "a": "過參數化的大模型通常具有更多可行的最佳化路徑，較容易找到表現良好的解。先找到好的解再壓縮，有機會得到比直接訓練同等大小模型更好的表現。",
+    "unitId": "u9_1_comp_base",
+    "primarySlide": {
+      "chapterId": "ch9",
+      "page": 4
+    },
+    "keywords": [
+      "過參數化路徑更平滑",
+      "較易找到好解"
+    ]
+  },
+  {
+    "id": "w12_26",
+    "week": "w12",
+    "num": 26,
+    "q": "使用 8-bit 對稱量化，假設浮點數的最大絕對值為 12.7，整數範圍為 -127 至 127。請計算 Scale Factor，並求出 x = 2.34 的量化整數值、反量化值及絕對誤差。",
+    "a": "Scale Factor S = 12.7/127 = 0.1。量化值 Q = round(2.34/0.1) = 23；反量化值為 23 × 0.1 = 2.3；絕對誤差為 |2.34 − 2.3| = 0.04。",
+    "unitId": "u9_5_quant_base",
+    "primarySlide": {
+      "chapterId": "ch9",
+      "page": 37
+    },
+    "keywords": [
+      "S=0.1, Q=23, x̂=2.3, 誤差=0.04"
+    ]
+  },
+  {
+    "id": "w12_27",
+    "week": "w12",
+    "num": 27,
+    "q": "若目標是大幅減少神經元數量，為什麼可以採用多輪少量剪枝，而非一次剪除所有預計移除的神經元？請說明每輪剪枝後應如何處理保留的權重。",
+    "a": "一次剪除太多神經元可能造成難以恢復的準確率損失。每輪可依 APoZ 剪除一小部分神經元，繼承剪枝前保留下來的權重，進行重新訓練或微調以恢復表現，再重新評估神經元重要性進行下一輪。",
+    "unitId": "u9_3_neuron_pruning",
+    "primarySlide": {
+      "chapterId": "ch9",
+      "page": 17
+    },
+    "keywords": [
+      "避免一次剪太傷",
+      "繼承權重微調再剪"
+    ]
+  },
+  {
+    "id": "w12_28",
+    "week": "w12",
+    "num": 28,
+    "q": "某兩個神經元各接受 500 次輸入，每次各產生一個 ReLU 輸出。神經元 A 有 425 次輸出為零，神經元 B 有 100 次輸出為零。請計算兩者的 APoZ，並依此指標判斷應優先剪除哪一個。",
+    "a": "A 的 APoZ 為 425/500 = 85%；B 的 APoZ 為 100/500 = 20%。依 APoZ 指標應優先考慮剪除 A，因為它較少產生非零輸出。",
+    "unitId": "u9_3_neuron_pruning",
+    "primarySlide": {
+      "chapterId": "ch9",
+      "page": 16
+    },
+    "keywords": [
+      "A=85%, B=20%",
+      "優先剪除 A"
+    ]
+  }
+]
