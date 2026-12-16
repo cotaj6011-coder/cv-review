@@ -1,16 +1,18 @@
-// Client-side local PDF mounting & rendering via PDF.js + IndexedDB.
+// Client-side local PDF mounting & rendering via same-origin PDF.js legacy + IndexedDB.
 // Files stay 100% on the user's device and are NEVER uploaded anywhere.
 
 const DB_NAME = 'cv_review_local_pdfs';
 const DB_VERSION = 1;
 const STORE_NAME = 'pdfs';
-const PDFJS_CDN = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
-const PDFJS_WORKER = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+const PDFJS_LOCAL = new URL('../vendor/pdfjs/pdf.min.js', import.meta.url).href;
+const PDFJS_WORKER_LOCAL = new URL('../vendor/pdfjs/pdf.worker.min.js', import.meta.url).href;
+const MAX_OPEN_DOCS = 2;
 
 let dbPromise = null;
 let pdfJsLoading = null;
+let forceDisableWorker = false;
 const statusMap = new Map(); // chapterId -> { fileName, size, updatedAt }
-const docCache = new Map();  // chapterId -> PDFDocumentProxy
+const docCache = new Map();  // chapterId -> PDFDocumentProxy (LRU capped at MAX_OPEN_DOCS)
 const activeRenderTasks = new WeakMap(); // canvas -> RenderTask
 
 function openDB() {
@@ -35,27 +37,93 @@ function openDB() {
 
 export async function ensurePdfJs() {
   if (window.pdfjsLib) {
-    window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER;
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER_LOCAL;
     return window.pdfjsLib;
   }
   if (!pdfJsLoading) {
     pdfJsLoading = new Promise((resolve, reject) => {
       const script = document.createElement('script');
-      script.src = PDFJS_CDN;
+      script.src = PDFJS_LOCAL;
       script.async = true;
       script.onload = () => {
         if (window.pdfjsLib) {
-          window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER;
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER_LOCAL;
           resolve(window.pdfjsLib);
         } else {
-          reject(new Error('PDF.js 載入失敗'));
+          pdfJsLoading = null;
+          reject(new Error('PDF.js 引擎初始化失敗（window.pdfjsLib 不存在）'));
         }
       };
-      script.onerror = () => reject(new Error('無法連線載入 PDF.js 引擎（若處於離線狀態請先恢復連線一次）'));
+      script.onerror = () => {
+        pdfJsLoading = null;
+        reject(new Error('無法載入同源 PDF.js 引擎，請重新整理網頁後再試'));
+      };
       document.head.appendChild(script);
     });
   }
   return pdfJsLoading;
+}
+
+function hasPdfHeader(arrayBuffer) {
+  const limit = Math.min(arrayBuffer.byteLength, 1024);
+  const bytes = new Uint8Array(arrayBuffer, 0, limit);
+  for (let i = 0; i <= limit - 5; i++) {
+    if (
+      bytes[i] === 0x25 && // %
+      bytes[i + 1] === 0x50 && // P
+      bytes[i + 2] === 0x44 && // D
+      bytes[i + 3] === 0x46 && // F
+      bytes[i + 4] === 0x2d // -
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
+async function openPdfDocument(pdfjs, arrayBuffer) {
+  if (!arrayBuffer || arrayBuffer.byteLength === 0) {
+    throw new Error('讀到 0 bytes 空資料（若檔案存在 iCloud Drive／雲端，請先在「檔案」或 Finder 下載到本機再選取）');
+  }
+  if (!hasPdfHeader(arrayBuffer)) {
+    throw new Error('檔案開頭不是有效的 %PDF- 格式（可能尚未從雲端完整下載或檔案已損毀）');
+  }
+
+  const makeParams = (disableWorker) => ({
+    data: new Uint8Array(arrayBuffer.slice(0)),
+    disableWorker
+  });
+
+  if (forceDisableWorker) {
+    return await pdfjs.getDocument(makeParams(true)).promise;
+  }
+
+  try {
+    return await pdfjs.getDocument(makeParams(false)).promise;
+  } catch (workerErr) {
+    console.warn('PDF.js worker failed, retrying with disableWorker=true:', workerErr);
+    forceDisableWorker = true;
+    return await pdfjs.getDocument(makeParams(true)).promise;
+  }
+}
+
+async function cacheSetDoc(chapterId, doc) {
+  if (docCache.has(chapterId)) {
+    const old = docCache.get(chapterId);
+    docCache.delete(chapterId);
+    if (old && old !== doc) {
+      try { await old.destroy(); } catch (_) {}
+    }
+  }
+  docCache.set(chapterId, doc);
+  while (docCache.size > MAX_OPEN_DOCS) {
+    const oldestKey = docCache.keys().next().value;
+    const oldestDoc = docCache.get(oldestKey);
+    docCache.delete(oldestKey);
+    if (oldestDoc) {
+      try { await oldestDoc.destroy(); } catch (_) {}
+    }
+  }
 }
 
 export async function initPdfStore() {
@@ -106,38 +174,69 @@ async function getRecord(chapterId) {
 }
 
 export async function savePdf(chapterId, file, expectedPages = null) {
-  const buffer = await file.arrayBuffer();
-  let numPages = null;
+  let buffer;
   try {
-    const pdfjs = await ensurePdfJs();
-    const doc = await pdfjs.getDocument({ data: buffer.slice(0) }).promise;
-    numPages = doc.numPages;
-    docCache.set(chapterId, doc);
+    buffer = await file.arrayBuffer();
   } catch (err) {
-    console.warn('PDF parse check:', err);
-    throw new Error(`無法解析「${file.name}」，請確認是否為有效的 PDF 檔案。`);
+    const detail = err?.message || String(err);
+    throw new Error(`無法讀取「${file.name}」（${detail}；若為 iCloud/雲端檔案請先下載至本機）`);
   }
 
-  const db = await openDB();
-  const record = {
-    chapterId,
-    fileName: file.name,
-    size: file.size,
-    updatedAt: Date.now(),
-    buffer
-  };
-  await new Promise((resolve, reject) => {
-    const tx = db.transaction(STORE_NAME, 'readwrite');
-    tx.objectStore(STORE_NAME).put(record);
-    tx.oncomplete = () => resolve();
-    tx.onerror = () => reject(tx.error);
-  });
+  let numPages = null;
+  let doc = null;
+  try {
+    const pdfjs = await ensurePdfJs();
+    doc = await openPdfDocument(pdfjs, buffer);
+    numPages = doc.numPages;
+  } catch (err) {
+    console.warn('PDF parse check:', err);
+    const detail = err?.message || String(err);
+    const sizeKB = Math.round((buffer?.byteLength || file.size || 0) / 1024);
+    throw new Error(`無法解析「${file.name}」（${sizeKB} KB）：${detail}`);
+  } finally {
+    // Release parsed PDF immediately during import to avoid Safari memory spikes
+    if (doc) {
+      try { await doc.destroy(); } catch (_) {}
+    }
+  }
 
-  statusMap.set(chapterId, {
-    fileName: file.name,
-    size: file.size,
-    updatedAt: record.updatedAt
-  });
+  // Clear stale cached doc if replacing this chapter
+  if (docCache.has(chapterId)) {
+    const old = docCache.get(chapterId);
+    docCache.delete(chapterId);
+    if (old) {
+      try { await old.destroy(); } catch (_) {}
+    }
+  }
+
+  try {
+    const db = await openDB();
+    const record = {
+      chapterId,
+      fileName: file.name,
+      size: file.size,
+      updatedAt: Date.now(),
+      buffer
+    };
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      tx.objectStore(STORE_NAME).put(record);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error || new Error('IndexedDB 寫入失敗'));
+      tx.onabort = () => reject(tx.error || new Error('IndexedDB 寫入中止'));
+    });
+
+    statusMap.set(chapterId, {
+      fileName: file.name,
+      size: file.size,
+      updatedAt: record.updatedAt
+    });
+  } catch (err) {
+    if (err?.name === 'QuotaExceededError') {
+      throw new Error(`瀏覽器本機儲存空間不足，無法寫入「${file.name}」（請確認非無痕模式並釋出空間）。`);
+    }
+    throw new Error(`儲存「${file.name}」至本機快取失敗：${err?.message || err}`);
+  }
 
   return {
     chapterId,
@@ -148,7 +247,11 @@ export async function savePdf(chapterId, file, expectedPages = null) {
 }
 
 export async function deletePdf(chapterId) {
+  const old = docCache.get(chapterId);
   docCache.delete(chapterId);
+  if (old) {
+    try { await old.destroy(); } catch (_) {}
+  }
   statusMap.delete(chapterId);
   const db = await openDB();
   await new Promise((resolve, reject) => {
@@ -160,6 +263,9 @@ export async function deletePdf(chapterId) {
 }
 
 export async function clearAllPdfs() {
+  for (const doc of docCache.values()) {
+    try { await doc.destroy(); } catch (_) {}
+  }
   docCache.clear();
   statusMap.clear();
   const db = await openDB();
@@ -172,8 +278,11 @@ export async function clearAllPdfs() {
 }
 
 export async function autoMatchAndSaveFiles(fileList, chapters) {
+  // Snapshot FileList synchronously before any awaits (Safari safety)
+  const files = Array.from(fileList || []);
   const results = [];
-  for (const file of fileList) {
+
+  for (const file of files) {
     const lower = file.name.toLowerCase();
     if (!lower.endsWith('.pdf')) {
       results.push({ fileName: file.name, status: 'skipped', reason: '非 PDF 檔案' });
@@ -194,22 +303,27 @@ export async function autoMatchAndSaveFiles(fileList, chapters) {
 
     if (!matched) {
       // Fallback by page count (36, 71, 42, 62)
+      let probeDoc = null;
       try {
         const pdfjs = await ensurePdfJs();
         const buf = await file.arrayBuffer();
-        const doc = await pdfjs.getDocument({ data: buf }).promise;
-        const n = doc.numPages;
+        probeDoc = await openPdfDocument(pdfjs, buf);
+        const n = probeDoc.numPages;
         if (n === 36) matched = chapters.find(c => c.id === 'ch6_pt1');
         else if (n === 71) matched = chapters.find(c => c.id === 'ch6_pt2');
         else if (n === 42) matched = chapters.find(c => c.id === 'ch7');
         else if (n === 62) {
-          // Disambiguate ch8 vs ch9 via first-page text
-          const p1 = await doc.getPage(1);
+          const p1 = await probeDoc.getPage(1);
           const txt = (await p1.getTextContent()).items.map(it => it.str).join(' ').toLowerCase();
           if (txt.includes('compression')) matched = chapters.find(c => c.id === 'ch9');
           else matched = chapters.find(c => c.id === 'ch8');
         }
-      } catch (_) {}
+      } catch (_) {
+      } finally {
+        if (probeDoc) {
+          try { await probeDoc.destroy(); } catch (_) {}
+        }
+      }
     }
 
     if (!matched) {
@@ -235,12 +349,18 @@ export async function autoMatchAndSaveFiles(fileList, chapters) {
 }
 
 async function getDocumentProxy(chapterId) {
-  if (docCache.has(chapterId)) return docCache.get(chapterId);
+  if (docCache.has(chapterId)) {
+    const existing = docCache.get(chapterId);
+    // Refresh LRU order
+    docCache.delete(chapterId);
+    docCache.set(chapterId, existing);
+    return existing;
+  }
   const rec = await getRecord(chapterId);
   if (!rec) return null;
   const pdfjs = await ensurePdfJs();
-  const doc = await pdfjs.getDocument({ data: rec.buffer.slice(0) }).promise;
-  docCache.set(chapterId, doc);
+  const doc = await openPdfDocument(pdfjs, rec.buffer);
+  await cacheSetDoc(chapterId, doc);
   return doc;
 }
 

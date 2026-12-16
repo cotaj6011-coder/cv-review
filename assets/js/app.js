@@ -281,13 +281,19 @@ function renderPdfModalBody(feedbackHtml = '') {
   const dropZone = body.querySelector('#pdfDropZone');
 
   async function handleBatchFiles(files) {
-    if (!files || files.length === 0) return;
+    const fileArr = Array.from(files || []);
+    if (fileArr.length === 0) return;
     dropZone.classList.add('opacity-60');
-    const results = await autoMatchAndSaveFiles(files, appData.chapters);
+    const results = await autoMatchAndSaveFiles(fileArr, appData.chapters);
     const msgHtml = results.map(r => {
       if (r.status === 'saved') {
         return `<div class="px-3 py-2 rounded-lg text-xs bg-emerald-100 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-200">
           ✅ <strong>${escapeHtml(r.fileName)}</strong> → 掛載至「${escapeHtml(r.chapterTitle)}」(${r.numPages} 頁${r.pageMismatch ? '，⚠ 頁數與預期略異' : ''})
+        </div>`;
+      }
+      if (r.status === 'error') {
+        return `<div class="px-3 py-2 rounded-lg text-xs bg-rose-100 dark:bg-rose-950/60 text-rose-900 dark:text-rose-200">
+          ❌ <strong>${escapeHtml(r.fileName)}</strong>：${escapeHtml(r.reason)}
         </div>`;
       }
       return `<div class="px-3 py-2 rounded-lg text-xs bg-amber-100 dark:bg-amber-950/60 text-amber-900 dark:text-amber-200">
@@ -298,7 +304,11 @@ function renderPdfModalBody(feedbackHtml = '') {
     renderCurrentView();
   }
 
-  batchInput?.addEventListener('change', (e) => handleBatchFiles(e.target.files));
+  batchInput?.addEventListener('change', (e) => {
+    const files = Array.from(e.target.files || []);
+    e.target.value = '';
+    handleBatchFiles(files);
+  });
   dropZone?.addEventListener('dragover', (e) => {
     e.preventDefault();
     dropZone.classList.add('ring-2', 'ring-indigo-500');
@@ -315,6 +325,7 @@ function renderPdfModalBody(feedbackHtml = '') {
   body.querySelectorAll('[data-single-pdf]').forEach(inp => {
     inp.addEventListener('change', async (e) => {
       const file = e.target.files?.[0];
+      e.target.value = '';
       if (!file) return;
       const chId = inp.dataset.singlePdf;
       const ch = appData.chapters.find(c => c.id === chId);
@@ -326,7 +337,7 @@ function renderPdfModalBody(feedbackHtml = '') {
         renderPdfModalBody(note);
         renderCurrentView();
       } catch (err) {
-        renderPdfModalBody(`<div class="px-3 py-2 rounded-lg text-xs bg-rose-100 text-rose-800">❌ ${escapeHtml(err.message)}</div>`);
+        renderPdfModalBody(`<div class="px-3 py-2 rounded-lg text-xs bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-200">❌ ${escapeHtml(err.message)}</div>`);
       }
     });
   });
